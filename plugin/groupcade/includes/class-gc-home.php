@@ -33,7 +33,7 @@ class GC_Home {
 		$f = array(
 			// Page.
 			'meta_title'       => array( 'Page and search', 'Browser tab title', 'text', 'Groupcade · Party games for the whole family', '' ),
-			'meta_description' => array( 'Page and search', 'Search and link-preview description', 'textarea', 'Party games the whole family plays together. Put the game on your TV, and everyone plays from their own phone. No downloads for players.', 'Shown by Google and when someone shares the link.' ),
+			'meta_description' => array( 'Page and search', 'Search and link-preview description', 'textarea', 'Party games for the whole family. Start a game in your web browser, put it on the TV, and everyone plays on their own phone. Nothing to download.', 'Shown by Google and when someone shares the link.' ),
 			'share_image'      => array( 'Page and search', 'Link-preview image', 'image', 0, 'Shown when the link is shared. Best at 1200×630. Leave empty for the built-in one.' ),
 
 			// Top bar.
@@ -43,16 +43,16 @@ class GC_Home {
 
 			// Hero.
 			'hero_title'       => array( 'Top of the page', 'Headline', 'text', 'Everybody plays. *Nobody* waits.', 'Put *stars* around the words to highlight in yellow.' ),
-			'hero_text'        => array( 'Top of the page', 'Intro', 'textarea', 'Put Groupcade on the TV, grab your phones and play together. Made for living rooms full of kids, grown-ups and grandparents.', '' ),
+			'hero_text'        => array( 'Top of the page', 'Intro', 'textarea', 'Start a game right here in your web browser and put it on the TV. Everyone plays on their own phone. Nothing to download, no sign-up.', '' ),
 			'join_placeholder' => array( 'Top of the page', 'Room code box hint', 'text', 'Room code', '' ),
 			'join_button'      => array( 'Top of the page', 'Join button', 'text', 'Join', '' ),
 			'host_prompt'      => array( 'Top of the page', 'Line under the join box', 'text', 'Hosting?', '' ),
-			'host_prompt_link' => array( 'Top of the page', 'Link in that line', 'text', 'Start in your browser or get the app', 'Goes to the host section further down.' ),
+			'host_prompt_link' => array( 'Top of the page', 'Link in that line', 'text', 'Start a game in your browser. No app needed.', 'Goes to the host section further down.' ),
 			'hero_image'       => array( 'Top of the page', 'Main picture', 'image', 0, 'Leave empty for the TV and phone friends.' ),
 		);
 		$cards = array(
-			1 => array( 'No app for players', 'Just the phone\'s browser.' ),
-			2 => array( 'Any TV works', 'AirPlay, Chromecast, browser or HDMI.' ),
+			1 => array( 'Nothing to download', 'The host and players just use a web browser.' ),
+			2 => array( 'Any TV works', 'AirPlay, Chromecast, a TV browser or HDMI.' ),
 		);
 		foreach ( $cards as $i => $c ) {
 			$f[ "hero_card{$i}_title" ] = array( 'Top of the page', "Sticker card $i title", 'text', $c[0], 1 === $i ? 'The small tilted cards under the picture. Leave a title empty to hide that card.' : '' );
@@ -80,9 +80,9 @@ class GC_Home {
 		// How it works.
 		$f['how_title'] = array( 'How it works', 'Heading', 'text', 'How it works', '' );
 		$steps          = array(
-			1 => array( 'Step 1', 'Host starts a game', 'At {site} on any laptop, tablet or phone, or in the iPhone or Android app.' ),
-			2 => array( 'Step 2', 'It goes on the TV', 'AirPlay, Chromecast, the TV\'s browser at {tv}, or a laptop with HDMI.' ),
-			3 => array( 'Step 3', 'Phones join in', 'Type the 4-letter code at {site} or scan the QR code on the TV.' ),
+			1 => array( 'Step 1', 'Start a game', 'Go to {site} on any phone, tablet or laptop and pick a game. No app or account needed.' ),
+			2 => array( 'Step 2', 'Put it on the TV', 'Open {tv} in the TV\'s web browser, use AirPlay or Chromecast, or plug in a laptop with HDMI.' ),
+			3 => array( 'Step 3', 'Everyone joins', 'Players go to {site} on their phone and type the 4-letter code, or scan the QR code on the TV.' ),
 		);
 		foreach ( $steps as $i => $s ) {
 			$f[ "step{$i}_label" ] = array( 'How it works', "Step $i small label", 'text', $s[0], 1 === $i ? 'Leave a step\'s title empty to hide it.' : '' );
@@ -91,9 +91,9 @@ class GC_Home {
 		}
 
 		// Host.
-		$f['host_title']  = array( 'Host section', 'Heading', 'text', 'Ready to host?', '' );
-		$f['host_text']   = array( 'Host section', 'Text', 'textarea', 'Start right now in your browser, or get the app for iPhone or Android. Whatever screen you have, Groupcade can play on it.', '' );
-		$f['host_button'] = array( 'Host section', 'Browser button', 'text', 'Host in your browser', '' );
+		$f['host_title']  = array( 'Host section', 'Heading', 'text', 'Ready to play?', '' );
+		$f['host_text']   = array( 'Host section', 'Text', 'textarea', 'Start a game in your browser right now. No app, no account. Want an app anyway? The iPhone and Android app is optional. It sends the big game screen to your TV with AirPlay or Chromecast while your phone stays your controller.', '' );
+		$f['host_button'] = array( 'Host section', 'Browser button', 'text', 'Start a game in your browser', '' );
 		$f['host_ios']    = array( 'Host section', 'App Store button', 'text', 'App Store', 'The link is set at Groupcade > Settings. Without a link the button says "coming soon".' );
 		$f['host_android'] = array( 'Host section', 'Google Play button', 'text', 'Google Play', '' );
 		$f['host_soon']   = array( 'Host section', 'Word added when an app has no link yet', 'text', 'coming soon', '' );

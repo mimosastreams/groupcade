@@ -48,7 +48,7 @@ class GC_Baloney extends GC_Game {
 	}
 
 	public function blurb() {
-		return 'Weird words, strange laws, odd facts and real people. Everyone writes a believable fake, then the room hunts for the truth.';
+		return 'Weird words, strange laws, odd facts and real people. Everyone makes up a fake answer that sounds real, then tries to spot the true one.';
 	}
 
 	public function tags() {

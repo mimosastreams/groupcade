@@ -535,7 +535,7 @@ function accountLink(extra){ return CFG.site + 'account/' + (extra || ''); }
 function saveCard(st){
   if (st.owned) return '<p class="muted small center" style="margin:0">Saved to <a href="' + esc(accountLink()) + '" style="color:var(--text)">your game history</a>.</p>';
   var to = accountLink('?claim=' + st.code + '&next=' + encodeURIComponent(pathOf(link(st.code)) + '/'));
-  return '<div class="card center" style="background:var(--mint-t)"><h2 style="font-size:20px">Keep this game?</h2><p class="muted small" style="margin:6px 0 12px">Sign in to save who won, keep your setup for next time and write your own questions. It\'s optional and takes a few seconds.</p><a class="btn" href="' + esc(to) + '">Save my games</a></div>';
+  return '<div class="card center" style="background:var(--mint-t)"><h2 style="font-size:20px">Keep this game?</h2><p class="muted small" style="margin:6px 0 12px">Sign in to save who won and keep your setup for next time. It\'s optional and takes a few seconds.</p><a class="btn" href="' + esc(to) + '">Save my games</a></div>';
 }
 
 function joinRoom(code, name){
@@ -710,7 +710,8 @@ function mascotHtml(){ var m = art('mascot'); if (m) return m; var l = document.
 
 // ---------------- TV
 function vTvHome(){
-  return '<div class="card center" style="max-width:640px;margin:4vh auto 0;width:100%"><h1>Show a game on this screen</h1><p class="muted" style="margin:10px 0 18px">On your phone, make a room at ' + esc(shortLink()) + '. Then type its code here.</p>' +
+  document.title = 'TV screen · Groupcade';
+  return '<div class="card center" style="max-width:640px;margin:4vh auto 0;width:100%"><h1>Show a game on this TV</h1><p class="muted" style="margin:10px 0 18px">Start a game at ' + esc(CFG.site.replace(/^https?:\/\//,'').replace(/\/$/,'')) + ' on any phone, tablet or laptop. Then type the 4-letter room code here.</p>' +
     '<form id="tvf"><input id="tc" class="field code" style="height:76px;font-size:44px" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" value="' + esc(S.code) + '" autofocus>' +
     '<div style="height:14px"></div><button class="btn go wide" style="height:60px;font-size:20px">Show game</button></form>' +
     '<div class="err" role="alert" style="margin-top:10px">' + esc(S.err) + '</div></div>';
@@ -745,7 +746,7 @@ function tvSheet(){
   var tvUrl = CFG.tvLink + S.code;
   var h = '<div class="card"><div class="row"><h2>Show on TV</h2><span class="sp" style="flex:1"></span><button class="btn sm ghost" data-sheet="close" aria-label="Close">✕</button></div>';
   if (Cast.ready) h += '<button class="btn go wide" data-sheet="cast">' + castIcon() + (Cast.on ? 'Casting · tap to stop' : 'Cast to a Chromecast or Google TV') + '</button>';
-  h += '<div class="opt"><b>TV browser or laptop</b><p>On the TV (Fire TV Silk, a smart TV browser, or a laptop on HDMI), go to <b style="display:inline;color:var(--text)">' + esc(CFG.tvLink.replace(/^https?:\/\//,'')) + '</b> and type <b style="display:inline;color:var(--text);letter-spacing:.12em">' + esc(S.code) + '</b>. You keep running the game from this phone.</p></div>';
+  h += '<div class="opt"><b>TV browser or laptop</b><p>Open the web browser on your TV (or Silk on Fire TV, or a laptop plugged in with HDMI) and go to <b style="display:inline;color:var(--text)">' + esc(CFG.tvLink.replace(/^https?:\/\//,'')) + '</b> and type <b style="display:inline;color:var(--text);letter-spacing:.12em">' + esc(S.code) + '</b>. You keep running the game from this phone.</p></div>';
   if (APP && APP.tv && APP.os === 'android') h += '<div class="opt"><b>From the Groupcade app' + (APP.tvOn ? ' · TV connected' : '') + '</b><p>Tap Host screen, then Cast to Chromecast or Google TV, or plug into the TV with a USB-C to HDMI cable. The TV gets the big game screen and this phone stays your controller, so you can play too.</p></div>';
   else if (APP && APP.tv) h += '<div class="opt"><b>AirPlay from the Groupcade app' + (APP.tvOn ? ' · TV connected' : '') + '</b><p>Open Control Center, tap Screen Mirroring and pick your Apple TV or AirPlay TV. The TV gets the big game screen and this phone stays your controller, so you can play too.</p></div>';
   else h += '<div class="opt"><b>' + (isApple ? 'AirPlay (Apple TV or AirPlay TV)' : 'Mirror your screen') + '</b><p>' + (isApple ? 'Open Control Center and tap Screen Mirroring.' : 'Use Cast screen or Smart View from your quick settings.') + ' Everyone sees your whole screen, so it works best if you are only hosting, not playing.</p></div>';
@@ -832,7 +833,7 @@ var LET = 'ABCDEFGHIJ';
 var COLS = ['var(--coral)', 'var(--gold)', 'var(--mint)', 'var(--blue)', '#FF7FB6', '#8C7CFF'];
 var JOINMID = 'This game already started. Join now and you\'ll play from the next round.';
 var HINT = {
-  blank: 'Fill in the blank with something believable.',
+  blank: 'Fill in the blank with something that sounds true.',
   word: 'Make up what this word means.',
   acronym: 'Make up what the letters stand for.',
   person: 'Make up why this person is famous.',
@@ -1045,13 +1046,13 @@ function countFake(fk){
 function vHome(){
   var o = homeSet();
   return '' +
-  '<div class="card"><h1>Phony Baloney</h1><p class="muted" style="margin:8px 0 0">Weird words, strange laws, odd facts and real people. Everyone writes a fake answer that sounds real, then the room hunts for the truth.</p></div>' +
+  '<div class="card"><h1>Phony Baloney</h1><p class="muted" style="margin:8px 0 0">Weird words, strange laws, odd facts and real people. Everyone makes up a fake answer that sounds real, then tries to spot the true one.</p></div>' +
   '<div class="card"><h2>Join a game</h2><p class="muted small" style="margin:4px 0 12px">Got a code from the host? Type it here.</p>' +
     '<form id="joinf"><label for="jc">Room code</label><input id="jc" class="field code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" value="' + esc(S.code) + '">' +
     '<div style="height:10px"></div><label for="jn">Your name</label><input id="jn" class="field" maxlength="16" autocomplete="nickname" placeholder="Name" value="' + esc(S.name) + '">' +
     '<div style="height:12px"></div><button class="btn go wide" ' + (S.busy ? 'disabled' : '') + '>Join</button></form></div>' +
   '<div class="or">or</div>' +
-  '<div class="card"><h2>Host a game</h2><p class="muted small" style="margin:4px 0 12px">Put this screen on a TV or laptop. Everyone plays on their phone. Best with 3 or more players.</p>' +
+  '<div class="card"><h2>Host a game</h2><p class="muted small" style="margin:4px 0 12px">No app needed. Make a room here, then put the game on your TV. Everyone plays on their own phone. Best with 3 or more players.</p>' +
     settingsHtml(o, 'home') + signInNote() +
     '<div style="height:14px"></div><button class="btn wide" data-act="create" ' + (S.busy ? 'disabled' : '') + '>Make a room</button></div>' +
   '<div class="err" role="alert">' + esc(S.err) + '</div>' +
@@ -1138,7 +1139,7 @@ function tvLobby(st, setup){
     '<div class="pgrid" style="--cols:' + cols + ';' + size + '">' + shown.map(function(p, i){
       return '<div class="pcard pop" style="background:' + CARD[i % CARD.length] + ';transform:rotate(' + tilt[i % tilt.length] + ')">' + buddySvg(i) + '<b>' + esc(p.name) + '</b></div>';
     }).join('') + (n < max ? '<div class="pcard more">' + (n ? 'Room for ' + (max - n) + ' more' : 'Waiting for players…') + '</div>' : '') + '</div>' +
-    '<div class="tvfoot">' + setup + '. The host starts the game from their phone.</div></div></div>';
+    '<div class="tvfoot">' + setup + '. The host starts the game when everyone is in.</div></div></div>';
 }
 function tvHeads(st, label){
   return '<div class="tvfoot2"><span class="lk">' + st.locked + ' of ' + st.alive + ' ' + label + '</span><div class="heads">' + st.players.slice(0, 14).map(function(p, i){
