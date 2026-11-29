@@ -124,7 +124,12 @@ img{max-width:100%;height:auto;display:block}
 .host .copy{flex:1 1 400px;min-width:0}
 .host h2{font-size:clamp(38px,4.5vw,52px);margin-bottom:12px}
 .host .copy>p{font-size:19px;color:var(--soft);margin-bottom:24px}
-.buttons{display:flex;flex-wrap:wrap;gap:12px}
+.buttons{display:inline-flex;flex-direction:column;align-items:stretch;gap:12px;max-width:100%}
+.buttons>.btn{align-self:stretch;text-align:center}
+.buttons .apps{display:flex;flex-wrap:wrap;gap:12px}
+.buttons .apps:empty{display:none}
+.buttons .apps .btn{font-size:16px;padding:10px 20px;text-align:center}
+@media (max-width:520px){.buttons .apps{flex-wrap:nowrap;width:100%;gap:10px}.buttons .apps .btn{flex:1 1 0;min-width:0;font-size:15px;padding:9px 10px}.buttons .apps .btn small{display:block;font-size:12px}.buttons{display:flex}}
 
 /* Footer */
 footer{background:var(--ink);color:#CBD3F0;padding:36px 0}
@@ -199,7 +204,7 @@ footer a:hover{color:#fff}
 <p>{{HOST_TEXT}}</p>
 <div class="buttons">
 <a class="btn indigo" href="{{HOST_URL}}">{{HOST_BUTTON}}</a>
-{{APPS}}
+<div class="apps">{{APPS}}</div>
 </div>
 </div>
 </div>
