@@ -3,6 +3,7 @@
  * Pages:
  *   /<game>/ and /<game>/CODE   A game's page (home, join, host and player views). Trivia: /trivia/.
  *   /tv/ and /tv/CODE           The big screen for any game. Shows the room's game.
+ *   /host/                      "Pick a game": the page the home page's Host buttons open.
  *   /join/CODE, /join/?code=    Short link that sends you to the room's game page (the home page's
  *                               join box uses it). An unknown code goes to the default game's page,
  *                               which says the room wasn't found.
@@ -27,6 +28,7 @@ class GC_Page {
 	public static function rewrite() {
 		add_rewrite_rule( '^tv/?$', 'index.php?gc_page=tv', 'top' );
 		add_rewrite_rule( '^tv/([A-Za-z]{4})/?$', 'index.php?gc_page=tv&gc_code=$matches[1]', 'top' );
+		add_rewrite_rule( '^host/?$', 'index.php?gc_page=host', 'top' );
 		add_rewrite_rule( '^join/?$', 'index.php?gc_page=join', 'top' );
 		add_rewrite_rule( '^join/([A-Za-z]{4})/?$', 'index.php?gc_page=join&gc_code=$matches[1]', 'top' );
 		foreach ( GC_Games::all() as $slug => $g ) {
@@ -47,6 +49,15 @@ class GC_Page {
 		$page = (string) get_query_var( 'gc_page' );
 		if ( '' === $page || 'account' === $page ) {
 			return; // The account page is GC_Account_Page's.
+		}
+		if ( 'host' === $page ) {
+			if ( function_exists( 'batcache_cancel' ) ) {
+				batcache_cancel();
+			}
+			status_header( 200 );
+			header( 'Content-Type: text/html; charset=utf-8' );
+			echo GC_Home::host_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- our own template
+			exit;
 		}
 		$code = GC_Room::norm_code( (string) get_query_var( 'gc_code' ) );
 		if ( 'join' === $page ) {
@@ -109,7 +120,7 @@ class GC_Page {
 				'cast'     => (bool) $cast,
 				'castApp'  => preg_replace( '/[^A-Za-z0-9]/', '', (string) get_option( 'gc_cast_app', '' ) ),
 				'maxPlayers' => $game->max_players(),
-				'games'    => self::game_links(),
+				'pickLink' => count( GC_Games::all() ) > 1 ? esc_url_raw( home_url( '/host/' ) ) : '',
 			),
 			$game->client_config()
 		);
@@ -123,19 +134,6 @@ class GC_Page {
 				'{{CONFIG}}' => wp_json_encode( $cfg ),
 			)
 		);
-	}
-
-	/** Every game's name and page, for the "Pick a game" switch on each game's home view. */
-	private static function game_links() {
-		$out = array();
-		foreach ( GC_Games::all() as $slug => $g ) {
-			$out[] = array(
-				'slug' => $slug,
-				'name' => $g->name(),
-				'url'  => esc_url_raw( home_url( '/' . $g->path() . '/' ) ),
-			);
-		}
-		return $out;
 	}
 
 	private static function output( $game, $code, $tv = false, $cast = false ) {

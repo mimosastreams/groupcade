@@ -70,8 +70,7 @@ input.code{font-family:var(--display);letter-spacing:.3em;text-transform:upperca
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg button{min-height:44px;padding:6px 14px;border-radius:999px;border:var(--bw) solid var(--soft);background:#fff;font-weight:700;font-size:15px;color:var(--mist)}
 .seg button.on{border-color:var(--ink);color:var(--ink);background:var(--mint-t);font-weight:800}
-.seg a{min-height:44px;display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;border:var(--bw) solid var(--soft);background:#fff;font-weight:700;font-size:15px;color:var(--mist);text-decoration:none}
-.seg a.on{border-color:var(--ink);color:var(--ink);background:var(--mint-t);font-weight:800}
+.pickback{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 6px;font-weight:800;font-size:15px;color:var(--accent);text-decoration:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:var(--bw) solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px}
 .chip.out{opacity:.45;text-decoration:line-through}
@@ -1099,12 +1098,10 @@ function tickTimer(){
 }
 
 // ---------------------------------------------------------------- home
-// "Pick a game" switch at the top of the home view, so a host who lands here can change games.
+// Link back to the "Pick a game" page at the top of the home view, so a host can change games.
 function gamePick(){
-  var gs = CFG.games || [];
-  if (gs.length < 2 || (typeof APP !== 'undefined' && APP)) return '';
-  return '<p class="muted small" style="margin:0 0 8px;font-weight:800">Pick a game</p><nav class="seg" aria-label="Pick a game" style="margin-bottom:16px">' +
-    gs.map(function(g){ var on = g.slug === CFG.game; return '<a href="' + esc(g.url) + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + esc(g.name) + '</a>'; }).join('') + '</nav>';
+  if (!CFG.pickLink || (typeof APP !== 'undefined' && APP)) return '';
+  return '<a class="pickback" href="' + esc(CFG.pickLink) + '">&larr; Pick a different game</a>';
 }
 function vHome(){
   var o = homeSet();

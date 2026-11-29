@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'GC_VERSION', '1.8.0' );
-define( 'GC_DB_VERSION', '4' ); // Bump to re-run dbDelta and re-flush rewrite rules.
+define( 'GC_DB_VERSION', '5' ); // Bump to re-run dbDelta and re-flush rewrite rules.
 define( 'GC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GC_FILE', __FILE__ );
 
