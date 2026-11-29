@@ -644,7 +644,7 @@ function vHome(){
     '<div style="height:10px"></div><label for="jn">Your name</label><input id="jn" class="field" maxlength="16" autocomplete="nickname" placeholder="Name" value="' + esc(S.name) + '">' +
     '<div style="height:12px"></div><button class="btn go wide" ' + (S.busy ? 'disabled' : '') + '>Join</button></form></div>' +
   '<div class="or">or</div>' +
-  '<div class="card"><h2>Host a game</h2><p class="muted small" style="margin:4px 0 12px">No app needed. Make a room here, then put the game on your TV. Everyone plays on their own phone. You can play too.</p>' +
+  '<div class="card"><h2>Host a game</h2><p class="muted small" style="margin:4px 0 12px">No app needed. Make a room here, and everyone plays on their own phone. A TV is optional. You can play too.</p>' +
     modeSeg('data-mode', md) +
     '<label>Rounds</label><div class="seg" data-seg="rounds">' + roundsList(md === 'points').map(function(n){ return '<button type="button" data-v="' + n + '" class="' + (n === r ? 'on' : '') + '">' + (n ? n : 'Until one is left') + '</button>'; }).join('') + '</div>' +
     '<div style="height:12px"></div><label>Seconds per question</label><div class="seg" data-seg="secs">' + SECS.map(function(n){ return '<button type="button" data-v="' + n + '" class="' + (n === s ? 'on' : '') + '">' + n + 's</button>'; }).join('') + '</div>' +
