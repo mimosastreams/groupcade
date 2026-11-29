@@ -77,7 +77,7 @@ class GC_Home_Fields {
 	}
 
 	/**
-	 * Old built-in wording => new wording (1.7.0: "no app needed"; 1.7.1: "TV is optional"). A saved field that still
+	 * Old built-in wording => new wording (1.7.0: "no app needed"; 1.7.1: "TV is optional"; 1.8.0: a button per game). A saved field that still
 	 * holds the old built-in wording gets the new one; anything Dylan wrote himself is left alone.
 	 */
 	public static function copy_updates() {
@@ -97,7 +97,7 @@ class GC_Home_Fields {
 			'step3_text'       => array( 'Type the 4-letter code at {site} or scan the QR code on the TV.' ),
 			'host_title'       => array( 'Ready to host?' ),
 			'host_text'        => array( 'Start right now in your browser, or get the app for iPhone or Android. Whatever screen you have, Groupcade can play on it.' ),
-			'host_button'      => array( 'Host in your browser' ),
+			'host_button'      => array( 'Host in your browser', 'Start a game in your browser' ),
 			'game_trivia_text' => array( '13 categories and questions that get harder as you go. Last one standing wins, or play for points.' ),
 			'game_baloney_text' => array( 'Weird words, strange laws, odd facts and real people. Everyone writes a believable fake, then the room hunts for the truth.' ),
 		);
@@ -105,7 +105,7 @@ class GC_Home_Fields {
 
 	/** Swap old built-in wording saved on the Home page for the new defaults, once. */
 	public static function update_copy() {
-		if ( get_option( 'gc_home_copy_v' ) === '3' ) {
+		if ( get_option( 'gc_home_copy_v' ) === '4' ) {
 			return;
 		}
 		$id = self::page_id();
@@ -122,7 +122,7 @@ class GC_Home_Fields {
 				update_post_meta( $id, $meta, wp_slash( (string) $fields[ $key ][3] ) );
 			}
 		}
-		update_option( 'gc_home_copy_v', '3' );
+		update_option( 'gc_home_copy_v', '4' );
 	}
 
 	/** One-time move from the old option to the Home page. */

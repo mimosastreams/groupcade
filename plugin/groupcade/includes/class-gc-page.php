@@ -109,6 +109,7 @@ class GC_Page {
 				'cast'     => (bool) $cast,
 				'castApp'  => preg_replace( '/[^A-Za-z0-9]/', '', (string) get_option( 'gc_cast_app', '' ) ),
 				'maxPlayers' => $game->max_players(),
+				'games'    => self::game_links(),
 			),
 			$game->client_config()
 		);
@@ -122,6 +123,19 @@ class GC_Page {
 				'{{CONFIG}}' => wp_json_encode( $cfg ),
 			)
 		);
+	}
+
+	/** Every game's name and page, for the "Pick a game" switch on each game's home view. */
+	private static function game_links() {
+		$out = array();
+		foreach ( GC_Games::all() as $slug => $g ) {
+			$out[] = array(
+				'slug' => $slug,
+				'name' => $g->name(),
+				'url'  => esc_url_raw( home_url( '/' . $g->path() . '/' ) ),
+			);
+		}
+		return $out;
 	}
 
 	private static function output( $game, $code, $tv = false, $cast = false ) {

@@ -117,6 +117,9 @@ img{max-width:100%;height:auto;display:block}
 .host h2{font-size:clamp(38px,4.5vw,52px);margin-bottom:12px}
 .host .copy>p{font-size:19px;color:var(--soft);margin-bottom:24px}
 .buttons{display:flex;flex-wrap:wrap;gap:12px}
+.host .pick{font-weight:800;font-size:17px;margin-bottom:10px}
+.buttons.apps{margin-top:14px}
+.buttons.apps:empty{display:none}
 
 /* Footer */
 footer{background:var(--ink);color:#CBD3F0;padding:36px 0}
@@ -189,8 +192,11 @@ footer a:hover{color:#fff}
 <div class="copy">
 <h2>{{HOST_TITLE}}</h2>
 <p>{{HOST_TEXT}}</p>
+<p class="pick">{{HOST_BUTTON}}</p>
 <div class="buttons">
-<a class="btn indigo" href="{{HOST_URL}}">{{HOST_BUTTON}}</a>
+{{HOST_GAMES}}
+</div>
+<div class="buttons apps">
 {{APPS}}
 </div>
 </div>

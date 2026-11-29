@@ -93,7 +93,7 @@ class GC_Home {
 		// Host.
 		$f['host_title']  = array( 'Host section', 'Heading', 'text', 'Ready to play?', '' );
 		$f['host_text']   = array( 'Host section', 'Text', 'textarea', 'Start a game in your browser right now. No app, no account. Want an app anyway? The iPhone and Android app is optional. It sends the big game screen to your TV with AirPlay or Chromecast while your phone stays your controller.', '' );
-		$f['host_button'] = array( 'Host section', 'Browser button', 'text', 'Start a game in your browser', '' );
+		$f['host_button'] = array( 'Host section', 'Line above the game buttons', 'text', 'Pick a game to host:', 'Each game gets its own button under this line, using the Games section\'s button text.' );
 		$f['host_ios']    = array( 'Host section', 'App Store button', 'text', 'App Store', 'The link is set at Groupcade > Settings. Without a link the button says "coming soon".' );
 		$f['host_android'] = array( 'Host section', 'Google Play button', 'text', 'Google Play', '' );
 		$f['host_soon']   = array( 'Host section', 'Word added when an app has no link yet', 'text', 'coming soon', '' );
@@ -191,8 +191,6 @@ class GC_Home {
 		$tpl  = (string) file_get_contents( GC_DIR . 'assets/home.html' ); // phpcs:ignore
 		$site = home_url( '/' );
 		$tv   = home_url( '/tv/' );
-		$def  = GC_Games::get( GC_Games::default_slug() );
-		$host = $def ? home_url( '/' . $def->path() . '/' ) : $site;
 		$priv = get_privacy_policy_url();
 
 		// Headline: *word* -> highlight.
@@ -210,7 +208,6 @@ class GC_Home {
 			'{{LOGO_H_DARK}}'  => esc_url( plugins_url( 'assets/brand/groupcade-horizontal-dark.svg', GC_FILE ) ),
 			'{{SITE}}'         => esc_url( $site ),
 			'{{TV_URL}}'       => esc_url( $tv ),
-			'{{HOST_URL}}'     => esc_url( $host ),
 			'{{JOIN_ACTION}}'  => esc_url( home_url( '/join/' ) ),
 			'{{NAV_GAMES}}'    => self::t( 'nav_games' ),
 			'{{NAV_HOW}}'      => self::t( 'nav_how' ),
@@ -231,6 +228,7 @@ class GC_Home {
 			'{{HOST_TITLE}}'   => self::t( 'host_title' ),
 			'{{HOST_TEXT}}'    => self::t( 'host_text' ),
 			'{{HOST_BUTTON}}'  => self::t( 'host_button' ),
+			'{{HOST_GAMES}}'   => self::host_games(),
 			'{{HOST_IMG}}'     => esc_url( self::img( 'host_image', 'groupcade-logo.svg' ) ),
 			'{{APPS}}'         => self::apps(),
 			'{{FOOTER_TV}}'    => self::t( 'footer_tv' ),
@@ -272,6 +270,16 @@ class GC_Home {
 				. '<h3>' . self::t( "soon{$i}_title" ) . '</h3>'
 				. '<p>' . self::t( "soon{$i}_text" ) . '</p>'
 				. '</article>';
+		}
+		return $h;
+	}
+
+	/** One "Host <game>" button per game, so the host picks the game here. */
+	private static function host_games() {
+		$h = '';
+		foreach ( GC_Games::all() as $g ) {
+			$name = esc_html( $g->name() );
+			$h   .= '<a class="btn indigo" href="' . esc_url( home_url( '/' . $g->path() . '/' ) ) . '">' . self::t( 'play_button', array( '{game}' => $name ) ) . '</a>';
 		}
 		return $h;
 	}
