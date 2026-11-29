@@ -1,16 +1,15 @@
-// Home: join someone's game first, then host one. A still-open room shows on top of the host
-// list, with a way back in and a way to close it.
+// Home: join someone's game first, then host one. Host opens the Pick a game screen (host.tsx).
+// A still-open room shows above the Host button, with a way back in and a way to close it.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { setTvRoomUrl } from '../../modules/groupcade-tv';
-import { NATIVE_GAMES, type AppGame } from '../games';
+import { NATIVE_GAMES } from '../games';
 import { api } from '../lib/api';
 import { useAccount } from '../lib/account';
 import { closeRoom } from '../lib/closeRoom';
 import { store, type SavedRoom } from '../lib/store';
-import { Buddy } from '../ui/Buddy';
 import { dialog } from '../ui/Dialog';
 import { Button, C, Card, F, H1, H2, P, Screen, shadow } from '../ui/kit';
 import { Logo, LogoWide } from '../ui/Logo';
@@ -18,27 +17,18 @@ import { Logo, LogoWide } from '../ui/Logo';
 type Open = SavedRoom & { players: number; name: string };
 
 export default function Home() {
-  const [games, setGames] = useState<AppGame[]>(Object.values(NATIVE_GAMES));
   const [open, setOpen] = useState<Open | null>(null);
   const [code, setCode] = useState('');
   const [closing, setClosing] = useState(false);
   const { user } = useAccount();
 
+  // How many games there are, for the Host button's line. The pick itself is on the next screen.
+  const [gameCount, setGameCount] = useState(Object.keys(NATIVE_GAMES).length);
   useEffect(() => {
     api
       .games()
-      .then((r) =>
-        setGames(
-          r.games.map((g) => ({
-            ...(NATIVE_GAMES[g.slug] || {}),
-            slug: g.slug,
-            name: g.name,
-            tagline: g.tagline,
-            path: g.url.replace(/^https?:\/\/[^/]+\//, '').replace(/\/$/, ''),
-          }))
-        )
-      )
-      .catch(() => {}); // Offline: the built-in list is fine.
+      .then((r) => setGameCount(r.games.length))
+      .catch(() => {}); // Offline: the built-in count is fine.
   }, []);
 
   // Back on the home screen: the TV goes to its idle screen, and offer the last room if it's still live.
@@ -65,11 +55,6 @@ export default function Home() {
     }, [check])
   );
 
-  const startNew = (g: AppGame) => {
-    if (g.newRoute) router.push(g.newRoute as never);
-    else router.push({ pathname: '/play/[code]', params: { code: 'new', path: g.path } });
-  };
-
   const close = async (then?: () => void) => {
     if (!open) return then?.();
     setClosing(true);
@@ -85,13 +70,11 @@ export default function Home() {
       { text: 'Close room', style: 'destructive', onPress: () => close() },
     ]);
 
-  const host = (g: AppGame) => {
-    if (!open) return startNew(g);
-    dialog.alert(`Host ${g.name}?`, `This closes your open room ${open.code} and starts a new one.`, [
+  const confirmNew = () =>
+    dialog.alert('Host a new game?', `This closes your open room ${open?.code} and starts a new one.`, [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Close and host', onPress: () => close(() => startNew(g)) },
+      { text: 'Close and pick a game', onPress: () => close(() => router.push('/host')) },
     ]);
-  };
 
   const join = () => {
     const c = code.toUpperCase().replace(/[^A-Z]/g, '');
@@ -151,34 +134,31 @@ export default function Home() {
           </Card>
         ) : null}
 
-        {games.map((g, i) => (
-          <Pressable
-            key={g.slug}
-            onPress={() => host(g)}
-            accessibilityRole="button"
-            accessibilityLabel={`Host ${g.name}`}
-            accessibilityHint={open ? 'Closes your open room first' : g.tagline}
-            style={({ pressed }) => [
-              { backgroundColor: C.coralTint, borderWidth: 3, borderColor: C.ink, borderRadius: 22, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 },
-              pressed ? { transform: [{ translateX: 2 }, { translateY: 2 }] } : shadow(4),
-            ]}
-          >
-            <View style={{ width: 84, height: 84, borderRadius: 18, borderWidth: 3, borderColor: C.ink, backgroundColor: C.sky, alignItems: 'center', justifyContent: 'center' }}>
-              {g.slug === 'trivia' ? <Logo size={60} /> : <Buddy index={i} size={60} />}
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontFamily: F.display, fontSize: 26, lineHeight: 30, color: C.ink }}>Host {g.name}</Text>
-              <Text style={{ fontFamily: F.body, fontSize: 14, lineHeight: 19, color: C.mist }}>
-                {open ? 'Starts a new room. Your open room closes first.' : g.tagline || 'Starts a new room.'}
-              </Text>
-            </View>
-            <View style={{ width: 48, height: 48, borderRadius: 24, borderWidth: 3, borderColor: C.ink, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' }}>
-              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={C.white} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
-                <Path d="M5 12h14M13 6l6 6-6 6" />
-              </Svg>
-            </View>
-          </Pressable>
-        ))}
+        <Pressable
+          onPress={() => (open ? confirmNew() : router.push('/host'))}
+          accessibilityRole="button"
+          accessibilityLabel="Host a game"
+          accessibilityHint={open ? 'Closes your open room first' : 'Pick which game to play next'}
+          style={({ pressed }) => [
+            { backgroundColor: C.coralTint, borderWidth: 3, borderColor: C.ink, borderRadius: 22, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 },
+            pressed ? { transform: [{ translateX: 2 }, { translateY: 2 }] } : shadow(4),
+          ]}
+        >
+          <View style={{ width: 84, height: 84, borderRadius: 18, borderWidth: 3, borderColor: C.ink, backgroundColor: C.sky, alignItems: 'center', justifyContent: 'center' }}>
+            <Logo size={60} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ fontFamily: F.display, fontSize: 26, lineHeight: 30, color: C.ink }}>Host a game</Text>
+            <Text style={{ fontFamily: F.body, fontSize: 14, lineHeight: 19, color: C.mist }}>
+              {open ? 'Starts a new room. Your open room closes first.' : `Pick from ${gameCount} games next.`}
+            </Text>
+          </View>
+          <View style={{ width: 48, height: 48, borderRadius: 24, borderWidth: 3, borderColor: C.ink, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' }}>
+            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={C.white} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M5 12h14M13 6l6 6-6 6" />
+            </Svg>
+          </View>
+        </Pressable>
 
         <P muted small center style={{ fontFamily: F.bold }}>
           More games are on the way.

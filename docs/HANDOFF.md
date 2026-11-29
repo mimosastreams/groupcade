@@ -64,5 +64,10 @@
   - The app has native host screens for all three games (`app/src/games/<slug>/`). The host can
     play too right on the host screen: write fakes and vote, or draw on a pad and guess. Shared host
     pieces are in `app/src/games/shared/`. Tests: `plugin/tests/baloney-smoke.mjs` and `scribble-smoke.mjs`.
+- **Picking a game (plugin 1.8.0, Dylan 2026-11-29):** one Host button, then a "Pick a game" screen,
+  on both the site and the app. Site: every Host link goes to `/host/` (GC_Home::host_html, built
+  from home.html's top bar and footer; its words are on Pages > Home under "Pick a game page"), and
+  each game page has a "Pick a different game" link back to it. App: home has one "Host a game"
+  button that opens `app/src/app/host.tsx`.
 - **Still open:** free or a one-time unlock; an Apple TV or AirPlay TV to test on; which Apple
   developer account.

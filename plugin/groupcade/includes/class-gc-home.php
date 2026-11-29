@@ -39,7 +39,7 @@ class GC_Home {
 			// Top bar.
 			'nav_games'        => array( 'Top bar', 'Games link', 'text', 'Games', '' ),
 			'nav_how'          => array( 'Top bar', 'How it works link', 'text', 'How it works', '' ),
-			'nav_host'         => array( 'Top bar', 'Host button', 'text', 'Host a game', '' ),
+			'nav_host'         => array( 'Top bar', 'Host button', 'text', 'Host a game', 'Opens the Pick a game page (/host/).' ),
 
 			// Hero.
 			'hero_title'       => array( 'Top of the page', 'Headline', 'text', 'Everybody plays. *Nobody* waits.', 'Put *stars* around the words to highlight in yellow.' ),
@@ -47,7 +47,7 @@ class GC_Home {
 			'join_placeholder' => array( 'Top of the page', 'Room code box hint', 'text', 'Room code', '' ),
 			'join_button'      => array( 'Top of the page', 'Join button', 'text', 'Join', '' ),
 			'host_prompt'      => array( 'Top of the page', 'Line under the join box', 'text', 'Hosting?', '' ),
-			'host_prompt_link' => array( 'Top of the page', 'Link in that line', 'text', 'Start a game in your browser. No app needed.', 'Goes to the host section further down.' ),
+			'host_prompt_link' => array( 'Top of the page', 'Link in that line', 'text', 'Start a game in your browser. No app needed.', 'Opens the Pick a game page (/host/).' ),
 			'hero_image'       => array( 'Top of the page', 'Main picture', 'image', 0, 'Leave empty for the TV and phone friends.' ),
 		);
 		$cards = array(
@@ -77,6 +77,12 @@ class GC_Home {
 			$f[ "soon{$i}_text" ]  = array( 'Games', "Coming-soon card $i text", 'text', $s[1], '' );
 		}
 
+		// Pick a game page (groupcade.com/host/), opened by the Host buttons.
+		$f['pick_title']     = array( 'Pick a game page', 'Heading', 'text', 'Pick a game', 'The page the Host buttons open. Every game card has its own Host button.' );
+		$f['pick_text']      = array( 'Pick a game page', 'Intro', 'text', 'Choose what to play. You\'ll make a room next, and everyone joins on their own phone.', '' );
+		$f['pick_join']      = array( 'Pick a game page', 'Line under the games', 'text', 'Joining someone else\'s game?', '' );
+		$f['pick_join_link'] = array( 'Pick a game page', 'Link in that line', 'text', 'Type their code on the home page.', '' );
+
 		// How it works.
 		$f['how_title'] = array( 'How it works', 'Heading', 'text', 'How it works', '' );
 		$steps          = array(
@@ -93,7 +99,7 @@ class GC_Home {
 		// Host.
 		$f['host_title']  = array( 'Host section', 'Heading', 'text', 'Ready to play?', '' );
 		$f['host_text']   = array( 'Host section', 'Text', 'textarea', 'Start a game in your browser right now. No app, no account. Want an app anyway? The iPhone and Android app is optional. It sends the big game screen to your TV with AirPlay or Chromecast while your phone stays your controller.', '' );
-		$f['host_button'] = array( 'Host section', 'Browser button', 'text', 'Start a game in your browser', '' );
+		$f['host_button'] = array( 'Host section', 'Browser button', 'text', 'Start a game in your browser', 'Opens the Pick a game page (/host/).' );
 		$f['host_ios']    = array( 'Host section', 'App Store button', 'text', 'App Store', 'The link is set at Groupcade > Settings. Without a link the button says "coming soon".' );
 		$f['host_android'] = array( 'Host section', 'Google Play button', 'text', 'Google Play', '' );
 		$f['host_soon']   = array( 'Host section', 'Word added when an app has no link yet', 'text', 'coming soon', '' );
@@ -188,11 +194,50 @@ class GC_Home {
 	}
 
 	public static function html() {
-		$tpl  = (string) file_get_contents( GC_DIR . 'assets/home.html' ); // phpcs:ignore
+		return strtr( self::template(), self::map() );
+	}
+
+	/** The home page's layout from assets/home.html. */
+	private static function template() {
+		return (string) file_get_contents( GC_DIR . 'assets/home.html' ); // phpcs:ignore
+	}
+
+	/** The host's address: the "Pick a game" page, where every game has its own Host button. */
+	public static function host_url() {
+		return home_url( '/host/' );
+	}
+
+	/**
+	 * groupcade.com/host/: the "Pick a game" page that the Host buttons open. Same look, top bar and
+	 * footer as the home page, with the game cards (each with its "Host <game>" button) in between.
+	 */
+	public static function host_html() {
+		$tpl  = self::template();
+		$head = strstr( $tpl, '<main>', true );
+		$foot = strstr( $tpl, '</main>' );
+		if ( false === $head || false === $foot ) {
+			return self::html();
+		}
+		$head = str_replace( '{{META_TITLE}}</title>', '{{PICK_TITLE}} · Groupcade</title>', $head );
+		// Top bar links point at the home page's sections.
+		$head = preg_replace( '/href="#(games|how)"/', 'href="{{SITE}}#$1"', $head );
+		$head = str_replace( 'class="cta" href="{{HOST_URL}}"', 'class="cta" href="{{HOST_URL}}" aria-current="page"', $head );
+		$main = '<main><section class="games pickpage"><div class="wrap">'
+			. '<h1>{{PICK_TITLE}}</h1><p class="pickintro">{{PICK_TEXT}}</p>'
+			. '<div class="shelf">{{GAMES}}</div>'
+			. '<p class="pickjoin">{{PICK_JOIN}}</p>'
+			. '</div></section>';
+		$map                   = self::map();
+		$map['{{PICK_TITLE}}'] = self::t( 'pick_title' );
+		$map['{{PICK_TEXT}}']  = self::t( 'pick_text' );
+		$map['{{PICK_JOIN}}']  = self::t( 'pick_join' ) . ' <a href="' . esc_url( home_url( '/' ) ) . '">' . self::t( 'pick_join_link' ) . '</a>';
+		return strtr( $head . $main . $foot, $map );
+	}
+
+	private static function map() {
 		$site = home_url( '/' );
 		$tv   = home_url( '/tv/' );
-		$def  = GC_Games::get( GC_Games::default_slug() );
-		$host = $def ? home_url( '/' . $def->path() . '/' ) : $site;
+		$host = self::host_url();
 		$priv = get_privacy_policy_url();
 
 		// Headline: *word* -> highlight.
@@ -237,7 +282,7 @@ class GC_Home {
 			'{{FOOTER_NOTE}}'  => self::t( 'footer_note' ),
 			'{{FOOTER_LINKS}}' => $priv ? '<a href="' . esc_url( $priv ) . '">Privacy</a>' : '',
 		);
-		return strtr( $tpl, $map );
+		return $map;
 	}
 
 	private static function hero_cards() {

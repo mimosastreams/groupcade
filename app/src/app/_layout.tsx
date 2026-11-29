@@ -28,6 +28,7 @@ export default function RootLayout() {
       {/* Every screen draws its own top bar in the Sticker Book look. */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="index" />
+        <Stack.Screen name="host" />
         <Stack.Screen name="trivia/new" />
         <Stack.Screen name="baloney/new" />
         <Stack.Screen name="scribble/new" />

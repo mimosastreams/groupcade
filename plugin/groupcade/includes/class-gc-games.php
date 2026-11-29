@@ -14,7 +14,7 @@ class GC_Games {
 
 	public static function register( GC_Game $game ) {
 		$slug = preg_replace( '/[^a-z]/', '', strtolower( $game->slug() ) );
-		if ( '' === $slug || 'tv' === $slug || 'join' === $slug ) {
+		if ( '' === $slug || 'tv' === $slug || 'join' === $slug || 'host' === $slug ) {
 			return; // Reserved by the core pages.
 		}
 		self::$games[ $slug ] = $game;

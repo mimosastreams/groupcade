@@ -70,6 +70,7 @@ input.code{font-family:var(--display);letter-spacing:.3em;text-transform:upperca
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg button{min-height:44px;padding:6px 14px;border-radius:999px;border:var(--bw) solid var(--soft);background:#fff;font-weight:700;font-size:15px;color:var(--mist)}
 .seg button.on{border-color:var(--ink);color:var(--ink);background:var(--mint-t);font-weight:800}
+.pickback{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 6px;font-weight:800;font-size:15px;color:var(--accent);text-decoration:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:var(--bw) solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px}
 .chip.out{opacity:.45;text-decoration:line-through}
@@ -634,11 +635,16 @@ function vLoading(){
   return '<div class="card center muted">Loading…</div>';
 }
 
+// Link back to the "Pick a game" page at the top of the home view, so a host can change games.
+function gamePick(){
+  if (!CFG.pickLink || (typeof APP !== 'undefined' && APP)) return '';
+  return '<a class="pickback" href="' + esc(CFG.pickLink) + '">&larr; Pick a different game</a>';
+}
 function vHome(){
   var md = sget('gc_mode') === 'points' ? 'points' : 'survive', r = sget('gc_rounds2') === null || sget('gc_rounds2') === '' ? (md === 'points' ? 15 : 0) : +sget('gc_rounds2'), s = +(sget('gc_secs2') || 30);
   if (md === 'points' && !r) r = 15;
   return '' +
-  '<div class="card"><h1>Trivia</h1><p class="muted" style="margin:8px 0 0">Party trivia for phones and the big screen. Play Survival (wrong answer and you\'re out) or Points (fastest right answers score most).</p></div>' +
+  '<div class="card">' + gamePick() + '<h1>Trivia</h1><p class="muted" style="margin:8px 0 0">Party trivia for phones and the big screen. Play Survival (wrong answer and you\'re out) or Points (fastest right answers score most).</p></div>' +
   '<div class="card"><h2>Join a game</h2><p class="muted small" style="margin:4px 0 12px">Got a code from the host? Type it here.</p>' +
     '<form id="joinf"><label for="jc">Room code</label><input id="jc" class="field code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" value="' + esc(S.code) + '">' +
     '<div style="height:10px"></div><label for="jn">Your name</label><input id="jn" class="field" maxlength="16" autocomplete="nickname" placeholder="Name" value="' + esc(S.name) + '">' +
