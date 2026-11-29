@@ -33,7 +33,7 @@ class GC_Home {
 		$f = array(
 			// Page.
 			'meta_title'       => array( 'Page and search', 'Browser tab title', 'text', 'Groupcade · Party games for the whole family', '' ),
-			'meta_description' => array( 'Page and search', 'Search and link-preview description', 'textarea', 'Party games for the whole family. Start a game in your web browser, put it on the TV, and everyone plays on their own phone. Nothing to download.', 'Shown by Google and when someone shares the link.' ),
+			'meta_description' => array( 'Page and search', 'Search and link-preview description', 'textarea', 'Party games for the whole family. Start a game in your web browser and everyone plays on their own phone. Put it on the TV if you like. Nothing to download.', 'Shown by Google and when someone shares the link.' ),
 			'share_image'      => array( 'Page and search', 'Link-preview image', 'image', 0, 'Shown when the link is shared. Best at 1200×630. Leave empty for the built-in one.' ),
 
 			// Top bar.
@@ -43,7 +43,7 @@ class GC_Home {
 
 			// Hero.
 			'hero_title'       => array( 'Top of the page', 'Headline', 'text', 'Everybody plays. *Nobody* waits.', 'Put *stars* around the words to highlight in yellow.' ),
-			'hero_text'        => array( 'Top of the page', 'Intro', 'textarea', 'Start a game right here in your web browser and put it on the TV. Everyone plays on their own phone. Nothing to download, no sign-up.', '' ),
+			'hero_text'        => array( 'Top of the page', 'Intro', 'textarea', 'Start a game in your web browser, and everyone plays on their own phone. Put it on the TV for the big-screen fun, or skip the TV. Nothing to download, no sign-up.', '' ),
 			'join_placeholder' => array( 'Top of the page', 'Room code box hint', 'text', 'Room code', '' ),
 			'join_button'      => array( 'Top of the page', 'Join button', 'text', 'Join', '' ),
 			'host_prompt'      => array( 'Top of the page', 'Line under the join box', 'text', 'Hosting?', '' ),
@@ -52,7 +52,7 @@ class GC_Home {
 		);
 		$cards = array(
 			1 => array( 'Nothing to download', 'The host and players just use a web browser.' ),
-			2 => array( 'Any TV works', 'AirPlay, Chromecast, a TV browser or HDMI.' ),
+			2 => array( 'TV is optional', 'Any TV works, or just play on your phones.' ),
 		);
 		foreach ( $cards as $i => $c ) {
 			$f[ "hero_card{$i}_title" ] = array( 'Top of the page', "Sticker card $i title", 'text', $c[0], 1 === $i ? 'The small tilted cards under the picture. Leave a title empty to hide that card.' : '' );
@@ -81,7 +81,7 @@ class GC_Home {
 		$f['how_title'] = array( 'How it works', 'Heading', 'text', 'How it works', '' );
 		$steps          = array(
 			1 => array( 'Step 1', 'Start a game', 'Go to {site} on any phone, tablet or laptop and pick a game. No app or account needed.' ),
-			2 => array( 'Step 2', 'Put it on the TV', 'Open {tv} in the TV\'s web browser, use AirPlay or Chromecast, or plug in a laptop with HDMI.' ),
+			2 => array( 'Step 2', 'Add a TV if you like', 'Open {tv} in the TV\'s web browser, use AirPlay or Chromecast, or plug in a laptop. No TV? Just play on your phones.' ),
 			3 => array( 'Step 3', 'Everyone joins', 'Players go to {site} on their phone and type the 4-letter code, or scan the QR code on the TV.' ),
 		);
 		foreach ( $steps as $i => $s ) {

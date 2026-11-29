@@ -1052,7 +1052,7 @@ function vHome(){
     '<div style="height:10px"></div><label for="jn">Your name</label><input id="jn" class="field" maxlength="16" autocomplete="nickname" placeholder="Name" value="' + esc(S.name) + '">' +
     '<div style="height:12px"></div><button class="btn go wide" ' + (S.busy ? 'disabled' : '') + '>Join</button></form></div>' +
   '<div class="or">or</div>' +
-  '<div class="card"><h2>Host a game</h2><p class="muted small" style="margin:4px 0 12px">No app needed. Make a room here, then put the game on your TV. Everyone plays on their own phone. Best with 3 or more players.</p>' +
+  '<div class="card"><h2>Host a game</h2><p class="muted small" style="margin:4px 0 12px">No app needed. Make a room here, and everyone plays on their own phone. A TV is optional. Best with 3 or more players.</p>' +
     settingsHtml(o, 'home') + signInNote() +
     '<div style="height:14px"></div><button class="btn wide" data-act="create" ' + (S.busy ? 'disabled' : '') + '>Make a room</button></div>' +
   '<div class="err" role="alert">' + esc(S.err) + '</div>' +
@@ -1221,7 +1221,7 @@ function vPlay(st){
     var res = st.res || { rev: [] }, done = st.phase === 'board' || revDone(st);
     S.revStep = revStep(st);
     var lol = lolHtml(st, me);
-    if (!done) return head + '<div class="card center"><h2>Eyes on the big screen!</h2><p class="muted" style="margin:8px 0 0">The truth is coming…</p></div>' + lol;
+    if (!done) return head + '<div class="card center"><h2>Get ready!</h2><p class="muted" style="margin:8px 0 0">The truth is coming…</p></div>' + lol;
     var truth = res.rev.filter(function(o){ return o.truth; })[0] || { t: '' };
     var found = truth.votes && truth.votes.indexOf(me.name) >= 0;
     var fell = res.rev.filter(function(o){ return !o.truth && o.votes.indexOf(me.name) >= 0; })[0];

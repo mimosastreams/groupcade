@@ -77,21 +77,22 @@ class GC_Home_Fields {
 	}
 
 	/**
-	 * Old built-in wording => new wording (1.7.0: "no app needed" copy). A saved field that still
+	 * Old built-in wording => new wording (1.7.0: "no app needed"; 1.7.1: "TV is optional"). A saved field that still
 	 * holds the old built-in wording gets the new one; anything Dylan wrote himself is left alone.
 	 */
 	public static function copy_updates() {
 		return array(
-			'meta_description' => array( 'Party games the whole family plays together. Put the game on your TV, and everyone plays from their own phone. No downloads for players.' ),
-			'hero_text'        => array( 'Put Groupcade on the TV, grab your phones and play together. Made for living rooms full of kids, grown-ups and grandparents.' ),
+			'meta_description' => array( 'Party games the whole family plays together. Put the game on your TV, and everyone plays from their own phone. No downloads for players.', 'Party games for the whole family. Start a game in your web browser, put it on the TV, and everyone plays on their own phone. Nothing to download.' ),
+			'hero_text'        => array( 'Put Groupcade on the TV, grab your phones and play together. Made for living rooms full of kids, grown-ups and grandparents.', 'Start a game right here in your web browser and put it on the TV. Everyone plays on their own phone. Nothing to download, no sign-up.' ),
 			'host_prompt_link' => array( 'Start in your browser or get the app' ),
 			'hero_card1_title' => array( 'No app for players' ),
 			'hero_card1_text'  => array( 'Just the phone\'s browser.' ),
-			'hero_card2_text'  => array( 'AirPlay, Chromecast, browser or HDMI.' ),
+			'hero_card2_title' => array( 'Any TV works' ),
+			'hero_card2_text'  => array( 'AirPlay, Chromecast, browser or HDMI.', 'AirPlay, Chromecast, a TV browser or HDMI.' ),
 			'step1_title'      => array( 'Host starts a game' ),
 			'step1_text'       => array( 'At {site} on any laptop, tablet or phone, or in the iPhone or Android app.' ),
-			'step2_title'      => array( 'It goes on the TV' ),
-			'step2_text'       => array( 'AirPlay, Chromecast, the TV\'s browser at {tv}, or a laptop with HDMI.' ),
+			'step2_title'      => array( 'It goes on the TV', 'Put it on the TV' ),
+			'step2_text'       => array( 'AirPlay, Chromecast, the TV\'s browser at {tv}, or a laptop with HDMI.', 'Open {tv} in the TV\'s web browser, use AirPlay or Chromecast, or plug in a laptop with HDMI.' ),
 			'step3_title'      => array( 'Phones join in' ),
 			'step3_text'       => array( 'Type the 4-letter code at {site} or scan the QR code on the TV.' ),
 			'host_title'       => array( 'Ready to host?' ),
@@ -104,7 +105,7 @@ class GC_Home_Fields {
 
 	/** Swap old built-in wording saved on the Home page for the new defaults, once. */
 	public static function update_copy() {
-		if ( get_option( 'gc_home_copy_v' ) === '2' ) {
+		if ( get_option( 'gc_home_copy_v' ) === '3' ) {
 			return;
 		}
 		$id = self::page_id();
@@ -121,7 +122,7 @@ class GC_Home_Fields {
 				update_post_meta( $id, $meta, wp_slash( (string) $fields[ $key ][3] ) );
 			}
 		}
-		update_option( 'gc_home_copy_v', '2' );
+		update_option( 'gc_home_copy_v', '3' );
 	}
 
 	/** One-time move from the old option to the Home page. */
