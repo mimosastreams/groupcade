@@ -39,7 +39,7 @@ class GC_Trivia extends GC_Game {
 	}
 
 	public function blurb() {
-		return '13 categories and questions that get harder as you go. Last one standing wins, or play for points.';
+		return 'Answer on your phone before time runs out. Questions get harder as you go. Last one standing wins, or play for points.';
 	}
 
 	public function tags() {

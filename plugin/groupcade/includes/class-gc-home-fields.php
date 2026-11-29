@@ -22,6 +22,7 @@ class GC_Home_Fields {
 	public static function init() {
 		add_action( 'acf/init', array( __CLASS__, 'register' ) );
 		add_action( 'init', array( __CLASS__, 'migrate' ), 30 );
+		add_action( 'init', array( __CLASS__, 'update_copy' ), 31 );
 		add_filter( 'use_block_editor_for_post', array( __CLASS__, 'classic_editor' ), 20, 2 );
 		add_filter( 'display_post_states', array( __CLASS__, 'post_state' ), 10, 2 );
 		add_action( 'edit_form_after_title', array( __CLASS__, 'editor_note' ) );
@@ -73,6 +74,54 @@ class GC_Home_Fields {
 			update_option( 'page_on_front', $id );
 		}
 		return $id;
+	}
+
+	/**
+	 * Old built-in wording => new wording (1.7.0: "no app needed" copy). A saved field that still
+	 * holds the old built-in wording gets the new one; anything Dylan wrote himself is left alone.
+	 */
+	public static function copy_updates() {
+		return array(
+			'meta_description' => array( 'Party games the whole family plays together. Put the game on your TV, and everyone plays from their own phone. No downloads for players.' ),
+			'hero_text'        => array( 'Put Groupcade on the TV, grab your phones and play together. Made for living rooms full of kids, grown-ups and grandparents.' ),
+			'host_prompt_link' => array( 'Start in your browser or get the app' ),
+			'hero_card1_title' => array( 'No app for players' ),
+			'hero_card1_text'  => array( 'Just the phone\'s browser.' ),
+			'hero_card2_text'  => array( 'AirPlay, Chromecast, browser or HDMI.' ),
+			'step1_title'      => array( 'Host starts a game' ),
+			'step1_text'       => array( 'At {site} on any laptop, tablet or phone, or in the iPhone or Android app.' ),
+			'step2_title'      => array( 'It goes on the TV' ),
+			'step2_text'       => array( 'AirPlay, Chromecast, the TV\'s browser at {tv}, or a laptop with HDMI.' ),
+			'step3_title'      => array( 'Phones join in' ),
+			'step3_text'       => array( 'Type the 4-letter code at {site} or scan the QR code on the TV.' ),
+			'host_title'       => array( 'Ready to host?' ),
+			'host_text'        => array( 'Start right now in your browser, or get the app for iPhone or Android. Whatever screen you have, Groupcade can play on it.' ),
+			'host_button'      => array( 'Host in your browser' ),
+			'game_trivia_text' => array( '13 categories and questions that get harder as you go. Last one standing wins, or play for points.' ),
+			'game_baloney_text' => array( 'Weird words, strange laws, odd facts and real people. Everyone writes a believable fake, then the room hunts for the truth.' ),
+		);
+	}
+
+	/** Swap old built-in wording saved on the Home page for the new defaults, once. */
+	public static function update_copy() {
+		if ( get_option( 'gc_home_copy_v' ) === '2' ) {
+			return;
+		}
+		$id = self::page_id();
+		if ( ! $id ) {
+			return;
+		}
+		$fields = GC_Home::fields();
+		foreach ( self::copy_updates() as $key => $olds ) {
+			$meta = self::meta( $key );
+			if ( ! isset( $fields[ $key ] ) || ! metadata_exists( 'post', $id, $meta ) ) {
+				continue; // Never saved: the new default shows already.
+			}
+			if ( in_array( (string) get_post_meta( $id, $meta, true ), $olds, true ) ) {
+				update_post_meta( $id, $meta, wp_slash( (string) $fields[ $key ][3] ) );
+			}
+		}
+		update_option( 'gc_home_copy_v', '2' );
 	}
 
 	/** One-time move from the old option to the Home page. */
