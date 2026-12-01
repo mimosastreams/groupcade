@@ -373,7 +373,7 @@ class GC_Accounts {
 
 	public static function clean_name( $raw ) {
 		$n = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $raw ) ) );
-		return mb_substr( $n, 0, 40 );
+		return GC_Filter::blocked( $n ) ? '' : mb_substr( $n, 0, 40 );
 	}
 
 	/** What the app and the account page see about the signed-in host. */

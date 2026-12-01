@@ -41,11 +41,6 @@ class GC_Limits {
 		return true;
 	}
 
-	private static function words() {
-		// Kept short on purpose: blocks the obvious stuff, the host can kick anything else.
-		return array( 'fuck', 'shit', 'cunt', 'nigg', 'faggot', 'bitch', 'whore', 'slut', 'rapist', 'nazi', 'hitler', 'kike', 'chink', 'retard', 'cocksuck', 'dickhead', 'pussy', 'penis', 'vagina', 'porn', 'twat', 'wank', 'jizz', 'kkk' );
-	}
-
 	/** Clean a display name. Returns '' when it is empty or blocked. */
 	public static function name( $raw ) {
 		$n = wp_strip_all_tags( (string) $raw );
@@ -60,11 +55,8 @@ class GC_Limits {
 		if ( '' === $n ) {
 			return '';
 		}
-		$flat = strtolower( preg_replace( '/[^a-z0-9]/i', '', strtr( $n, array( '0' => 'o', '1' => 'i', '3' => 'e', '4' => 'a', '5' => 's', '7' => 't', '@' => 'a', '$' => 's' ) ) ) );
-		foreach ( self::words() as $w ) {
-			if ( false !== strpos( $flat, $w ) ) {
-				return '';
-			}
+		if ( GC_Filter::blocked( $n ) ) {
+			return '';
 		}
 		return $n;
 	}

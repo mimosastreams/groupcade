@@ -1,7 +1,7 @@
 <?php
 /**
  * Trash talk: short chat messages inside a room. Deleted with the room.
- * Slurs are blocked; everyday swears are starred out.
+ * Slurs and hate speech are refused (GC_Filter); swearing is fine.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -16,14 +16,6 @@ class GC_Chat {
 		return GC_DB::chat();
 	}
 
-	private static function hard() {
-		return array( 'nigg', 'faggot', 'fagot', 'kike', 'chink', 'spic', 'retard', 'tranny', 'rapist', 'nazi', 'hitler', 'kkk', 'cunt', 'porn', 'jizz', 'kys', 'killyourself' );
-	}
-
-	private static function soft() {
-		return array( 'motherfucker', 'fucking', 'fucker', 'fuck', 'shit', 'bitch', 'bastard', 'pussy', 'whore', 'slut', 'twat', 'wanker', 'asshole' );
-	}
-
 	/** Returns the cleaned message, or '' when it is empty or blocked. $max: longest it may be (chat: 80). */
 	public static function clean( $raw, $max = self::MAX_LEN ) {
 		$m = wp_strip_all_tags( (string) $raw );
@@ -34,21 +26,8 @@ class GC_Chat {
 		if ( '' === $m ) {
 			return '';
 		}
-		$flat = strtolower( preg_replace( '/[^a-z0-9]/i', '', strtr( $m, array( '0' => 'o', '1' => 'i', '3' => 'e', '4' => 'a', '5' => 's', '7' => 't', '@' => 'a', '$' => 's' ) ) ) );
-		foreach ( self::hard() as $w ) {
-			if ( false !== strpos( $flat, $w ) ) {
-				return '';
-			}
-		}
-		foreach ( self::soft() as $w ) {
-			$m = preg_replace_callback(
-				'/' . preg_quote( $w, '/' ) . '/i',
-				function ( $x ) {
-					$s = $x[0];
-					return substr( $s, 0, 1 ) . str_repeat( '*', strlen( $s ) - 1 );
-				},
-				$m
-			);
+		if ( GC_Filter::blocked( $m ) ) {
+			return '';
 		}
 		return $m;
 	}
