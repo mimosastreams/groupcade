@@ -13,6 +13,7 @@ import { store, type SavedRoom } from '../lib/store';
 import { dialog } from '../ui/Dialog';
 import { Button, C, Card, F, H1, H2, P, Screen, shadow } from '../ui/kit';
 import { Logo, LogoWide } from '../ui/Logo';
+import { PrivacyLink } from '../ui/PrivacyLink';
 
 type Open = SavedRoom & { players: number; name: string };
 
@@ -166,6 +167,7 @@ export default function Home() {
         <P muted small center>
           Only you need the app. Everyone else joins in their phone's browser with the code, and the game goes on your TV with AirPlay, Chromecast or any TV browser.
         </P>
+        <PrivacyLink />
       </View>
     </Screen>
   );
