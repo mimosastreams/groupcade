@@ -15,6 +15,8 @@ export const links = {
   game: (path: string, code: string) => `${API_BASE}/${path}/${code}/`,
   short: (path: string) => `${API_BASE.replace(/^https?:\/\//, '')}/${path}`,
   tvShort: () => `${API_BASE.replace(/^https?:\/\//, '')}/tv`,
+  /** Sends you on to the site's privacy policy page (plugin 1.9.1+). */
+  privacy: () => `${API_BASE}/privacy/`,
 };
 
 export class ApiError extends Error {

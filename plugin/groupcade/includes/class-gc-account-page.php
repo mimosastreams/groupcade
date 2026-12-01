@@ -14,6 +14,28 @@ class GC_Account_Page {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'rewrite' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_render' ), 0 );
+		add_action( 'template_redirect', array( __CLASS__, 'privacy_redirect' ), 0 );
+	}
+
+	/**
+	 * /privacy/ goes to the page set in Settings > Privacy, so the app can link one fixed address.
+	 * Only when nothing else lives at /privacy/.
+	 */
+	public static function privacy_redirect() {
+		if ( ! is_404() ) {
+			return;
+		}
+		$path = trim( (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ), '/' ); // phpcs:ignore
+		$home = trim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
+		if ( '' !== $home && 0 === strpos( $path, $home . '/' ) ) {
+			$path = substr( $path, strlen( $home ) + 1 );
+		}
+		if ( 'privacy' !== $path ) {
+			return;
+		}
+		$url = (string) get_privacy_policy_url();
+		wp_safe_redirect( $url ? $url : home_url( '/' ), 302 );
+		exit;
 	}
 
 	public static function rewrite() {

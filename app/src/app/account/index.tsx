@@ -7,6 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 import { accountApi, type History, type PackSummary } from '../../lib/api';
 import { appleAvailable, Cancelled, deleteAccount, googleAvailable, signInWithApple, signInWithGoogle, signOut, updateUser, useAccount } from '../../lib/account';
 import { store } from '../../lib/store';
+import { PrivacyLink } from '../../ui/PrivacyLink';
 import { dialog } from '../../ui/Dialog';
 import { Field } from '../../ui/Field';
 import { Banner, Button, C, Card, F, H1, H2, P, Row, Screen, Tag, TopBar } from '../../ui/kit';
@@ -73,6 +74,7 @@ function SignIn({ claim }: { claim?: string }) {
       <P small muted center>
         We keep your name, email and what you save, only to show it back to you. You can delete it all any time.
       </P>
+      <PrivacyLink />
     </>
   );
 }
