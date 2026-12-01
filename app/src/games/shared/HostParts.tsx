@@ -75,7 +75,7 @@ export function JoinCard({ code, path }: { code: string; path: string }) {
         <View style={{ flexShrink: 1 }}>
           <Text style={{ fontFamily: F.bold, fontSize: 14, color: '#DCD8FF' }}>Join on your phone at</Text>
           <Text style={{ fontFamily: F.heavy, fontSize: 17, color: C.white }}>{links.short(path)}</Text>
-          <Text style={{ fontFamily: F.display, fontSize: 52, lineHeight: 58, letterSpacing: 4, color: C.white, marginTop: 2 }} accessibilityLabel={`Room code ${code.split('').join(' ')}`}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.display, fontSize: 46, lineHeight: 54, letterSpacing: 3, color: C.white, marginTop: 2 }} accessibilityLabel={`Room code ${code.split('').join(' ')}`}>
             {code}
           </Text>
         </View>

@@ -119,7 +119,7 @@ function signedIn(r){
   afterSignIn();
 }
 function afterSignIn(){
-  var claim = (Q.get('claim') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  var claim = (Q.get('claim') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   var host = claim ? sget('gc_host_' + claim) : null;
   if (claim && host) {
     api('POST', '/rooms/' + claim + '/claim', {}, { 'X-Party-Host': host }).then(function(r){

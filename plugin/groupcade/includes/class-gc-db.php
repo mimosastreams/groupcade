@@ -78,7 +78,7 @@ class GC_DB {
 		dbDelta(
 			"CREATE TABLE $r (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-			code char(4) NOT NULL,
+			code char(6) NOT NULL,
 			game varchar(32) NOT NULL DEFAULT '',
 			host_hash char(64) NOT NULL,
 			owner_id bigint(20) unsigned NOT NULL DEFAULT 0,
@@ -131,7 +131,7 @@ class GC_DB {
 			"CREATE TABLE $m (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 			game varchar(32) NOT NULL DEFAULT '',
-			room_code char(4) NOT NULL DEFAULT '',
+			room_code char(6) NOT NULL DEFAULT '',
 			ip_hash char(16) NOT NULL DEFAULT '',
 			owner_id bigint(20) unsigned NOT NULL DEFAULT 0,
 			started int(10) unsigned NOT NULL DEFAULT 0,
@@ -155,7 +155,7 @@ class GC_DB {
 			"CREATE TABLE $l (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 			game varchar(32) NOT NULL DEFAULT '',
-			room_code char(4) NOT NULL DEFAULT '',
+			room_code char(6) NOT NULL DEFAULT '',
 			ip_hash char(16) NOT NULL DEFAULT '',
 			created int(10) unsigned NOT NULL DEFAULT 0,
 			joins smallint(5) unsigned NOT NULL DEFAULT 0,

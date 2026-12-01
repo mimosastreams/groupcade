@@ -167,7 +167,7 @@ footer a:hover{color:#fff}
 <p class="intro">{{HERO_TEXT}}</p>
 <form class="join" action="{{JOIN_ACTION}}" method="get">
 <label class="sr" for="gc-code">{{JOIN_HINT}}</label>
-<input id="gc-code" name="code" placeholder="{{JOIN_HINT}}" maxlength="4" minlength="4" pattern="[A-Za-z]{4}" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+<input id="gc-code" name="code" placeholder="{{JOIN_HINT}}" maxlength="6" minlength="6" pattern="[A-Za-z0-9]{6}" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
 <button type="submit">{{JOIN_BUTTON}}</button>
 </form>
 <p class="prompt">{{HOST_PROMPT}} <a href="{{HOST_URL}}">{{HOST_PROMPT_LINK}}</a></p>
@@ -221,9 +221,9 @@ footer a:hover{color:#fff}
 (function(){
   var f = document.querySelector('.join'), i = document.getElementById('gc-code');
   if (!f || !i) return; // The Pick a game page has no join box.
-  i.addEventListener('input', function(){ i.value = i.value.replace(/[^a-z]/gi, '').toUpperCase().slice(0, 4); });
+  i.addEventListener('input', function(){ i.value = i.value.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 6); });
   f.addEventListener('submit', function(e){
-    if (!/^[A-Z]{4}$/.test(i.value)) { e.preventDefault(); i.focus(); return; }
+    if (!/^[A-Z0-9]{6}$/.test(i.value)) { e.preventDefault(); i.focus(); return; }
     e.preventDefault(); location.href = f.action.replace(/\/?$/, '/') + i.value + '/';
   });
 })();

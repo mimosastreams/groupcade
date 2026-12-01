@@ -70,7 +70,7 @@ Nothing in this repo can do this; it's hosting and DNS. What's needed:
 2. At the registrar for each domain, point DNS at Pressable using the records the Domains screen
    shows (an A record for the bare domain and a CNAME for `www`).
 3. Wait for Pressable to issue the SSL certificates, then check that
-   `https://gametogethr.com/trivia/ABCD` lands on `https://groupcade.com/trivia/ABCD` (the path
+   `https://gametogethr.com/trivia/K7M4QX` lands on `https://groupcade.com/trivia/K7M4QX` (the path
    should carry over so shared links keep working).
 
 Simpler alternative if you'd rather not add them to Pressable: use the registrar's "URL forwarding"

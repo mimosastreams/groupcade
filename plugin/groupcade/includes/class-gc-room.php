@@ -11,7 +11,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class GC_Room {
 
-	const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'; // No vowels, so codes never spell words.
+	/**
+	 * Room code characters: consonants and digits, with no vowels (so codes never spell words)
+	 * and none of 0, O, 1, I or L, which are easy to mix up on a TV.
+	 */
+	const LETTERS = 'BCDFGHJKMNPQRSTVWXZ23456789';
+
+	const CODE_LEN = 6;
+
+	/** Rooms made before 1.9.0 have 4-letter codes; they still load until they expire. */
+	const OLD_LEN = 4;
 
 	public static function now_ms() {
 		return (int) floor( microtime( true ) * 1000 );
@@ -26,7 +35,13 @@ class GC_Room {
 	}
 
 	public static function norm_code( $code ) {
-		return substr( preg_replace( '/[^A-Z]/', '', strtoupper( (string) $code ) ), 0, 4 );
+		return substr( preg_replace( '/[^A-Z0-9]/', '', strtoupper( (string) $code ) ), 0, self::CODE_LEN );
+	}
+
+	/** True for a code of the right length (a new 6-character one, or an old 4-letter one). */
+	public static function valid_code( $code ) {
+		$n = strlen( (string) $code );
+		return self::CODE_LEN === $n || self::OLD_LEN === $n;
 	}
 
 	/** @return GC_Game|null */
@@ -39,7 +54,7 @@ class GC_Room {
 	public static function load( $code ) {
 		global $wpdb;
 		$code = self::norm_code( $code );
-		if ( strlen( $code ) !== 4 ) {
+		if ( ! self::valid_code( $code ) ) {
 			return null;
 		}
 		$t   = GC_DB::rooms();
@@ -148,7 +163,7 @@ class GC_Room {
 		$host       = self::token();
 		for ( $i = 0; $i < 25; $i++ ) {
 			$code = '';
-			for ( $j = 0; $j < 4; $j++ ) {
+			for ( $j = 0; $j < self::CODE_LEN; $j++ ) {
 				$code .= self::LETTERS[ random_int( 0, strlen( self::LETTERS ) - 1 ) ];
 			}
 			// A stale room may still hold the code; drop it if it expired.

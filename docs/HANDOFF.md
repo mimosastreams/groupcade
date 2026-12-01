@@ -7,7 +7,7 @@
 **Repo:** https://github.com/mimosastreams/groupcade (empty or new). The Mimosa app repo (mimosastreams/mimosa-app) is reference only. Don't add Groupcade to it.
 
 **Main goal: iPhone to TV.** Everyone who played asked for a way to put the game on the TV from an iPhone. Safari can't do that for a web page, so it needs a native app:
-- Only the host installs the app. Players still join in their phone browser with a 4-letter code or a link, no install.
+- Only the host installs the app. Players still join in their phone browser with a 6-character code (letters and numbers) or a link, no install.
 - AirPlay second screen: add the UIWindowSceneSessionRoleExternalDisplayNonInteractive scene in Info.plist and a small Swift scene delegate that shows a WKWebView of the room's TV view (the ?code=XXXX&tv=1 page). The host's phone stays the controller. Expo SDK 58 uses the scene lifecycle, and ExpoAppDelegate doesn't override configurationForConnecting, so the plist route works.
 - The party page posts {code} to window.ReactNativeWebView when an app flag is set, so the app learns the room code.
 - Apple rejects apps that are only a wrapped website, so host screens (create room, settings, lobby with QR, start) should be native.
@@ -69,5 +69,10 @@
   from home.html's top bar and footer; its words are on Pages > Home under "Pick a game page"), and
   each game page has a "Pick a different game" link back to it. App: home has one "Host a game"
   button that opens `app/src/app/host.tsx`.
+- **Room codes (plugin 1.9.0, Dylan 2026-12-01):** 6 characters from consonants and digits 2-9
+  (`GC_Room::LETTERS`), so no vowels (no words) and none of 0, O, 1, I or L (easy to misread on a TV).
+  Typing is case-insensitive. Server routes and links also accept the old 4-letter codes so rooms
+  open at deploy time keep working until they expire; new rooms are always 6. The app's join box
+  changed too, so it needs a new EAS build.
 - **Still open:** free or a one-time unlock; an Apple TV or AirPlay TV to test on; which Apple
   developer account.

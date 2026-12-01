@@ -56,7 +56,7 @@ class GC_Account_Rest {
 		$r( '/me/packs/(?P<id>\d+)', 'GET', 'pack', $me );
 		$r( '/me/packs/(?P<id>\d+)', 'POST', 'pack_save', $mep );
 		$r( '/me/packs/(?P<id>\d+)/delete', 'POST', 'pack_delete', $mep );
-		$r( '/rooms/(?P<code>[A-Za-z]{4})/claim', 'POST', 'claim', $mep );
+		$r( '/rooms/(?P<code>[A-Za-z0-9]{4,6})/claim', 'POST', 'claim', $mep );
 	}
 
 	public static function signed_in() {

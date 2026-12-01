@@ -27,7 +27,7 @@ async function waitPhase(code, phase, hdr, ms = 12000) {
 const square = [{ c: '#1B1F3B', w: 10, p: '100,100,900,100,900,700,100,700,100,100' }, { c: '#FF6B4A', w: 40, p: '500,375' }];
 
 const made = await call('POST', '/rooms', { game: 'scribble', rounds: 1, secs: 60 });
-ok(made.status === 200 && /^[A-Z]{4}$/.test(made.j.code), `made room ${made.j.code}`);
+ok(made.status === 200 && /^[BCDFGHJKMNPQRSTVWXZ2-9]{6}$/.test(made.j.code), `made room ${made.j.code}`);
 const code = made.j.code;
 const H = { 'X-Party-Host': made.j.host };
 const names = ['Ana', 'Ben', 'Cy'];

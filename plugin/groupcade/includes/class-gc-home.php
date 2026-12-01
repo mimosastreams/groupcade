@@ -88,7 +88,7 @@ class GC_Home {
 		$steps          = array(
 			1 => array( 'Step 1', 'Start a game', 'Go to {site} on any phone, tablet or laptop and pick a game. No app or account needed.' ),
 			2 => array( 'Step 2', 'Add a TV if you like', 'Open {tv} in the TV\'s web browser, use AirPlay or Chromecast, or plug in a laptop. No TV? Just play on your phones.' ),
-			3 => array( 'Step 3', 'Everyone joins', 'Players go to {site} on their phone and type the 4-letter code, or scan the QR code on the TV.' ),
+			3 => array( 'Step 3', 'Everyone joins', 'Players go to {site} on their phone and type the 6-character code, or scan the QR code on the TV.' ),
 		);
 		foreach ( $steps as $i => $s ) {
 			$f[ "step{$i}_label" ] = array( 'How it works', "Step $i small label", 'text', $s[0], 1 === $i ? 'Leave a step\'s title empty to hide it.' : '' );

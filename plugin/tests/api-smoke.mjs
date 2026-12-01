@@ -35,7 +35,7 @@ async function game(mode) {
   ok(bad.status === 401 || bad.status === 403, 'POST without the X-Groupcade header is refused');
 
   const made = await call('POST', '/rooms', { game: 'trivia', mode, rounds: 10, secs: 15, cats: ['Movies', 'Music'] });
-  ok(made.status === 200 && /^[A-Z]{4}$/.test(made.j.code) && made.j.host, `made room ${made.j.code}`);
+  ok(made.status === 200 && /^[BCDFGHJKMNPQRSTVWXZ2-9]{6}$/.test(made.j.code) && made.j.host, `made room ${made.j.code}`);
   const code = made.j.code;
   const H = { 'X-Party-Host': made.j.host };
 

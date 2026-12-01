@@ -25,7 +25,7 @@ class GC_Rest {
 	public static function routes() {
 		$open = '__return_true';
 		$post = array( __CLASS__, 'post_ok' );
-		$c    = '/rooms/(?P<code>[A-Za-z]{4})';
+		$c    = '/rooms/(?P<code>[A-Za-z0-9]{4,6})';
 		register_rest_route( self::NS, '/app', array( 'methods' => 'GET', 'callback' => array( 'GC_Page', 'rest_app' ), 'permission_callback' => $open ) );
 		register_rest_route( self::NS, '/games', array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'games' ), 'permission_callback' => $open ) );
 		register_rest_route( self::NS, '/rooms', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'create' ), 'permission_callback' => $post ) );

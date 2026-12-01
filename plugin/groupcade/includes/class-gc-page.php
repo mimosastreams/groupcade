@@ -27,14 +27,14 @@ class GC_Page {
 
 	public static function rewrite() {
 		add_rewrite_rule( '^tv/?$', 'index.php?gc_page=tv', 'top' );
-		add_rewrite_rule( '^tv/([A-Za-z]{4})/?$', 'index.php?gc_page=tv&gc_code=$matches[1]', 'top' );
+		add_rewrite_rule( '^tv/([A-Za-z0-9]{4,6})/?$', 'index.php?gc_page=tv&gc_code=$matches[1]', 'top' );
 		add_rewrite_rule( '^host/?$', 'index.php?gc_page=host', 'top' );
 		add_rewrite_rule( '^join/?$', 'index.php?gc_page=join', 'top' );
-		add_rewrite_rule( '^join/([A-Za-z]{4})/?$', 'index.php?gc_page=join&gc_code=$matches[1]', 'top' );
+		add_rewrite_rule( '^join/([A-Za-z0-9]{4,6})/?$', 'index.php?gc_page=join&gc_code=$matches[1]', 'top' );
 		foreach ( GC_Games::all() as $slug => $g ) {
 			$path = preg_quote( trim( $g->path(), '/' ), '#' );
 			add_rewrite_rule( '^' . $path . '/?$', 'index.php?gc_page=game&gc_game=' . $slug, 'top' );
-			add_rewrite_rule( '^' . $path . '/([A-Za-z]{4})/?$', 'index.php?gc_page=game&gc_game=' . $slug . '&gc_code=$matches[1]', 'top' );
+			add_rewrite_rule( '^' . $path . '/([A-Za-z0-9]{4,6})/?$', 'index.php?gc_page=game&gc_game=' . $slug . '&gc_code=$matches[1]', 'top' );
 		}
 	}
 
@@ -64,9 +64,9 @@ class GC_Page {
 			if ( '' === $code && isset( $_GET['code'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 				$code = GC_Room::norm_code( sanitize_text_field( wp_unslash( $_GET['code'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
 			}
-			$room = 4 === strlen( $code ) ? GC_Room::load( $code ) : null;
+			$room = GC_Room::valid_code( $code ) ? GC_Room::load( $code ) : null;
 			$game = $room ? GC_Room::game( $room ) : GC_Games::get( GC_Games::default_slug() );
-			wp_safe_redirect( home_url( '/' . $game->path() . '/' . ( 4 === strlen( $code ) ? $code . '/' : '' ) ), 302 );
+			wp_safe_redirect( home_url( '/' . $game->path() . '/' . ( GC_Room::valid_code( $code ) ? $code . '/' : '' ) ), 302 );
 			exit;
 		}
 		if ( 'tv' === $page ) {
@@ -83,7 +83,7 @@ class GC_Page {
 
 	/** The room's game when there is a live room with that code, else the named game, else the default. */
 	private static function game_for( $slug, $code ) {
-		if ( 4 === strlen( $code ) ) {
+		if ( GC_Room::valid_code( $code ) ) {
 			$room = GC_Room::load( $code );
 			if ( $room ) {
 				return GC_Room::game( $room );

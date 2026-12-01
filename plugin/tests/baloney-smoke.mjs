@@ -29,7 +29,7 @@ const g = await call('GET', '/games');
 ok(g.j.games && g.j.games.some((x) => x.slug === 'baloney'), 'GET /games lists Phony Baloney');
 
 const made = await call('POST', '/rooms', { game: 'baloney', rounds: 5, secs: 45, cats: ['word', 'acronym', 'law'] });
-ok(made.status === 200 && /^[A-Z]{4}$/.test(made.j.code), `made room ${made.j.code}`);
+ok(made.status === 200 && /^[BCDFGHJKMNPQRSTVWXZ2-9]{6}$/.test(made.j.code), `made room ${made.j.code}`);
 const code = made.j.code;
 const H = { 'X-Party-Host': made.j.host };
 const names = ['Ana', 'Ben', 'Cy'];

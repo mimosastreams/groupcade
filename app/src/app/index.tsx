@@ -77,8 +77,8 @@ export default function Home() {
     ]);
 
   const join = () => {
-    const c = code.toUpperCase().replace(/[^A-Z]/g, '');
-    if (c.length === 4) router.push({ pathname: '/play/[code]', params: { code: c } });
+    const c = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (c.length === 6) router.push({ pathname: '/play/[code]', params: { code: c } });
   };
 
   return (
@@ -94,24 +94,24 @@ export default function Home() {
         <View style={{ gap: 4 }}>
           <H1>Join a game</H1>
           <Text nativeID="codeLabel" style={{ fontFamily: F.bold, fontSize: 15, color: C.mist }}>
-            Type the 4-letter code from the TV.
+            Type the 6-character code from the TV.
           </Text>
         </View>
         <TextInput
           value={code}
-          onChangeText={(t) => setCode(t.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4))}
-          placeholder="ABCD"
+          onChangeText={(t) => setCode(t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
+          placeholder="K7M4QX"
           placeholderTextColor={C.faint}
           autoCapitalize="characters"
           autoCorrect={false}
-          maxLength={4}
+          maxLength={6}
           returnKeyType="go"
           onSubmitEditing={join}
           accessibilityLabelledBy="codeLabel"
           accessibilityLabel="Room code"
-          style={{ height: 64, borderRadius: 18, borderWidth: 3, borderColor: C.ink, backgroundColor: C.white, color: C.ink, fontSize: 32, fontFamily: F.display, letterSpacing: 8, textAlign: 'center', paddingTop: 6 }}
+          style={{ height: 64, borderRadius: 18, borderWidth: 3, borderColor: C.ink, backgroundColor: C.white, color: C.ink, fontSize: 32, fontFamily: F.display, letterSpacing: 6, textAlign: 'center', paddingTop: 6 }}
         />
-        <Button kind="hot" title="Join" onPress={join} disabled={code.length !== 4} />
+        <Button kind="hot" title="Join" onPress={join} disabled={code.length !== 6} />
       </Card>
 
       <View style={{ gap: 14, marginTop: 8 }}>
