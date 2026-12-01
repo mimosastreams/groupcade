@@ -4,7 +4,7 @@ Groupcade is one WordPress plugin (`plugin/groupcade/`) with a small core and on
 
 ## What the core does
 
-- Room codes (4 letters, no vowels), the host token, players joining, kicking and leaving.
+- Room codes (6 characters: consonants and digits 2-9, no vowels and no 0, O, 1, I or L), the host token, players joining, kicking and leaving.
 - Storage and locking: `wp_gc_rooms` holds each room's state as JSON, `wp_gc_players` holds players.
 - Moving the game forward. There is no websocket or cron: every request calls `GC_Room::tick()`,
   which asks the room's game `due()` and runs `step()` until nothing is due.

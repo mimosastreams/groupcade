@@ -40,7 +40,7 @@ class GC_Fast {
 			}
 			$route = substr( $path, $at + strlen( rest_get_url_prefix() ) + 1 );
 		}
-		if ( ! preg_match( '#^/groupcade/v1/rooms/([A-Za-z]{4})/?$#', $route, $m ) ) {
+		if ( ! preg_match( '#^/groupcade/v1/rooms/([A-Za-z0-9]{4,6})/?$#', $route, $m ) ) {
 			return '';
 		}
 		return strtoupper( $m[1] );

@@ -94,7 +94,7 @@ class GC_Home_Fields {
 			'step2_title'      => array( 'It goes on the TV', 'Put it on the TV' ),
 			'step2_text'       => array( 'AirPlay, Chromecast, the TV\'s browser at {tv}, or a laptop with HDMI.', 'Open {tv} in the TV\'s web browser, use AirPlay or Chromecast, or plug in a laptop with HDMI.' ),
 			'step3_title'      => array( 'Phones join in' ),
-			'step3_text'       => array( 'Type the 4-letter code at {site} or scan the QR code on the TV.' ),
+			'step3_text'       => array( 'Type the 6-character code at {site} or scan the QR code on the TV.' ),
 			'host_title'       => array( 'Ready to host?' ),
 			'host_text'        => array( 'Start right now in your browser, or get the app for iPhone or Android. Whatever screen you have, Groupcade can play on it.' ),
 			'host_button'      => array( 'Host in your browser' ),
