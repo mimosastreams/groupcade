@@ -51,9 +51,15 @@
       "package": "com.groupcade.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#6FBEF7"
+        "backgroundColor": "#6FBEF7",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "updates": {
       "url": "https://u.expo.dev/154b6f6f-1f7a-4862-824e-7e8f81b6093c"
