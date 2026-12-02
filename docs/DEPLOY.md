@@ -42,8 +42,13 @@ Pages > Home (the page set as the front page) with Advanced Custom Fields; the f
 registered in code (`GC_Home_Fields`), so nothing needs importing in ACF. Groupcade > Settings:
 
 - **Use the Groupcade home page**: on by default. Turn it off to show the theme's front page again.
-- **App Store link** and **Google Play link**: while empty, the home page shows "iPhone app coming
-  soon" and "Android app coming soon" instead of store buttons.
+
+The **App Store link** and **Google Play link** are home page fields (Pages > Home, Host section
+tab), since 1.10.0. The App Store link defaults to the live app
+(https://apps.apple.com/app/groupcade/id6839890398) and shows Apple's official "Download on the App
+Store" badge (`assets/brand/app-store-badge.svg`, unchanged from developer.apple.com) on the home
+page and the Pick a game page. While the Google Play link is empty, the home page shows "Google
+Play coming soon".
 
 The game shelf lists every registered game (name, `blurb()`, `tags()`), then "coming soon" cards
 so it always shows three. The join box sends players to `/join/CODE/`. The page is
