@@ -2,7 +2,7 @@
 // A still-open room shows above the Host button, with a way back in and a way to close it.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { setTvRoomUrl } from '../../modules/groupcade-tv';
 import { NATIVE_GAMES } from '../games';
@@ -165,7 +165,8 @@ export default function Home() {
           More games are on the way.
         </P>
         <P muted small center>
-          Only you need the app. Everyone else joins in their phone's browser with the code, and the game goes on your TV with AirPlay, Chromecast or any TV browser.
+          Only you need the app. Everyone else joins in their phone's browser with the code, and the game goes on your TV with{' '}
+          {Platform.OS === 'android' ? 'Chromecast, an HDMI cable or any TV browser.' : 'AirPlay, Chromecast or any TV browser.'}
         </P>
         <PrivacyLink />
       </View>
