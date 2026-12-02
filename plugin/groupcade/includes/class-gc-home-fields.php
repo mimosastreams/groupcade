@@ -161,7 +161,7 @@ class GC_Home_Fields {
 				'label'     => '',
 				'name'      => '',
 				'type'      => 'message',
-				'message'   => 'Everything on the home page comes from these fields. Type {site} or {tv} in any field to show the site\'s address or the TV address. An empty field goes back to the built-in text, except a card or step title, where empty hides that card. The on/off switch and the App Store and Google Play links are at Groupcade > Settings.',
+				'message'   => 'Everything on the home page comes from these fields. Type {site} or {tv} in any field to show the site\'s address or the TV address. An empty field goes back to the built-in text, except a card or step title, where empty hides that card. The App Store and Google Play links are on the Host section tab. The on/off switch is at Groupcade > Settings.',
 				'new_lines' => '',
 			),
 		);
@@ -192,6 +192,9 @@ class GC_Home_Fields {
 			} else {
 				$field['default_value'] = (string) $f[3];
 				$field['placeholder']   = (string) $f[3];
+				if ( 'url' === $f[2] ) {
+					unset( $field['default_value'] ); // Empty means "use the built-in link", like other fields.
+				}
 				if ( 'textarea' === $f[2] ) {
 					$field['rows']      = 3;
 					$field['new_lines'] = '';

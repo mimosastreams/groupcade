@@ -113,17 +113,8 @@ class GC_Admin {
 				'default'           => '',
 			)
 		);
-		foreach ( array( 'gc_app_ios', 'gc_app_android' ) as $opt ) {
-			register_setting(
-				'gc',
-				$opt,
-				array(
-					'type'              => 'string',
-					'sanitize_callback' => 'esc_url_raw',
-					'default'           => '',
-				)
-			);
-		}
+		// gc_app_ios / gc_app_android are no longer on this form (1.10.0: the links are home page
+		// fields), so they are not registered here and a save leaves any old value alone.
 	}
 
 	private static function dur( $sec ) {
@@ -236,17 +227,9 @@ class GC_Admin {
 						</td>
 					</tr>
 					<tr>
-						<th><label for="gc_app_ios">App Store link</label></th>
+						<th>App Store and Google Play links</th>
 						<td>
-							<input id="gc_app_ios" name="gc_app_ios" type="url" class="regular-text" value="<?php echo esc_attr( get_option( 'gc_app_ios', '' ) ); ?>" placeholder="https://apps.apple.com/app/...">
-							<p class="description">Leave empty and the home page shows "iPhone app coming soon".</p>
-						</td>
-					</tr>
-					<tr>
-						<th><label for="gc_app_android">Google Play link</label></th>
-						<td>
-							<input id="gc_app_android" name="gc_app_android" type="url" class="regular-text" value="<?php echo esc_attr( get_option( 'gc_app_android', '' ) ); ?>" placeholder="https://play.google.com/store/apps/details?id=...">
-							<p class="description">Leave empty and the home page shows "Android app coming soon".</p>
+							<p class="description">These moved to the home page fields: <?php if ( $home ) : ?><a href="<?php echo esc_url( get_edit_post_link( $home, 'url' ) ); ?>">Pages &gt; <?php echo esc_html( get_the_title( $home ) ); ?></a>, <?php endif; ?>Host section tab.</p>
 						</td>
 					</tr>
 					<tr>
