@@ -14,7 +14,9 @@ module.exports = ({ config }) => {
   const iosClient = (process.env.GOOGLE_IOS_CLIENT_ID || config.extra?.googleIosClientId || '').trim();
   const plugins = [
     ...(config.plugins || []),
-    ['react-native-google-cast', { receiverAppId: castAppId || 'CC1AD845' }],
+    // Pin the Android Cast SDK: its default ("+", latest) pulls 23.x, which is built with a newer Kotlin
+    // than this Expo SDK compiles with, and the Android build fails with "incompatible version of Kotlin".
+    ['react-native-google-cast', { receiverAppId: castAppId || 'CC1AD845', androidPlayServicesCastFrameworkVersion: '22.3.1' }],
     'expo-secure-store',
     'expo-apple-authentication',
   ];
