@@ -138,7 +138,8 @@ export function PlayersGrid({ st, myName, onKick }: { st: { players: { id?: numb
 }
 
 /** "Play too": the host joins as a player and answers on this phone. */
-export function PlayToo({ on, name, onPress, line = 'Play too (answer on this phone)' }: { on: boolean; name: string | null; onPress: () => void; line?: string }) {
+export function PlayToo({ on, name, onPress }: { on: boolean; name: string | null; onPress: () => void }) {
+  if (!on) return <Button kind="go" big title="I want to play too" onPress={onPress} />;
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -154,7 +155,7 @@ export function PlayToo({ on, name, onPress, line = 'Play too (answer on this ph
           </Svg>
         ) : null}
       </View>
-      <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.ink, flex: 1 }}>{on ? `Playing too as ${name}` : line}</Text>
+      <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.ink, flex: 1 }}>{`Playing too as ${name}`}</Text>
     </Pressable>
   );
 }
@@ -351,7 +352,6 @@ export function LobbyFrame(p: {
   path: string;
   players: { id?: number; name: string }[];
   myName: string | null;
-  playLine: string;
   onPlayToo: () => void;
   onKick: (pl: { id?: number; name: string }) => void;
   onLeave: () => void;
@@ -381,7 +381,7 @@ export function LobbyFrame(p: {
       <JoinCard code={p.code} path={p.path} />
       {p.tv}
       <PlayersGrid st={{ players: p.players }} myName={p.myName} onKick={p.onKick} />
-      <PlayToo on={!!p.myName} name={p.myName} onPress={p.onPlayToo} line={p.playLine} />
+      <PlayToo on={!!p.myName} name={p.myName} onPress={p.onPlayToo} />
       <Card tint={C.white} style={{ gap: 14 }}>
         <H2 style={{ fontSize: 22 }}>Game settings</H2>
         {p.settings}

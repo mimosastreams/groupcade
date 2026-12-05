@@ -55,6 +55,7 @@ h2{font-size:24px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:999px;border:var(--bw) solid var(--ink);background:#fff;color:var(--ink);font-weight:800;font-size:17px;text-decoration:none}
 a.btn{color:var(--ink)}
 .btn.go{background:var(--coral);color:var(--ink);font-family:var(--display);font-size:22px;box-shadow:4px 4px 0 var(--ink)}
+.btn.purple{background:var(--accent);color:#fff;font-family:var(--display);font-size:22px;min-height:58px;box-shadow:4px 4px 0 var(--ink)}.btn.purple:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}.playtoo{margin-top:14px}
 .btn.go:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
 .btn.go:disabled,.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .btn.wide{width:100%}
@@ -1137,7 +1138,8 @@ function hostJoin(st){
     '<div class="big-code">' + esc(st.code) + '</div>' +
     '<div style="height:14px"></div><div class="qr" id="qr" style="width:min(240px,70%)"></div>' +
     '<p class="muted small" style="margin:10px 0 0">Scan to join, or share <a href="' + esc(link(st.code)) + '" style="color:var(--text)">' + esc(link(st.code).replace(/^https?:\/\//,'')) + '</a></p>' +
-    '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm" data-act="copy">Copy link</button>' + (navigator.share ? '<button class="btn sm" data-act="share">Share</button>' : '') + '<button class="btn sm" data-act="tvsheet">' + castIcon() + 'Show on TV</button><button class="btn sm ghost" data-act="playhere">Play on this device too</button></div></div>';
+    '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm" data-act="copy">Copy link</button>' + (navigator.share ? '<button class="btn sm" data-act="share">Share</button>' : '') + '<button class="btn sm" data-act="tvsheet">' + castIcon() + 'Show on TV</button></div>' +
+    '<button class="btn purple wide playtoo" data-act="playhere">I want to play too</button></div>';
 }
 function vHost(st, tv){
   if (tv) return vTv(st);
