@@ -70,7 +70,6 @@ export function ScribbleHost(p: Props) {
         path={st.game}
         players={st.players}
         myName={p.myName}
-        playLine="Play too (draw and guess on this phone)"
         onPlayToo={p.onPlayToo}
         onKick={(pl) => kick(pl, run)}
         onLeave={p.onLeave}

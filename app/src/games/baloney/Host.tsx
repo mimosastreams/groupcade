@@ -70,7 +70,6 @@ export function BaloneyHost(p: Props) {
         path={st.game}
         players={st.players}
         myName={p.myName}
-        playLine="Play too (write fakes on this phone)"
         onPlayToo={p.onPlayToo}
         onKick={(pl) => kick(pl, run)}
         onLeave={p.onLeave}
