@@ -172,6 +172,7 @@ body.tv .reel{color:var(--gold)}
 .hostview .still .chip{font-size:16px;padding:4px 14px}
 .foot{padding:14px 16px;text-align:center;font-size:13px;color:var(--mist);border-top:var(--bw) solid var(--ink)}
 .foot a{color:var(--mist)}
+.joinbox summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mist)}.joinbox summary::-webkit-details-marker{display:none}.joinbox summary b{color:var(--accent)}.joinbox[open] summary{color:var(--text)}
 .or{display:flex;align-items:center;gap:10px;color:var(--mist);font-weight:800;font-size:14px}
 .or:before,.or:after{content:"";flex:1;height:3px;border-radius:2px;background:var(--soft)}
 .rules{margin:0;padding-left:20px;color:var(--mist);font-size:15px;line-height:1.55}
@@ -645,11 +646,6 @@ function vHome(){
   if (md === 'points' && !r) r = 15;
   return '' +
   '<div class="card">' + gamePick() + '<h1>Trivia</h1><p class="muted" style="margin:8px 0 0">Party trivia for phones and the big screen. Play Survival (wrong answer and you\'re out) or Points (fastest right answers score most).</p></div>' +
-  '<div class="card"><h2>Join a game</h2><p class="muted small" style="margin:4px 0 12px">Got a code from the host? Type it here.</p>' +
-    '<form id="joinf"><label for="jc">Room code</label><input id="jc" class="field code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M4QX" value="' + esc(S.code) + '">' +
-    '<div style="height:10px"></div><label for="jn">Your name</label><input id="jn" class="field" maxlength="16" autocomplete="nickname" placeholder="Name" value="' + esc(S.name) + '">' +
-    '<div style="height:12px"></div><button class="btn go wide" ' + (S.busy ? 'disabled' : '') + '>Join</button></form></div>' +
-  '<div class="or">or</div>' +
   '<div class="card"><h2>Host a game</h2><p class="muted small" style="margin:4px 0 12px">No app needed. Make a room here, and everyone plays on their own phone. A TV is optional. You can play too.</p>' +
     modeSeg('data-mode', md) +
     '<label>Rounds</label><div class="seg" data-seg="rounds">' + roundsList(md === 'points').map(function(n){ return '<button type="button" data-v="' + n + '" class="' + (n === r ? 'on' : '') + '">' + (n ? n : 'Until one is left') + '</button>'; }).join('') + '</div>' +
@@ -657,6 +653,10 @@ function vHome(){
     homeCats() + packPick() +
     '<div style="height:14px"></div><button class="btn wide" data-act="create" ' + (S.busy ? 'disabled' : '') + '>Make a room</button></div>' +
   '<div class="err" role="alert">' + esc(S.err) + '</div>' +
+  '<details class="card joinbox" id="joinbox"' + (S.joinOpen ? ' open' : '') + '><summary>Got a code from the host? <b>Join their game</b></summary><div style="height:12px"></div>' +
+    '<form id="joinf"><label for="jc">Room code</label><input id="jc" class="field code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M4QX" value="' + esc(S.code) + '">' +
+    '<div style="height:10px"></div><label for="jn">Your name</label><input id="jn" class="field" maxlength="16" autocomplete="nickname" placeholder="Name" value="' + esc(S.name) + '">' +
+    '<div style="height:12px"></div><button class="btn go wide" ' + (S.busy ? 'disabled' : '') + '>Join</button></form></details>' +
   '<div class="card"><h2 style="font-size:17px">How it works</h2><ul class="rules"><li>Each round lands on a category, then a question with 4 answers.</li><li>Wrong answer, or no answer in time, and you\'re out.</li><li>If everyone still standing misses, nobody is out.</li><li>Questions start easy and get harder.</li><li>Last one standing wins. If several make it through the last round, they all win.</li></ul></div>';
 }
 
@@ -1116,6 +1116,8 @@ function drawQr(){
 
 // ---------------------------------------------------------------- wiring
 function wire(){
+  var jb = document.getElementById('joinbox');
+  if (jb) jb.addEventListener('toggle', function(){ S.joinOpen = jb.open; if (jb.open) { var c = document.getElementById('jc'); if (c) c.focus(); } });
   var f = document.getElementById('joinf');
   if (f) f.addEventListener('submit', function(e){ e.preventDefault(); joinRoom(document.getElementById('jc').value, document.getElementById('jn').value); });
   var tf = document.getElementById('tvf');
