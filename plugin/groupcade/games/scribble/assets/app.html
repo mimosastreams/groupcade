@@ -143,7 +143,9 @@ body.tv .readbar{color:var(--gold)}
 .banner.info{background:var(--gold-t)}
 .banner small{display:block;font-weight:700;color:var(--mist);font-size:15px;margin-top:4px}
 body.tv .banner small{color:#3A4366}
-.big-code{font-family:var(--display);font-weight:800;letter-spacing:.12em;font-size:clamp(48px,9vw,120px);line-height:1;color:var(--text)}
+.joinbox{container-type:inline-size}
+/* Sized to the join card, not the window, so all 6 characters fit at any width. The first font-size is for browsers without container units. */
+.big-code{font-family:var(--display);font-weight:800;letter-spacing:.12em;margin-right:-.12em;white-space:nowrap;font-size:clamp(36px,8vw,64px);font-size:min(120px,23cqi);line-height:1;color:var(--text)}
 .qr{background:#fff;border-radius:18px;border:var(--bw) solid var(--ink);padding:10px;display:inline-block;line-height:0}
 .qr img,.qr canvas{width:100%;height:auto;image-rendering:pixelated}
 .reel{font-family:var(--display);font-weight:800;font-size:clamp(32px,8vw,64px);color:var(--accent);min-height:1.2em}
@@ -204,8 +206,9 @@ body.tv .top{display:none}
 .joincard .l1{font-weight:800;font-size:3.3vh}
 .joincard .url{font-family:var(--display);font-weight:800;font-size:5.6vh;line-height:1.05;overflow-wrap:anywhere}
 .joincard .l2{font-weight:800;font-size:3vh;margin-top:1.4vh}
-.tiles{display:flex;gap:1.3vh}
-.tiles span{width:10.4vh;height:12.4vh;border:.55vh solid var(--ink);border-radius:2.8vh;box-shadow:.55vh .55vh 0 var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:8.2vh;line-height:1}
+.tiles{display:flex;gap:1.3vh;container-type:inline-size}
+/* Tiles shrink to fit the card (6 characters); glyphs follow the tile width where container units work. */
+.tiles span{flex:1 1 0;min-width:0;max-width:10.4vh;height:12.4vh;border:.55vh solid var(--ink);border-radius:2.8vh;box-shadow:.55vh .55vh 0 var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:8.2vh;font-size:min(8.2vh,11.5cqi);line-height:1}
 .tiles span:nth-child(1){background:var(--coral)}.tiles span:nth-child(2){background:var(--gold)}.tiles span:nth-child(3){background:var(--mint)}.tiles span:nth-child(4){background:#fff}.tiles span:nth-child(5){background:var(--coral)}.tiles span:nth-child(6){background:var(--gold)}
 .qrrow{display:flex;align-items:center;gap:2.5vh;margin-top:auto}
 .qrrow .qr{width:16.4vh;height:16.4vh;padding:1.4vh;border:0;border-radius:2.5vh}
@@ -1130,7 +1133,7 @@ function settingsHtml(o, where){
 
 // ---------------------------------------------------------------- host screen
 function hostJoin(st){
-  return '<div class="card center"><p class="muted" style="margin:0 0 4px;font-weight:700">Join on your phone at</p><p style="margin:0 0 10px;font-weight:800;font-size:20px">' + esc(shortLink()) + '</p>' +
+  return '<div class="card center joinbox"><p class="muted" style="margin:0 0 4px;font-weight:700">Join on your phone at</p><p style="margin:0 0 10px;font-weight:800;font-size:20px">' + esc(shortLink()) + '</p>' +
     '<div class="big-code">' + esc(st.code) + '</div>' +
     '<div style="height:14px"></div><div class="qr" id="qr" style="width:min(240px,70%)"></div>' +
     '<p class="muted small" style="margin:10px 0 0">Scan to join, or share <a href="' + esc(link(st.code)) + '" style="color:var(--text)">' + esc(link(st.code).replace(/^https?:\/\//,'')) + '</a></p>' +
