@@ -134,6 +134,9 @@ class GC_Auth {
 		if ( ! is_email( $email ) ) {
 			return new WP_Error( 'email', 'That email address doesn\'t look right.', array( 'status' => 400 ) );
 		}
+		if ( self::is_reviewer( $email ) ) {
+			return true; // App store reviewers type a fixed code from Settings; no email is sent.
+		}
 		if ( ! GC_Limits::hit( 'mail', 10, HOUR_IN_SECONDS ) ) {
 			return new WP_Error( 'slow', 'Too many codes from this network. Try again in a bit.', array( 'status' => 429 ) );
 		}
@@ -165,6 +168,16 @@ class GC_Auth {
 		return true;
 	}
 
+	/**
+	 * App review login (Groupcade > Settings): Google Play and Apple ask for a login they can reuse, and
+	 * reviewers can't read a code from our email. This one address takes a fixed 6-digit code instead.
+	 * Off until both the address and the code are set.
+	 */
+	public static function is_reviewer( $email ) {
+		$r = strtolower( GC_Accounts::opt( 'review_email' ) );
+		return '' !== $r && 6 === strlen( GC_Accounts::opt( 'review_code' ) ) && hash_equals( $r, strtolower( (string) $email ) );
+	}
+
 	private static function from_address() {
 		$host = wp_parse_url( home_url(), PHP_URL_HOST );
 		$host = preg_replace( '/^www\./', '', (string) $host );
@@ -176,6 +189,15 @@ class GC_Auth {
 		global $wpdb;
 		$email = strtolower( sanitize_email( (string) $raw ) );
 		$code  = preg_replace( '/\D/', '', (string) $code );
+		if ( self::is_reviewer( $email ) ) {
+			if ( ! GC_Limits::hit( 'review', 20, HOUR_IN_SECONDS ) ) {
+				return new WP_Error( 'tries', 'Too many tries. Try again in a bit.', array( 'status' => 429 ) );
+			}
+			if ( 6 !== strlen( $code ) || ! hash_equals( GC_Accounts::opt( 'review_code' ), $code ) ) {
+				return new WP_Error( 'badcode', 'That code isn\'t right. Check the email and try again.', array( 'status' => 400 ) );
+			}
+			return $email;
+		}
 		$t     = GC_Accounts::codes();
 		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE email_hash = %s ORDER BY id DESC LIMIT 1", self::email_hash( $email ) ), ARRAY_A ); // phpcs:ignore
 		if ( ! $row || (int) $row['expires'] < time() ) {

@@ -85,6 +85,29 @@ class GC_Admin {
 		}
 		register_setting(
 			'gc',
+			'gc_review_email',
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => function ( $v ) {
+					return strtolower( sanitize_email( (string) $v ) );
+				},
+				'default'           => '',
+			)
+		);
+		register_setting(
+			'gc',
+			'gc_review_code',
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => function ( $v ) {
+					$v = preg_replace( '/\D/', '', (string) $v );
+					return 6 === strlen( $v ) ? $v : '';
+				},
+				'default'           => '',
+			)
+		);
+		register_setting(
+			'gc',
 			'gc_apple_key',
 			array(
 				'type'              => 'string',
@@ -271,6 +294,14 @@ class GC_Admin {
 					<tr>
 						<th><label for="gc_google_android">Google: Android client ID</label></th>
 						<td><input id="gc_google_android" name="gc_google_android" class="regular-text" value="<?php echo esc_attr( get_option( 'gc_google_android', '' ) ); ?>" placeholder="....apps.googleusercontent.com"><p class="description">Optional. Android sign-ins normally come in with the web client ID.</p></td>
+					</tr>
+					<tr>
+						<th><label for="gc_review_email">App review login</label></th>
+						<td>
+							<input id="gc_review_email" name="gc_review_email" type="email" class="regular-text" value="<?php echo esc_attr( get_option( 'gc_review_email', '' ) ); ?>" placeholder="review@groupcade.com">
+							<input id="gc_review_code" name="gc_review_code" class="small-text" inputmode="numeric" maxlength="6" value="<?php echo esc_attr( get_option( 'gc_review_code', '' ) ); ?>" placeholder="6 digits" aria-label="App review code">
+							<p class="description">For Google Play and App Store reviewers. Signing in with this email doesn't send an email; it takes this 6-digit code instead. Put both in the store's sign-in details. Leave either empty to turn it off.</p>
+						</td>
 					</tr>
 					<tr>
 						<th>Paid plans</th>
