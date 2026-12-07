@@ -89,6 +89,9 @@ class GC_Home {
 
 		// How it works.
 		$f['how_title'] = array( 'How it works', 'Heading', 'text', 'How it works', '' );
+		$f['how_video_show']   = array( 'How it works', 'Show the video', 'true_false', 1, 'The full-width video above the steps. It plays muted when someone scrolls to it; the sound button turns on the music.' );
+		$f['how_video']        = array( 'How it works', 'Video file', 'file', 0, 'An MP4 from the Media Library. Leave empty for the built-in how it works video.' );
+		$f['how_video_poster'] = array( 'How it works', 'Video cover picture', 'image', 0, 'Shown before the video plays. Leave empty for the built-in one.' );
 		$steps          = array(
 			1 => array( 'Step 1', 'Start a game', 'Go to {site} on any phone, tablet or laptop and pick a game. No app or account needed.' ),
 			2 => array( 'Step 2', 'Add a TV if you like', 'Open {tv} in the TV\'s web browser, use AirPlay or Chromecast, or plug in a laptop. No TV? Just play on your phones.' ),
@@ -280,6 +283,7 @@ class GC_Home {
 			'{{GAMES_TITLE}}'  => self::t( 'games_title' ),
 			'{{GAMES}}'        => self::shelf(),
 			'{{HOW_TITLE}}'    => self::t( 'how_title' ),
+			'{{HOW_VIDEO}}'    => self::how_video(),
 			'{{STEPS}}'        => self::steps(),
 			'{{HOST_TITLE}}'   => self::t( 'host_title' ),
 			'{{HOST_TEXT}}'    => self::t( 'host_text' ),
@@ -327,6 +331,23 @@ class GC_Home {
 				. '</article>';
 		}
 		return $h;
+	}
+
+	/** The full-width how it works video, or nothing when it's switched off. */
+	private static function how_video() {
+		if ( ! (int) self::get( 'how_video_show' ) ) {
+			return '';
+		}
+		$src = '';
+		$id  = (int) self::get( 'how_video' );
+		if ( $id ) {
+			$src = (string) wp_get_attachment_url( $id );
+		}
+		if ( '' === $src ) {
+			$src = plugins_url( 'assets/video/groupcade-how-it-works.mp4', GC_FILE );
+		}
+		$poster = (int) self::get( 'how_video_poster' ) ? self::img( 'how_video_poster', '' ) : plugins_url( 'assets/video/groupcade-how-it-works-poster.jpg', GC_FILE );
+		return '<div class="howvideo"><video src="' . esc_url( $src ) . '" poster="' . esc_url( $poster ) . '" controls muted loop playsinline preload="metadata" aria-label="' . esc_attr( self::get( 'how_title' ) ) . ' video"></video></div>';
 	}
 
 	private static function steps() {

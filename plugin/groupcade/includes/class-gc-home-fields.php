@@ -185,7 +185,14 @@ class GC_Home_Fields {
 				'instructions' => $f[4],
 				'required'     => 0,
 			);
-			if ( 'image' === $f[2] ) {
+			if ( 'file' === $f[2] ) {
+				$field['return_format'] = 'id';
+				$field['library']       = 'all';
+				$field['mime_types']    = 'mp4,webm,mov';
+			} elseif ( 'true_false' === $f[2] ) {
+				$field['default_value'] = (int) $f[3];
+				$field['ui']            = 1;
+			} elseif ( 'image' === $f[2] ) {
 				$field['return_format'] = 'id';
 				$field['preview_size']  = 'medium';
 				$field['library']       = 'all';

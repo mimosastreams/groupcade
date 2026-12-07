@@ -116,6 +116,9 @@ img{max-width:100%;height:auto;display:block}
 .step.sun .label{color:#8A6400}
 .step.mint .label{color:#12784A}
 .step h3{font-size:30px;margin-bottom:10px}
+.howvideo{margin:0 0 36px;border:3px solid var(--ink);border-radius:28px;box-shadow:8px 8px 0 var(--ink);overflow:hidden;background:#CFEBFF;line-height:0}
+.howvideo video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#CFEBFF}
+@media (max-width:520px){.howvideo{border-radius:18px;box-shadow:5px 5px 0 var(--ink);margin-bottom:28px}}
 
 /* Host */
 .hostwrap{padding-bottom:80px}
@@ -197,6 +200,7 @@ footer a:hover{color:#fff}
 <section class="how" id="how">
 <div class="wrap">
 <h2>{{HOW_TITLE}}</h2>
+{{HOW_VIDEO}}
 <div class="steps">
 {{STEPS}}
 </div>
@@ -233,6 +237,21 @@ footer a:hover{color:#fff}
     if (!/^[A-Z0-9]{6}$/.test(i.value)) { e.preventDefault(); i.focus(); return; }
     e.preventDefault(); location.href = f.action.replace(/\/?$/, '/') + i.value + '/';
   });
+})();
+(function(){
+  // How it works video: plays muted while it's on screen, unless the visitor asked for less motion.
+  var v = document.querySelector('.howvideo video');
+  if (!v || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var mine = true; // Stop following the scroll once the visitor pauses or plays it themselves.
+  v.addEventListener('pause', function(){ if (!v.dataset.auto) mine = false; delete v.dataset.auto; });
+  new IntersectionObserver(function(es){
+    if (!mine) return;
+    es.forEach(function(e){
+      if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+      else if (!v.paused) { v.dataset.auto = '1'; v.pause(); }
+    });
+  }, { threshold: 0.5 }).observe(v);
 })();
 </script>
 </body>
