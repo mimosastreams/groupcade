@@ -59,6 +59,30 @@ Home page and setting it as the front page if there isn't one), keeps a copy in 
 `gc_home_content_backup` option, and copies the trivia questions into Groupcade > Questions a few
 hundred at a time. Games use the built-in question file until that copy finishes.
 
+## Privacy, Terms and Support pages (1.12.0)
+
+`/privacy/`, `/terms/` and `/support/` show ordinary WordPress pages (Pages > Privacy Policy,
+Terms of Service, Support) in the home page's look, linked in the footer. The first run of 1.12.0
+fills them from `plugin/groupcade/assets/legal/*.html`; the Privacy page only while it still holds
+WordPress's sample text, so edits made in the block editor are kept. `/privacy-policy/` redirects
+to `/privacy/`. In Groupcade > Settings:
+
+- **Contact email** fills `[gc_contact_email]` (default hello@groupcade.com). Mail to it must reach you.
+- **Who runs Groupcade** fills `[gc_legal_name]` (default "Groupcade").
+- **Google Analytics Measurement ID** turns on GA4 on the website only (never in the apps or on the
+  TV/Cast screens), with Google signals and ad personalization off. Events: `host_game` and
+  `join_game`. `[gc_if_analytics]…[/gc_if_analytics]` on the Privacy page shows only while it's set.
+
+The same release trashes WordPress's untouched "Sample Page" and "Hello world!", hides the
+`/wp/v2/users` list and author pages from visitors, and leaves users out of the sitemap.
+
+## Uptime check
+
+`.github/workflows/uptime.yml` checks the home page, `/trivia/` and the games API every 10
+minutes. If one fails three tries in a row it opens an issue labeled `site-down` (GitHub emails
+the repo owner) and closes it when the site is back. Turn it off at Actions > Uptime check >
+"..." > Disable workflow.
+
 ## Host accounts
 
 From 1.5.0 hosts can sign in (optional) at `/account/`. Email codes work right away once the site

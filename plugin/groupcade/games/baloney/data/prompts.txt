@@ -72,3 +72,181 @@ law | Germany |  | On the Autobahn, it's against the law to ___. | stop because 
 law | Canada |  | Radio stations must make sure a big share of the music they play is ___. | Canadian | canadian music;canadian content;songs by canadians | sung in French;under three minutes long
 law | Venice, Italy |  | Since 2008, it has been illegal to ___ in St. Mark's Square. | feed the pigeons | feed pigeons;feed the birds | eat ice cream;whistle
 law | Barcelona, Spain |  | City rules say you can be fined for walking around the streets in ___. | swimwear | a swimsuit;a bathing suit;a bikini;swimsuits;swim trunks | flip-flops;a costume
+# Added in plugin 1.12.0. New lines go at the end: lines past the last import are added to Groupcade > Fake answer prompts on update.
+blank |  |  | Frisbees got their name from college students who tossed empty pie tins from the ___ Pie Company. | Frisbie | frisbie;frisbie pie;frisbie pie company;frisbie baking | Wham-O;Flying Saucer
+blank |  |  | Bubble Wrap was invented in 1957 as ___. | textured wallpaper | wallpaper;3d wallpaper;bumpy wallpaper | a pool float;packing for eggs
+blank |  |  | The dot over a lowercase i or j is called a ___. | tittle | a tittle;the tittle | dimple;speckle
+blank |  |  | Archaeologists have found honey in ancient Egyptian tombs that was still ___. | edible | safe to eat;good to eat;eatable;fine to eat | glowing;warm
+blank |  |  | Cleopatra lived closer in time to the Moon landing than to the building of the ___. | Great Pyramid of Giza | great pyramid;the great pyramid;the pyramids;pyramids;pyramid of giza | Colosseum;Great Wall of China
+blank |  |  | A day on Venus lasts longer than a Venus ___. | year | a year;year on venus | lunch break;eclipse
+blank |  |  | Bananas are very slightly ___ because they contain a natural form of potassium. | radioactive | radioactive;radio active | magnetic;flammable
+blank |  |  | Sea otters often hold hands while they sleep so they don't ___. | drift apart | float away;drift away;get separated;float apart;drift off | snore;get cold
+blank |  |  | The tune of "Happy Birthday" first appeared in 1893 as "Good Morning to All", a song for ___. | schoolchildren | children;kids;students;school kids;kindergarten;a classroom | church choirs;sailors
+blank |  |  | The Eiffel Tower grows about ___ taller in summer because its iron expands in the heat. | 6 inches (15 centimeters) | 6 inches;six inches;15 centimeters;15 cm;15 centimetres | 3 feet;one story
+blank |  |  | Before it was called Google, the search engine's name was ___. | BackRub | backrub;back rub | Ask Jeeves;Googol
+blank |  |  | The first thing ever sold on eBay was a broken ___. | laser pointer | laser pointer;a laser pointer | toaster;lava lamp
+blank |  |  | Wayne Allwine, the voice of Mickey Mouse for 32 years, was married to the voice of ___. | Minnie Mouse | minnie;minnie mouse | Donald Duck;Daisy Duck
+blank |  |  | In colonial New England, lobster was so cheap and common that it was fed to ___. | prisoners | prisoners;inmates;servants;pigs;farm animals | royalty;cats
+blank |  |  | A group of crows is called a ___. | murder | a murder | gossip;ruckus
+blank |  |  | A group of owls is called a ___. | parliament | a parliament | library;hoot
+blank |  |  | A baby puffin is called a ___. | puffling | a puffling | pufflet;puffball
+blank |  |  | The little plastic tube at the end of a shoelace is called an ___. | aglet | aglet;an aglet | eyelet;ferret
+blank |  |  | The earthy smell after rain falls on dry ground is called ___. | petrichor | petrichor | geosmell;rainmist
+blank |  |  | Nintendo was founded in 1889 to make ___. | playing cards | cards;hanafuda;hanafuda cards;card games;playing cards | sewing machines;paper lanterns
+blank |  |  | LEGO comes from the Danish words "leg godt", which mean ___. | play well | play good;play well | build big;little bricks
+blank |  |  | Kleenex tissues were first sold as a way to ___. | remove makeup | remove makeup;take off makeup;remove cold cream;makeup remover | clean eyeglasses;polish shoes
+blank |  |  | Listerine was once sold as a ___ cleaner. | floor | floor;floor cleaner;floors | jewelry;window
+blank |  |  | The United States bought Alaska from Russia in 1867 for about ___ an acre. | 2 cents | two cents;2 cents;2 cent;two cent | 5 dollars;a nickel
+blank |  |  | Peanuts aren't nuts. They're ___. | legumes | legume;beans;a legume;a bean;peas | seeds of a palm tree;tiny squash
+blank |  |  | Strawberries aren't technically berries, but ___ are. | bananas | banana;bananas | cherries;raspberries
+blank |  |  | An ostrich's eye is bigger than its ___. | brain | its brain;brain | stomach;beak
+blank |  |  | Butterflies taste with their ___. | feet | their feet;legs;feet | wings;antennae
+blank |  |  | A shrimp's heart is in its ___. | head | its head;head | tail;legs
+blank |  |  | When it was built, the Eiffel Tower was only supposed to stand for ___ years. | 20 | twenty;20 years | 5;100
+blank |  |  | The "Q" in Q-tips stands for ___. | quality | quality | quick;quilted
+blank |  |  | Tug of war was an Olympic sport until ___. | 1920 | 1920;nineteen twenty | 1976;1952
+blank |  |  | From 1912 to 1948, the Olympics also gave out medals for ___. | art | arts;art;painting;music;sculpture;art competitions;literature | cooking;chess
+blank |  |  | The first video ever posted on YouTube was filmed at ___. | the zoo | a zoo;the zoo;san diego zoo;the san diego zoo | a skate park;a birthday party
+blank |  |  | The first text message ever sent, in 1992, said "___". | Merry Christmas | merry christmas;merry xmas | Hello world;Can you hear me
+blank |  |  | Cap'n Crunch's first name is ___. | Horatio | horatio | Cornelius;Barnaby
+blank |  |  | The Monopoly mascot's name is Rich Uncle ___. | Pennybags | pennybags | Moneybags;Goldfarthing
+blank |  |  | Con man Victor Lustig "sold" the Eiffel Tower to a ___ dealer. | scrap metal | scrap;scrap metal;junk | antique;art
+blank |  |  | Koala fingerprints are so much like ours that they could confuse ___. | crime scene investigators | detectives;police;investigators;forensic scientists;crime scene investigators;csi | phone fingerprint scanners;zookeepers
+blank |  |  | In the Middle Ages, a "moment" was an actual unit of time: ___. | 90 seconds | 90 seconds;ninety seconds;a minute and a half;one and a half minutes | 7 seconds;10 minutes
+blank |  |  | The first known vending machine, from ancient Egypt around 2,000 years ago, sold ___. | holy water | holy water;water | olive oil;incense
+blank |  |  | Dolly Parton has said she once entered a Dolly Parton ___ contest and lost. | look-alike | lookalike;look alike;look-alike;impersonator;drag | karaoke;wig
+blank |  |  | Dr. Seuss wrote Green Eggs and Ham on a bet that he couldn't write a book using only ___ different words. | 50 | fifty;50 | 26;100
+blank |  |  | Mr. Potato Head was the first toy ever advertised on ___. | TV | television;tv;tv commercial;a tv ad | the radio;a billboard
+blank |  |  | The Slinky was invented by accident by a ___ engineer. | naval | navy;naval;marine | railroad;elevator
+blank |  |  | Silly Putty was invented by accident while scientists were trying to make fake ___. | rubber | rubber;synthetic rubber | chewing gum;toothpaste
+blank |  |  | In 1932 Australia's army fought a "war" against ___, and lost. | emus | emu;emus;the emus | kangaroos;rabbits
+blank |  |  | Before it turned green, the Statue of Liberty was the color of ___. | a shiny penny (copper) | copper;brown;penny;a penny;reddish brown;bronze | gold;white marble
+blank |  |  | Studies show honeybees can learn to recognize human ___. | faces | faces;face | voices;shoes
+blank |  |  | A cockroach can live for about a week without its ___. | head | its head;head | legs;shell
+blank |  |  | Pineapples take about ___ to grow. | two years | 2 years;two years;18 months;2 yrs | 3 weeks;10 years
+word | absquatulate | verb |  | to leave suddenly, or run away | leave in a hurry;run off;to leave;to run away;leave suddenly;skedaddle | to sit down too hard;to squash a bug
+word | flibbertigibbet | noun |  | a silly, flighty person who talks too much | a chatterbox;a silly person;a flighty person;a gossip | a baby goat;a broken windmill
+word | mumpsimus | noun |  | someone who sticks to a mistaken habit even after being shown it's wrong | a stubborn person;someone who won't admit they're wrong;a stubborn mistake | a mild case of the mumps;a tiny mouse
+word | crapulence | noun |  | feeling sick from eating or drinking too much | a hangover;overeating;too much food and drink;sickness from overindulging | rude language;a messy room
+word | gongoozler | noun |  | someone who idly watches boats on a canal | someone who watches boats;a boat watcher;a canal watcher | a person who bangs gongs;a deep sea fish
+word | snickersnee | noun |  | a large knife used for fighting | a knife;a big knife;a sword;a dagger | a quiet giggle;a sneeze you hold in
+word | collywobbles | noun |  | an upset stomach, or a nervous feeling | butterflies;nervousness;stomach ache;tummy ache;the jitters | a wobbly table;a breed of sheepdog
+word | taradiddle | noun |  | a small lie, or silly nonsense | a fib;a lie;nonsense;a white lie | a children's song;a drumroll
+word | nudiustertian | adjective |  | to do with the day before yesterday | the day before yesterday;day before yesterday | slightly naked;relating to nuts
+word | agelast | noun |  | a person who never laughs | someone who never laughs;a grump;a person who doesnt laugh | someone who never gets older;an old cheese
+word | lethologica | noun |  | not being able to think of the word you want | forgetting a word;tip of the tongue;cant remember a word;word on the tip of your tongue | fear of lettuce;the study of leather
+word | brabble | verb |  | to argue noisily about something unimportant | to argue;to bicker;to squabble;argue about nothing | to babble in your sleep;to scramble eggs
+word | jentacular | adjective |  | to do with breakfast | breakfast;relating to breakfast | very gentle;shaped like a crescent
+word | quomodocunquize | verb |  | to make money any way you can | make money any way possible;to make money;to earn money any way | to argue in Latin;to tie a fancy knot
+word | smellfungus | noun |  | a person who always finds fault | a complainer;a grump;a faultfinder;a grumbler;a critic | a stinky mushroom;a moldy cheese
+word | slubberdegullion | noun |  | a dirty, slovenly person | a slob;a dirty person;a messy person | a long slide in the mud;a seagull's chick
+word | cacoethes | noun |  | an urge to do something you shouldn't | a bad urge;a bad habit;an itch to do something wrong;an irresistible urge | a cactus flower;a bad cough
+word | wabbit | adjective |  | (Scottish) worn out, exhausted | tired;exhausted;worn out | wobbly;rabbit-like
+word | hornswoggle | verb |  | to cheat or trick someone | to cheat;to swindle;to trick;to con;to fool | to tangle a cow's horns;to dance a jig
+word | erinaceous | adjective |  | like a hedgehog | hedgehog like;like a hedgehog;hedgehogs | very angry;covered in rust
+word | ninnyhammer | noun |  | a fool | a fool;an idiot;a silly person;a ninny | a soft rubber mallet;a tiny woodpecker
+word | bloviate | verb |  | to talk for a long time in a pompous way | to talk too much;to ramble;to speak pompously;to blather | to puff up like a blowfish;to burp loudly
+word | zugzwang | noun |  | in chess, when any move you make will make your position worse | in chess when every move is bad;a chess situation;a no win move | a German train whistle;a zigzag pattern
+word | apricity | noun |  | the warmth of the sun on a winter day | winter sunshine;the warmth of the winter sun;sun in winter | the taste of apricots;being on time
+word | tmesis | noun |  | putting a word in the middle of another word, like "abso-flipping-lutely" | splitting a word;inserting a word into a word | a thin layer of rock;a lost Greek play
+word | psithurism | noun |  | the sound of wind rustling leaves in the trees | wind in the trees;rustling leaves;the sound of wind | a lisp;whispering to a horse
+word | grawlix | noun |  | the symbols like @#$%! used in comics in place of swear words | symbols for swear words;cartoon swearing;@#$% | a growling dog;a small troll
+word | octothorpe | noun |  | the # symbol | hashtag;the hashtag;pound sign;hash sign;number sign | an eight-armed sea creature;a magic potion
+word | interrobang | noun |  | a punctuation mark that combines a question mark and an exclamation point | ?!;a question mark and exclamation mark;punctuation mark | a loud interruption;a police raid
+word | vomitory | noun |  | a passage that lets crowds in and out of a stadium | a stadium exit;a stadium entrance;an exit tunnel;a passageway in a stadium | a seasick ward on a ship;a medieval fountain
+word | philtrum | noun |  | the groove between your nose and upper lip | the groove above the lip;the dip under your nose;groove under the nose | a love potion;a coffee strainer
+word | glabella | noun |  | the smooth spot between your eyebrows | between the eyebrows;space between eyebrows;the skin between your eyebrows | a glass marble;a small gladiator
+word | purlicue | noun |  | the space between your thumb and pointer finger | space between thumb and finger;between thumb and index finger;the web of your hand | a knitting stitch;a pool cue tip
+word | lemniscate | noun |  | the infinity symbol, ∞ | infinity sign;infinity symbol;a figure eight;figure 8 | a lemon tart;a slice of lime
+word | ferrule | noun |  | the metal band that holds the eraser on a pencil | the metal on a pencil;metal ring on a pencil;the metal band;metal cap | a baby ferret;a horseshoe nail
+word | defalcate | verb |  | to steal money that you were trusted to look after | to embezzle;to steal money;embezzle | to remove a hawk's claws;to lose your voice
+word | crwth | noun |  | an old Welsh string instrument played with a bow | a welsh instrument;a lyre;a string instrument;a fiddle | a Welsh bread roll;a mountain cave
+word | kakistocracy | noun |  | government by the worst or least qualified people | government by the worst people;rule by the worst;bad government | a country run by birds;a love of khaki pants
+acronym | AMBER (Alert) |  |  | America's Missing: Broadcast Emergency Response | americas missing broadcast emergency response | Alert Media By Emergency Relay;Abducted Minor Bulletin Emergency Response
+acronym | SONAR |  |  | Sound Navigation And Ranging | sound navigation and ranging | Sonic Ocean Navigation And Radar;Submarine Object Noise And Range
+acronym | NASCAR |  |  | National Association for Stock Car Auto Racing | national association for stock car auto racing | North American Speedway Car Racing;National Automobile Speed Championship Racing
+acronym | FIFA |  |  | Fédération Internationale de Football Association | federation internationale de football association;international federation of association football | Federation of International Football Athletes;Football In Four Allied nations
+acronym | SWAT |  |  | Special Weapons And Tactics | special weapons and tactics | Strategic Weapons Assault Team;Special Warrant Action Team
+acronym | NATO |  |  | North Atlantic Treaty Organization | north atlantic treaty organization | National Allied Treaty Office;Northern Alliance of Treaty Officers
+acronym | REM (sleep) |  |  | Rapid Eye Movement | rapid eye movement | Restful Energy Mode;Really Exhausted Mind
+acronym | QR (code) |  |  | Quick Response | quick response | Quantum Reader;Quick Read
+acronym | SIM (card) |  |  | Subscriber Identity Module | subscriber identity module;subscriber identification module | Secure Internal Memory;Signal Integration Module
+acronym | ATM |  |  | Automated Teller Machine | automated teller machine;automatic teller machine | Any Time Money;Automatic Transfer Machine
+acronym | ESPN |  |  | Entertainment and Sports Programming Network | entertainment and sports programming network | Every Sport Playing Now;Extreme Sports and Pro News
+acronym | HBO |  |  | Home Box Office | home box office | Hollywood Broadcasting Organization;Home Broadcast Original
+acronym | BMW |  |  | Bayerische Motoren Werke (Bavarian Motor Works) | bavarian motor works;bayerische motoren werke | Berlin Motor Wagons;British Motor Works
+acronym | FIAT |  |  | Fabbrica Italiana Automobili Torino (Italian Automobile Factory of Turin) | fabbrica italiana automobili torino;italian automobile factory of turin;italian car factory of turin | Fast Italian Automobile Technology;Florence Italian Auto Team
+acronym | ASICS |  |  | Anima Sana In Corpore Sano (Latin for "a healthy soul in a healthy body") | anima sana in corpore sano;a healthy soul in a healthy body;a sound mind in a sound body | Athletic Shoes Including Cushioned Soles;Asian Sports Industry Company Shoes
+acronym | TCBY |  |  | The Country's Best Yogurt | the countrys best yogurt;this cant be yogurt | Tasty Cold Bites for You;Totally Creamy Blended Yogurt
+acronym | IMAX |  |  | Image Maximum | image maximum;maximum image | Interactive Movie Experience;International Mega Auditorium eXperience
+acronym | LCD |  |  | Liquid Crystal Display | liquid crystal display | Light Color Diode;Low Current Display
+acronym | PDF |  |  | Portable Document Format | portable document format | Print-Do-Fax;Printable Digital File
+acronym | USB |  |  | Universal Serial Bus | universal serial bus | Unified System Bridge;Universal Storage Block
+acronym | SPF |  |  | Sun Protection Factor | sun protection factor | Skin Protection Formula;Solar Proof Film
+acronym | NASA |  |  | National Aeronautics and Space Administration | national aeronautics and space administration | National Astronaut and Space Agency;North American Space Association
+acronym | CVS |  |  | Consumer Value Stores | consumer value stores;consumer value store | Convenient Vitamin Shop;Customer Value Service
+acronym | RSVP |  |  | Répondez s'il vous plaît (French for "please reply") | repondez sil vous plait;please reply;respond if you please | Reply Soon Very Politely;Return Slip Via Post
+acronym | AWOL |  |  | Absent Without Leave | absent without leave;absent without official leave | Away With Out a License;Army Walkout Or Leave
+acronym | 3M |  |  | Minnesota Mining and Manufacturing | minnesota mining and manufacturing | Mighty Magnetic Materials;Michigan Machine Makers
+acronym | A&W (root beer) |  |  | Allen & Wright, the two men who started it | allen and wright;allen & wright;roy allen and frank wright | Apple & Wintergreen;Authentic & Wholesome
+acronym | HTML |  |  | HyperText Markup Language | hypertext markup language;hyper text markup language | High-Tech Machine Language;Home Tool Markup Lines
+acronym | URL |  |  | Uniform Resource Locator | uniform resource locator;universal resource locator | Universal Reference Link;User Routing Line
+acronym | PIN |  |  | Personal Identification Number | personal identification number | Private Index Number;Protected Input Number
+acronym | GPS |  |  | Global Positioning System | global positioning system | Geographic Path Signal;General Positioning Satellite
+acronym | DVD |  |  | Digital Versatile Disc (it first meant Digital Video Disc) | digital versatile disc;digital video disc;digital versatile disk;digital video disk | Data Video Drive;Direct View Disc
+acronym | CD-ROM |  |  | Compact Disc Read-Only Memory | compact disc read only memory;compact disk read only memory | Computer Data Record Of Media;Circular Disc Rapid Output Machine
+person | George de Mestral | 1907 to 1990 · Swiss engineer | Burrs that stuck to his dog's fur on a walk gave him the idea for ___. | Velcro | velcro;hook and loop;hook and loop fasteners | the lint roller;the tennis ball
+person | Mary Anderson | 1866 to 1953 · from Alabama | In 1903 she patented the ___. | windshield wiper | windshield wipers;windscreen wiper;wipers;windshield wiper | car radio;turn signal
+person | Josephine Cochrane | 1839 to 1913 · from Illinois | She invented the first successful ___. | dishwasher | dish washer;dishwashing machine;dishwasher | washing machine;vacuum cleaner
+person | Earle Dickson | 1892 to 1961 · worked at Johnson & Johnson | He invented the ___ for his wife, who kept cutting herself while cooking. | Band-Aid | band aid;bandaid;adhesive bandage;plaster;band-aids | oven mitt;potato peeler
+person | Walter Hunt | 1796 to 1859 · inventor in New York | He invented the ___ in 1849 to pay off a $15 debt. | safety pin | safety pins;safety pin | paper clip;zipper
+person | John Pemberton | 1831 to 1888 · pharmacist in Atlanta | In 1886 he created ___. | Coca-Cola | coke;coca cola;coca-cola | root beer;aspirin
+person | Arthur Wynne | 1871 to 1945 · newspaper editor in New York | In 1913 he published the very first ___. | crossword puzzle | crossword;crosswords;crossword puzzle | comic strip;horoscope
+person | Wilson Greatbatch | 1919 to 2011 · engineer from New York | He invented the implantable ___. | pacemaker | pacemaker;heart pacemaker;cardiac pacemaker | hearing aid;insulin pump
+person | Mary Mallon | 1869 to 1938 · cook in New York | She was the first healthy person in the US found to be spreading ___. | typhoid fever | typhoid;typhoid fever | food poisoning;chicken pox
+person | Stanislav Petrov | 1939 to 2017 · Soviet military officer | In 1983 he is credited with ___. | preventing a nuclear war by judging a missile alert to be a false alarm | stopping a nuclear war;preventing nuclear war;ignoring a false alarm;stopping nuclear war | defecting with a fighter jet;finding a lost submarine
+person | Tsutomu Yamaguchi | 1916 to 2010 · engineer from Japan | He is the only person officially recognized as surviving ___. | both atomic bombings, Hiroshima and Nagasaki | both atomic bombs;hiroshima and nagasaki;two atomic bombs;both bombings | a fall from a skyscraper;three shipwrecks
+person | Ole Kirk Christiansen | 1891 to 1958 · Danish carpenter | He founded the toy company ___. | LEGO | lego | Playmobil;Fisher-Price
+person | Harvey Ball | 1921 to 2001 · artist from Massachusetts | In 1963 he designed the ___ for an insurance company, and was paid $45. | yellow smiley face | smiley face;smiley;smile face;smiley face logo | peace sign;thumbs up icon
+person | Ruth Handler | 1916 to 2002 · businesswoman | She created the ___ doll, named after her daughter. | Barbie | barbie;barbie doll | Cabbage Patch;American Girl
+person | Ray Tomlinson | 1941 to 2016 · computer programmer | In 1971 he sent the first ___ between computers, and picked the @ sign for it. | email | email;e-mail;e mail | tweet;text message
+person | Lonnie Johnson | born 1949 · NASA engineer | He invented the ___. | Super Soaker | super soaker;water gun;squirt gun;supersoaker | Nerf gun;Slip 'N Slide
+person | James Naismith | 1861 to 1939 · gym teacher | He invented ___ using peach baskets. | basketball | basketball | volleyball;dodgeball
+person | Clarence Birdseye | 1886 to 1956 · naturalist | Ice fishing in Canada gave him the idea for ___. | frozen food | frozen food;frozen foods;flash freezing;quick frozen food;frozen vegetables | the ice cube tray;fish sticks
+person | Chester Greenwood | 1858 to 1937 · from Maine | When he was 15, he invented ___. | earmuffs | earmuffs;ear muffs | the snow shovel;mittens
+person | Patsy Sherman | 1930 to 2008 · chemist at 3M | After a spill on a lab assistant's shoe, she co-invented ___. | Scotchgard | scotchgard;scotch guard;stain repellent;fabric protector | Scotch tape;shoe polish
+person | Fred Morrison | 1920 to 2010 · from Utah | He invented the plastic flying disc that became the ___. | Frisbee | frisbee | boomerang;hula hoop
+person | Lizzie Magie | 1866 to 1948 · game designer | Her 1904 "Landlord's Game" was the basis for ___. | Monopoly | monopoly | The Game of Life;Clue
+person | Spencer Silver | 1941 to 2021 · chemist at 3M | His "failed" weak glue was later used to make ___. | Post-it Notes | post it notes;post-its;sticky notes;post its;post it | masking tape;glue sticks
+person | Kathrine Switzer | born 1947 · runner | In 1967 she became the first woman to ___. | run the Boston Marathon as a registered runner | run the boston marathon;boston marathon;run a marathon | swim the English Channel;climb Mount Everest
+movie | Birdemic: Shock and Terror | 2010 | What attacks the town? | eagles and vultures that dive-bomb people and explode | birds;killer birds;eagles;vultures;exploding birds | a swarm of killer bees;a cloud of glitter
+movie | Sharknado | 2013 | Where do the sharks come from? | a tornado that sucks them out of the ocean | a tornado;tornado;waterspout;a waterspout;storm | a hole in the ocean floor;an aquarium in Las Vegas
+movie | Attack of the Killer Tomatoes! | 1978 | What is threatening humanity? | giant killer tomatoes | tomatoes;killer tomatoes;giant tomatoes | ketchup bottles;evil gardeners
+movie | Night of the Lepus | 1972 | What monsters terrorize Arizona? | giant mutant rabbits | rabbits;giant rabbits;bunnies;killer rabbits | giant scorpions;a cloud of locusts
+movie | Death Bed: The Bed That Eats | 1977 | Who is the villain? | a bed that eats people | a bed;the bed;a killer bed;a man eating bed | a vampire hotel maid;a talking pillow
+movie | Killer Klowns from Outer Space | 1988 | What are the aliens? | aliens that look like circus clowns | clowns;killer clowns;space clowns;circus clowns | giant balloons;rodeo cowboys
+movie | Jack Frost | 1998 | After he dies, the dad comes back as a ___. | snowman | a snowman;snowman | reindeer;garden gnome
+movie | Short Circuit | 1986 | A military robot comes alive after it is ___. | struck by lightning | lightning;hit by lightning;a lightning strike | dropped in a pool;hugged by a child
+movie | Turbo | 2013 | A garden snail dreams of winning the ___. | Indianapolis 500 | indy 500;indianapolis 500;a car race;the indy 500 | Kentucky Derby;Tour de France
+movie | Air Bud | 1997 | A golden retriever becomes a star at ___. | basketball | basketball;playing basketball | figure skating;bowling
+movie | Rare Exports: A Christmas Tale | 2010 | In this Finnish film, scientists dig up ___. | the real Santa Claus, who is a monster | santa;santa claus;evil santa;a monster santa | a frozen reindeer;a buried candy factory
+movie | Tremors | 1990 | What monsters attack the desert town? | giant underground worms | worms;graboids;sandworms;giant worms | giant moles;sand sharks
+movie | Black Sheep | 2006 | The killers in this New Zealand horror movie are genetically engineered ___. | sheep | sheep;killer sheep | kiwi birds;penguins
+movie | Zardoz | 1974 | The warriors in this movie worship a giant flying ___. | stone head | stone head;head;floating head;giant head | toaster;bathtub
+movie | The Lobster | 2015 | Single people who can't find a partner in 45 days are turned into ___. | an animal of their choice | animals;an animal;animal | statues;hotel staff
+movie | Being John Malkovich | 1999 | A puppeteer finds a hidden door that leads into ___. | actor John Malkovich's head | john malkovichs head;john malkovich's head;malkovichs mind;an actors head;the head of an actor | a giant puppet;a different decade
+movie | Swiss Army Man | 2016 | A stranded man survives with the help of a ___. | dead body that farts a lot | a corpse;a dead body;corpse;dead body | talking volleyball;Swiss army knife
+law | China |  | Under a 2007 rule, Tibetan Buddhist lamas need government permission to ___. | be reincarnated | reincarnate;reincarnation;be reincarnated | shave their heads;travel abroad
+law | United Kingdom |  | Under an 1872 law still on the books, it's an offence to be ___ in a pub. | drunk | drunk;intoxicated | quiet;barefoot
+law | Greece |  | Since 2009, visitors to ancient sites like the Acropolis aren't allowed to wear ___. | high heels | heels;high heels;stilettos;high heeled shoes | sunglasses;togas
+law | Rome, Italy |  | Since 2019, you can be fined for ___ on the Spanish Steps. | sitting | sitting;sitting down;sit | singing;taking selfies
+law | Thailand |  | It's illegal to step on ___, because it shows the king's picture. | money | banknotes;bills;cash;coins;money | stamps;newspapers
+law | Germany |  | In many German towns you can be fined for ___ on a Sunday. | mowing your lawn | mowing the lawn;mowing;lawn mowing;noisy yard work;mowing your lawn | washing your car;whistling
+law | United States |  | A federal law makes it a crime to use the image of ___ without permission. | Smokey Bear | smokey the bear;smokey bear;smokey | Uncle Sam;the bald eagle
+law | United Kingdom |  | The King owns every unmarked ___ swimming in open water in England and Wales. | mute swan | swans;mute swans;swan;mute swan | goose;duck
+law | Singapore |  | You can be fined for not ___ after using a public toilet. | flushing | flushing;flushing it;flushing the toilet | washing your hands;singing
+law | Japan |  | Until 2015, an old law let police raid nightclubs for letting customers ___ after midnight. | dance | dancing;dance | wear hats;whistle
+law | France |  | A 2011 rule said school cafeterias could serve ___ only with French fries. | ketchup | ketchup;tomato ketchup | mayonnaise;salt
+law | Appenzell, Switzerland |  | In 2009, voters in this Swiss region approved fines for ___. | hiking naked | naked hiking;nude hiking;hiking in the nude;hiking naked | yodeling after dark;feeding cows chocolate
+law | Monaco |  | Its own citizens aren't allowed to ___ in the country's famous casinos. | gamble | gambling;gamble;bet;play | wear sneakers;drink alcohol
+law | United States |  | A federal law protects the slogan "Give a hoot, don't pollute", which belongs to ___. | Woodsy Owl | woodsy owl;woodsy;woodsy the owl | Smokey Bear;Hooty the Recycling Owl

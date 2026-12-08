@@ -31,6 +31,7 @@ class GC_Page {
 		add_rewrite_rule( '^host/?$', 'index.php?gc_page=host', 'top' );
 		add_rewrite_rule( '^join/?$', 'index.php?gc_page=join', 'top' );
 		add_rewrite_rule( '^join/([A-Za-z0-9]{4,6})/?$', 'index.php?gc_page=join&gc_code=$matches[1]', 'top' );
+		GC_Legal::rewrite();
 		foreach ( GC_Games::all() as $slug => $g ) {
 			$path = preg_quote( trim( $g->path(), '/' ), '#' );
 			add_rewrite_rule( '^' . $path . '/?$', 'index.php?gc_page=game&gc_game=' . $slug, 'top' );
@@ -47,8 +48,8 @@ class GC_Page {
 
 	public static function maybe_render() {
 		$page = (string) get_query_var( 'gc_page' );
-		if ( '' === $page || 'account' === $page ) {
-			return; // The account page is GC_Account_Page's.
+		if ( '' === $page || 'account' === $page || 'legal' === $page ) {
+			return; // The account page is GC_Account_Page's, the Privacy, Terms and Support pages GC_Legal's.
 		}
 		if ( 'host' === $page ) {
 			if ( function_exists( 'batcache_cancel' ) ) {
@@ -124,6 +125,15 @@ class GC_Page {
 			),
 			$game->client_config()
 		);
+		if ( ! $tv && ! $cast ) {
+			$extra = GC_Analytics::snippet( $game->slug() );
+			if ( '' !== $extra ) {
+				$at = stripos( $tpl, '</head>' );
+				if ( false !== $at ) {
+					$tpl = substr_replace( $tpl, $extra . "\n", $at, 0 );
+				}
+			}
+		}
 		return strtr(
 			$tpl,
 			array(

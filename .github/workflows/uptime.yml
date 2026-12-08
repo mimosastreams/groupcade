@@ -1,0 +1,66 @@
+# Checks groupcade.com every 10 minutes. When the site or the game API stops answering, it opens a
+# GitHub issue labeled "site-down" (GitHub emails the repo owner); when the site is back, it comments
+# and closes the issue. GitHub may run scheduled jobs a few minutes late.
+name: Uptime check
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the site
+        id: check
+        run: |
+          fail=""
+          check() { # url, text the page must contain
+            for try in 1 2 3; do
+              code=$(curl -sS -o body.txt -w '%{http_code}' --max-time 20 -A 'Groupcade uptime check' "$1" || echo 000)
+              if [ "$code" = "200" ] && grep -q "$2" body.txt; then echo "ok  $1"; return 0; fi
+              sleep 20
+            done
+            echo "FAIL $1 (HTTP $code)"; fail="$fail\n- $1 answered HTTP $code"
+          }
+          check "https://groupcade.com/" "Groupcade"
+          check "https://groupcade.com/wp-json/groupcade/v1/games" '"trivia"'
+          check "https://groupcade.com/trivia/" "Groupcade"
+          if [ -n "$fail" ]; then
+            { echo "down=1"; echo "detail<<EOF"; printf "$fail\n"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+          else
+            echo "down=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or close the site-down issue
+        uses: actions/github-script@v7
+        env:
+          DOWN: ${{ steps.check.outputs.down }}
+          DETAIL: ${{ steps.check.outputs.detail }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const open = await github.rest.issues.listForRepo({ owner, repo, labels: 'site-down', state: 'open', per_page: 1 });
+            const issue = open.data[0];
+            const when = new Date().toUTCString();
+            if (process.env.DOWN === '1') {
+              const body = `groupcade.com isn't answering (${when}):\n${process.env.DETAIL}\n\n[Run log](${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId})`;
+              if (issue) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body: 'Still down. ' + body });
+              } else {
+                await github.rest.issues.create({ owner, repo, title: 'groupcade.com is down', labels: ['site-down'], assignees: [owner], body });
+              }
+              core.setFailed('Site is down');
+            } else if (issue) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body: `Back up (${when}).` });
+              await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: 'closed' });
+            }
