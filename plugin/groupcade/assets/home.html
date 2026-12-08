@@ -135,11 +135,13 @@ img{max-width:100%;height:auto;display:block}
 .apps{align-items:center}
 .apps .store-badge{flex:0 0 auto;display:block;line-height:0}
 .apps .store-badge img{display:block;height:48px;width:auto}
+/* Google's badge artwork has clear space built in: show it larger and pull the space in, so its black box matches Apple's. */
+.apps .store-badge.play img{height:71px;margin:-11.5px -11px}
 .pickpage .pickapps{margin-top:40px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px}
 .pickpage .pickapps p{font-weight:700;color:#E4E1FF}
 .pickpage .pickapps .apps{display:flex;flex-wrap:wrap;gap:12px}
 .pickpage .pickapps .btn{font-size:16px;padding:10px 20px}
-@media (max-width:520px){.buttons .apps{flex-wrap:nowrap;width:100%;gap:10px}.buttons .apps .store-badge img{height:44px}.buttons .apps .btn{flex:1 1 0;min-width:0;font-size:15px;padding:9px 10px}.buttons .apps .btn small{display:block;font-size:12px}.buttons{display:flex}}
+@media (max-width:520px){.buttons .apps{flex-wrap:nowrap;width:100%;gap:10px}.buttons .apps .store-badge img{height:44px}.buttons .apps .store-badge.play img{height:65px;margin:-10.5px -10px}.buttons .apps .btn{flex:1 1 0;min-width:0;font-size:15px;padding:9px 10px}.buttons .apps .btn small{display:block;font-size:12px}.buttons{display:flex}}
 
 /* Footer */
 footer{background:var(--ink);color:#CBD3F0;padding:36px 0}
