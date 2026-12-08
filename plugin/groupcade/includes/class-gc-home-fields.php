@@ -99,13 +99,14 @@ class GC_Home_Fields {
 			'host_text'        => array( 'Start right now in your browser, or get the app for iPhone or Android. Whatever screen you have, Groupcade can play on it.' ),
 			'host_button'      => array( 'Host in your browser' ),
 			'game_trivia_text' => array( '13 categories and questions that get harder as you go. Last one standing wins, or play for points.' ),
+			'pick_app'         => array( 'Want the app? It\'s optional, and sends the game to your TV with AirPlay.' ),
 			'game_baloney_text' => array( 'Weird words, strange laws, odd facts and real people. Everyone writes a believable fake, then the room hunts for the truth.' ),
 		);
 	}
 
 	/** Swap old built-in wording saved on the Home page for the new defaults, once. */
 	public static function update_copy() {
-		if ( get_option( 'gc_home_copy_v' ) === '3' ) {
+		if ( get_option( 'gc_home_copy_v' ) === '4' ) {
 			return;
 		}
 		$id = self::page_id();
@@ -122,7 +123,7 @@ class GC_Home_Fields {
 				update_post_meta( $id, $meta, wp_slash( (string) $fields[ $key ][3] ) );
 			}
 		}
-		update_option( 'gc_home_copy_v', '3' );
+		update_option( 'gc_home_copy_v', '4' );
 	}
 
 	/** One-time move from the old option to the Home page. */

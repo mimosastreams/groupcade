@@ -19,6 +19,7 @@ class GC_Home {
 
 	/** The Groupcade iPhone app (App ID 6839890398), live on the App Store from 2026-12-02. */
 	const APP_STORE_URL = 'https://apps.apple.com/app/groupcade/id6839890398';
+	const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.groupcade.app';
 
 	public static function init() {
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_render' ), 1 );
@@ -85,7 +86,7 @@ class GC_Home {
 		$f['pick_text']      = array( 'Pick a game page', 'Intro', 'text', 'Choose what to play. You\'ll make a room next, and everyone joins on their own phone.', '' );
 		$f['pick_join']      = array( 'Pick a game page', 'Line under the games', 'text', 'Joining someone else\'s game?', '' );
 		$f['pick_join_link'] = array( 'Pick a game page', 'Link in that line', 'text', 'Type their code on the home page.', '' );
-		$f['pick_app']       = array( 'Pick a game page', 'Line next to the app badges', 'text', 'Want the app? It\'s optional, and sends the game to your TV with AirPlay.', 'Shown with the App Store badge (and Google Play once it has a link). Leave empty to hide the badges on this page.' );
+		$f['pick_app']       = array( 'Pick a game page', 'Line next to the app badges', 'text', 'Want the app? It\'s optional, and sends the game to your TV with AirPlay or Chromecast.', 'Shown with the App Store and Google Play badges. Leave empty to hide the badges on this page.' );
 
 		// How it works.
 		$f['how_title'] = array( 'How it works', 'Heading', 'text', 'How it works', '' );
@@ -108,7 +109,7 @@ class GC_Home {
 		$f['host_text']   = array( 'Host section', 'Text', 'textarea', 'Start a game in your browser right now. No app, no account. Want an app anyway? The iPhone and Android app is optional. It sends the big game screen to your TV with AirPlay or Chromecast while your phone stays your controller.', '' );
 		$f['host_button'] = array( 'Host section', 'Browser button', 'text', 'Start a game in your browser', 'Opens the Pick a game page (/host/).' );
 		$f['app_ios_url']     = array( 'Host section', 'App Store link', 'url', self::APP_STORE_URL, 'Shows Apple\'s "Download on the App Store" badge. Empty goes back to the Groupcade app\'s link.' );
-		$f['app_android_url'] = array( 'Host section', 'Google Play link', 'url', '', 'Leave empty until the Android app is on Google Play. Until then the page shows the Google Play button below with "coming soon".' );
+		$f['app_android_url'] = array( 'Host section', 'Google Play link', 'url', self::PLAY_STORE_URL, 'Shows Google\'s "Get it on Google Play" badge. Empty goes back to the Groupcade app\'s link.' );
 		$f['host_android']    = array( 'Host section', 'Google Play button (while there is no link)', 'text', 'Google Play', '' );
 		$f['host_soon']       = array( 'Host section', 'Word added when an app has no link yet', 'text', 'coming soon', '' );
 		$f['host_image']  = array( 'Host section', 'Picture', 'image', 0, 'Leave empty for the full logo.' );
@@ -380,8 +381,9 @@ class GC_Home {
 
 	/**
 	 * The app store buttons. The App Store gets Apple's official badge artwork, unchanged
-	 * (assets/brand/app-store-badge.svg, from developer.apple.com). Google Play shows a plain
-	 * "coming soon" button until it has a link, then a plain link button.
+	 * (assets/brand/app-store-badge.svg, from developer.apple.com), and Google Play gets Google's
+	 * (assets/brand/google-play-badge.png, from play.google.com/intl/en_us/badges). A store with no
+	 * link shows a plain "coming soon" button.
 	 *
 	 * @param bool $soon Show the "coming soon" button for a store with no link.
 	 */
@@ -395,7 +397,9 @@ class GC_Home {
 		}
 		$android = self::store_url( 'android' );
 		if ( '' !== $android ) {
-			$h .= '<a class="btn white" href="' . esc_url( $android ) . '">' . self::t( 'host_android' ) . '</a>';
+			$h .= '<a class="store-badge play" href="' . esc_url( $android ) . '">'
+				. '<img src="' . esc_url( plugins_url( 'assets/brand/google-play-badge.png', GC_FILE ) ) . '" alt="Get it on Google Play" width="184" height="71">'
+				. '</a>';
 		} elseif ( $soon ) {
 			$h .= '<span class="btn white off">' . self::t( 'host_android' ) . ' <small>' . self::t( 'host_soon' ) . '</small></span>';
 		}
