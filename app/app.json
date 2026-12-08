@@ -4,7 +4,7 @@
     "slug": "groupcade",
     "owner": "seensorts-team",
     "scheme": "groupcade",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "platforms": [
       "ios",
       "android"
@@ -39,7 +39,7 @@
     ],
     "extra": {
       "apiBase": "https://groupcade.com",
-      "googleIosClientId": "",
+      "googleIosClientId": "730992522014-bb40j3m70kp0suqm9bk1qeh4t13ro2ov.apps.googleusercontent.com",
       "eas": {
         "projectId": "154b6f6f-1f7a-4862-824e-7e8f81b6093c"
       }
