@@ -10,6 +10,8 @@
  * - The built-in prompts in data/prompts.txt are copied in on first run. Games use the text file
  *   until then. Lines added to the end of the file later are copied in on the next update (admin
  *   visit or the hourly cleanup), so add new built-in prompts at the end.
+ * - Built-in pictures come from data/pictures.txt (see GC_Baloney_Pictures). A picture's caption is
+ *   its credit line, shown under it in the game.
  * - Games read one cached option (gc_baloney_bank), rebuilt whenever a prompt changes.
  */
 
@@ -33,8 +35,8 @@ class GC_Baloney_Prompts {
 			'blank'   => array( 'Fill the Blank', '', 'A true fact with one part blanked out. Put ___ where the blank goes.' ),
 			'word'    => array( 'Weird Word', 'What does it mean?', 'Title: the word. Small line: noun, verb, adjective…' ),
 			'acronym' => array( 'Stands For…', 'What does it stand for?', 'Title: the letters.' ),
-			'person'  => array( 'Who\'s That?', 'Why are they famous?', 'Title: the person\'s name. Small line: years and who they were. Add their photo as the featured image (public domain or one you have rights to).' ),
-			'movie'   => array( 'Movie Plot', 'What\'s it about?', 'Title: the movie. Small line: the year. Add the poster as the featured image (one you have rights to).' ),
+			'person'  => array( 'Who\'s That?', 'Why are they famous?', 'Title: the person\'s name. Small line: years and who they were. Add their photo as the picture (public domain or one you have rights to). If its license needs a credit, put it in the picture\'s caption.' ),
+			'movie'   => array( 'Movie Plot', 'What\'s it about?', 'Title: the movie. Small line: the year. Add the poster as the picture (public domain or one you have rights to). If its license needs a credit, put it in the picture\'s caption.' ),
 			'law'     => array( 'Strange Law', '', 'Title: the place. Question: the rule, with ___ for the blank.' ),
 		);
 	}
@@ -212,6 +214,7 @@ class GC_Baloney_Prompts {
 				'accept' => self::split( $f[5], ';' ),
 				'decoys' => self::split( $f[6], ';' ),
 				'img'    => '',
+				'credit' => '',
 			);
 		}
 		return $out;
@@ -328,6 +331,7 @@ class GC_Baloney_Prompts {
 				'accept' => self::split( $g( 'gc_accept' ), "\n" ),
 				'decoys' => self::split( $g( 'gc_decoys' ), "\n" ),
 				'img'    => has_post_thumbnail( $id ) ? (string) get_the_post_thumbnail_url( $id, 'large' ) : '',
+				'credit' => has_post_thumbnail( $id ) ? trim( wp_strip_all_tags( (string) wp_get_attachment_caption( get_post_thumbnail_id( $id ) ) ) ) : '',
 			);
 			if ( ! isset( self::cats()[ $cat ] ) || '' === $p['answer'] || ( '' === $p['q'] && '' === $p['title'] ) ) {
 				continue;
