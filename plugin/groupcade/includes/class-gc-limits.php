@@ -11,7 +11,8 @@ class GC_Limits {
 
 	const ROOMS_PER_HOUR   = 10;  // New rooms per IP per hour.
 	const JOINS_PER_10MIN  = 80;  // Joins per IP per 10 min (a whole party can share one Wi-Fi IP).
-	const ACTIVE_ROOMS_MAX = 300; // Rooms alive at once, site wide.
+	const ACTIVE_ROOMS_MAX = 300; // Rooms in use at once, site wide (touched in the last ACTIVE_WINDOW).
+	const ACTIVE_WINDOW    = 900; // Seconds. A room nobody has touched for 15 min doesn't count, though it stays open for 2 h.
 	const PLAYERS_MAX      = 50;  // Players per room.
 
 	public static function ip() {

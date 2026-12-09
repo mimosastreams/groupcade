@@ -70,8 +70,8 @@ sign-in at groupcade.com/account/ with your own address.
 - Account deletion is in the app: Your account > Delete account.
 - **Play Console > Data safety**: same data, and the deletion URL
   `https://groupcade.com/account/delete/`.
-- The privacy policy should mention host accounts, email, and deletion. A draft is in
-  `docs/PRIVACY-DRAFT.md`; paste it into the site's Privacy Policy page (Settings > Privacy).
+- The privacy policy (groupcade.com/privacy/) covers host accounts, email and deletion. Since
+  1.12.0 the plugin fills it in and shows it with Terms and Support; see docs/DEPLOY.md.
 
 ## Testing locally
 

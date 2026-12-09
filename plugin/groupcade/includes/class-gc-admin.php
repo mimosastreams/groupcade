@@ -59,6 +59,33 @@ class GC_Admin {
 		);
 		register_setting(
 			'gc',
+			'gc_ga4',
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => array( 'GC_Analytics', 'sanitize' ),
+				'default'           => '',
+			)
+		);
+		register_setting(
+			'gc',
+			'gc_contact_email',
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => 'sanitize_email',
+				'default'           => '',
+			)
+		);
+		register_setting(
+			'gc',
+			'gc_legal_name',
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => 'sanitize_text_field',
+				'default'           => '',
+			)
+		);
+		register_setting(
+			'gc',
 			'gc_home',
 			array(
 				'type'              => 'string',
@@ -301,6 +328,27 @@ class GC_Admin {
 							<input id="gc_review_email" name="gc_review_email" type="email" class="regular-text" value="<?php echo esc_attr( get_option( 'gc_review_email', '' ) ); ?>" placeholder="review@groupcade.com">
 							<input id="gc_review_code" name="gc_review_code" class="small-text" inputmode="numeric" maxlength="6" value="<?php echo esc_attr( get_option( 'gc_review_code', '' ) ); ?>" placeholder="6 digits" aria-label="App review code">
 							<p class="description">For Google Play and App Store reviewers. Signing in with this email doesn't send an email; it takes this 6-digit code instead. Put both in the store's sign-in details. Leave either empty to turn it off.</p>
+						</td>
+					</tr>
+					<tr>
+						<th><label for="gc_contact_email">Contact email</label></th>
+						<td>
+							<input id="gc_contact_email" name="gc_contact_email" type="email" class="regular-text" value="<?php echo esc_attr( get_option( 'gc_contact_email', '' ) ); ?>" placeholder="<?php echo esc_attr( GC_Legal::contact_email() ); ?>">
+							<p class="description">Shown on the <a href="<?php echo esc_url( GC_Legal::url( 'privacy' ) ); ?>" target="_blank">Privacy</a>, <a href="<?php echo esc_url( GC_Legal::url( 'terms' ) ); ?>" target="_blank">Terms</a> and <a href="<?php echo esc_url( GC_Legal::url( 'support' ) ); ?>" target="_blank">Support</a> pages (the App Store and Google Play check for it). Leave empty for <?php echo esc_html( GC_Legal::contact_email() ); ?>. Make sure mail sent to it reaches you.</p>
+						</td>
+					</tr>
+					<tr>
+						<th><label for="gc_legal_name">Who runs Groupcade</label></th>
+						<td>
+							<input id="gc_legal_name" name="gc_legal_name" class="regular-text" value="<?php echo esc_attr( get_option( 'gc_legal_name', '' ) ); ?>" placeholder="Groupcade">
+							<p class="description">The person or company named in the Privacy and Terms pages, for example your LLC. Edit the pages' words at Pages &gt; Privacy Policy, Terms of Service and Support.</p>
+						</td>
+					</tr>
+					<tr>
+						<th><label for="gc_ga4">Google Analytics Measurement ID</label></th>
+						<td>
+							<input id="gc_ga4" name="gc_ga4" class="regular-text" value="<?php echo esc_attr( get_option( 'gc_ga4', '' ) ); ?>" placeholder="G-XXXXXXXXXX">
+							<p class="description">Turns on Google Analytics on the website (not in the apps or on the TV screen). Counts visits plus two events, <code>host_game</code> and <code>join_game</code>; mark them as Key events in Google Analytics to track ads. The Privacy page mentions Google Analytics only while this is filled in. Leave empty for no analytics.</p>
 						</td>
 					</tr>
 					<tr>

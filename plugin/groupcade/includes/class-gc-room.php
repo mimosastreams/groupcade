@@ -145,7 +145,7 @@ class GC_Room {
 			return new WP_Error( 'nogame', 'That game is not available.', array( 'status' => 400 ) );
 		}
 		$t      = GC_DB::rooms();
-		$active = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE updated >= %d", time() - GC_DB::IDLE_SECONDS ) ); // phpcs:ignore
+		$active = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE updated >= %d", time() - GC_Limits::ACTIVE_WINDOW ) ); // phpcs:ignore
 		if ( $active >= GC_Limits::ACTIVE_ROOMS_MAX ) {
 			GC_DB::cleanup();
 			return new WP_Error( 'busy', 'Lots of games are running right now. Try again in a few minutes.', array( 'status' => 503 ) );

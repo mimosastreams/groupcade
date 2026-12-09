@@ -8,7 +8,8 @@
  *   per line, used when too few players write fakes). The featured image is the prompt's picture
  *   (a photo for Who's That?, a poster for Movie Plot). Any category can have a picture.
  * - The built-in prompts in data/prompts.txt are copied in on first run. Games use the text file
- *   until then.
+ *   until then. Lines added to the end of the file later are copied in on the next update (admin
+ *   visit or the hourly cleanup), so add new built-in prompts at the end.
  * - Games read one cached option (gc_baloney_bank), rebuilt whenever a prompt changes.
  */
 
@@ -21,6 +22,10 @@ class GC_Baloney_Prompts {
 	const TYPE   = 'gc_baloney';
 	const CACHE  = 'gc_baloney_bank';
 	const IMPORT = 'gc_baloney_import';
+	/** The last line of data/prompts.txt already copied in. Lines after it are added on update. */
+	const IMPORT_LINE = 'gc_baloney_import_line';
+	/** data/prompts.txt had this many lines when the first import was written (plugin 1.6 to 1.11). */
+	const FIRST_FILE_LINES = 74;
 
 	/** Category key => [ name, default question, hint for the admin ]. */
 	public static function cats() {
@@ -37,6 +42,7 @@ class GC_Baloney_Prompts {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ), 6 );
 		add_action( 'admin_init', array( __CLASS__, 'import' ) );
+		add_action( 'gc_cleanup', array( __CLASS__, 'import' ) );
 		add_action( 'add_meta_boxes_' . self::TYPE, array( __CLASS__, 'meta_box' ) );
 		add_action( 'save_post_' . self::TYPE, array( __CLASS__, 'save' ), 10, 2 );
 		add_filter( 'enter_title_here', array( __CLASS__, 'title_hint' ), 10, 2 );
@@ -215,16 +221,40 @@ class GC_Baloney_Prompts {
 		return array_values( array_filter( array_map( 'trim', explode( $sep, (string) $s ) ), 'strlen' ) );
 	}
 
-	/** Copy the built-in prompts into the post type, once. Small enough to do in one go. */
+	/**
+	 * Copy the built-in prompts into the post type. The first run copies them all; later runs copy
+	 * only lines added to the end of data/prompts.txt since then, so prompts that were edited or
+	 * deleted in the admin stay that way. Small enough to do in one go.
+	 */
 	public static function import() {
-		if ( 'done' === get_option( self::IMPORT ) || get_transient( 'gc_baloney_importing' ) ) {
-			return;
-		}
-		set_transient( 'gc_baloney_importing', 1, 60 );
-		$i = 0;
+		$first = 'done' !== get_option( self::IMPORT );
+		$after = $first ? 0 : (int) get_option( self::IMPORT_LINE, self::FIRST_FILE_LINES );
+		$rows  = array();
+		$last  = 0;
 		foreach ( self::from_file() as $neg => $p ) {
 			$line = -$neg;
-			if ( get_posts( array( 'post_type' => self::TYPE, 'post_status' => 'any', 'meta_key' => '_gc_line', 'meta_value' => $line, 'fields' => 'ids', 'numberposts' => 1 ) ) ) { // phpcs:ignore
+			$last = max( $last, $line );
+			if ( $line > $after ) {
+				$rows[ $line ] = $p;
+			}
+		}
+		if ( ! $first && ! $rows ) {
+			return;
+		}
+		// A lock row: add_option() fails if another request holds it, so two requests can't both import.
+		$held = (int) get_option( 'gc_baloney_importing', 0 );
+		if ( $held && $held > time() - 300 ) {
+			return;
+		}
+		if ( $held ) {
+			delete_option( 'gc_baloney_importing' );
+		}
+		if ( ! add_option( 'gc_baloney_importing', time(), '', 'no' ) ) {
+			return;
+		}
+		$i = $first ? 0 : (int) count( get_posts( array( 'post_type' => self::TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) ); // phpcs:ignore
+		foreach ( $rows as $line => $p ) {
+			if ( get_posts( array( 'post_type' => self::TYPE, 'post_status' => array( 'publish', 'draft', 'pending', 'private', 'trash' ), 'meta_key' => '_gc_line', 'meta_value' => $line, 'fields' => 'ids', 'numberposts' => 1 ) ) ) { // phpcs:ignore
 				continue;
 			}
 			$name = '' !== $p['title'] ? $p['title'] : wp_trim_words( $p['q'], 8, '…' );
@@ -250,7 +280,8 @@ class GC_Baloney_Prompts {
 			);
 		}
 		update_option( self::IMPORT, 'done' );
-		delete_transient( 'gc_baloney_importing' );
+		update_option( self::IMPORT_LINE, max( $last, $after ), false );
+		delete_option( 'gc_baloney_importing' );
 		self::flush();
 	}
 

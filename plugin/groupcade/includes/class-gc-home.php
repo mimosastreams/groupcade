@@ -221,36 +221,56 @@ class GC_Home {
 	 * footer as the home page, with the game cards (each with its "Host <game>" button) in between.
 	 */
 	public static function host_html() {
+		$main = '<main><section class="games pickpage"><div class="wrap">'
+			. '<h1>' . self::t( 'pick_title' ) . '</h1><p class="pickintro">' . self::t( 'pick_text' ) . '</p>'
+			. '<div class="shelf">' . self::shelf() . '</div>'
+			. ( '' === trim( (string) self::get( 'pick_app' ) ) ? ''
+				: '<div class="pickapps"><p>' . self::t( 'pick_app' ) . '</p><div class="apps">' . self::apps( false ) . '</div></div>' )
+			. '<p class="pickjoin">' . self::t( 'pick_join' ) . ' <a href="' . esc_url( home_url( '/' ) ) . '">' . self::t( 'pick_join_link' ) . '</a></p>'
+			. '</div></section>';
+		return self::shell_html( (string) self::get( 'pick_title' ), $main, '', self::host_url(), true );
+	}
+
+	/**
+	 * Another page in the home page's look: its top bar and footer around $main (which starts with
+	 * <main> and leaves it open; the footer closes it). Used by /host/ and the Privacy, Terms and
+	 * Support pages.
+	 *
+	 * @param string $title Plain text; " · Groupcade" is added.
+	 * @param string $main  HTML.
+	 * @param string $desc  Plain text for search and link previews. Empty keeps the home page's.
+	 * @param string $url   The page's address.
+	 * @param bool   $host  Mark the Host button as the current page.
+	 */
+	public static function shell_html( $title, $main, $desc = '', $url = '', $host = false ) {
 		$tpl  = self::template();
 		$head = strstr( $tpl, '<main>', true );
 		$foot = strstr( $tpl, '</main>' );
 		if ( false === $head || false === $foot ) {
 			return self::html();
 		}
-		$head = str_replace( '{{META_TITLE}}</title>', '{{PICK_TITLE}} · Groupcade</title>', $head );
+		$head = str_replace( '<title>{{META_TITLE}}</title>', '<title>{{PAGE_TITLE}}</title>', $head );
+		$head = str_replace( 'content="{{META_TITLE}}"', 'content="{{PAGE_TITLE}}"', $head );
 		// Top bar links point at the home page's sections.
 		$head = preg_replace( '/href="#(games|how)"/', 'href="{{SITE}}#$1"', $head );
-		$head = str_replace( 'class="cta" href="{{HOST_URL}}"', 'class="cta" href="{{HOST_URL}}" aria-current="page"', $head );
-		$main = '<main><section class="games pickpage"><div class="wrap">'
-			. '<h1>{{PICK_TITLE}}</h1><p class="pickintro">{{PICK_TEXT}}</p>'
-			. '<div class="shelf">{{GAMES}}</div>'
-			. '{{PICK_APPS}}'
-			. '<p class="pickjoin">{{PICK_JOIN}}</p>'
-			. '</div></section>';
+		if ( $host ) {
+			$head = str_replace( 'class="cta" href="{{HOST_URL}}"', 'class="cta" href="{{HOST_URL}}" aria-current="page"', $head );
+		}
 		$map                   = self::map();
-		$map['{{PICK_TITLE}}'] = self::t( 'pick_title' );
-		$map['{{PICK_TEXT}}']  = self::t( 'pick_text' );
-		$map['{{PICK_APPS}}']  = '' === trim( (string) self::get( 'pick_app' ) ) ? ''
-			: '<div class="pickapps"><p>' . self::t( 'pick_app' ) . '</p><div class="apps">' . self::apps( false ) . '</div></div>';
-		$map['{{PICK_JOIN}}']  = self::t( 'pick_join' ) . ' <a href="' . esc_url( home_url( '/' ) ) . '">' . self::t( 'pick_join_link' ) . '</a>';
-		return strtr( $head . $main . $foot, $map );
+		$map['{{PAGE_TITLE}}'] = esc_html( $title ) . ' · Groupcade';
+		$map['{{PAGE_URL}}']   = esc_url( $url ? $url : home_url( '/' ) );
+		if ( '' !== $desc ) {
+			$map['{{META_DESC}}'] = esc_attr( $desc );
+		}
+		// $main is already-built HTML: put it in after the placeholders are filled, so nothing in it
+		// that looks like {{THIS}} gets replaced.
+		return strtr( $head, $map ) . $main . strtr( $foot, $map );
 	}
 
 	private static function map() {
 		$site = home_url( '/' );
 		$tv   = home_url( '/tv/' );
 		$host = self::host_url();
-		$priv = get_privacy_policy_url();
 
 		// Headline: *word* -> highlight.
 		$title = self::t( 'hero_title' );
@@ -293,7 +313,9 @@ class GC_Home {
 			'{{APPS}}'         => self::apps(),
 			'{{FOOTER_TV}}'    => self::t( 'footer_tv' ),
 			'{{FOOTER_NOTE}}'  => self::t( 'footer_note' ),
-			'{{FOOTER_LINKS}}' => $priv ? '<a href="' . esc_url( $priv ) . '">Privacy</a>' : '',
+			'{{FOOTER_LINKS}}' => GC_Legal::footer_links(),
+			'{{PAGE_URL}}'     => esc_url( $site ),
+			'{{HEAD_EXTRA}}'   => GC_Analytics::snippet(),
 		);
 		return $map;
 	}
