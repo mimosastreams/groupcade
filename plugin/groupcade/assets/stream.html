@@ -55,7 +55,7 @@ body.gcs-host #gcs-btn{display:inline-flex}
 #gcs-panel .pr input{flex:1;min-width:0;font:700 16px "Nunito",sans-serif;border:2px solid #1B1F3B;border-radius:10px;padding:6px 8px}
 #gcs-panel a{color:#4A3AFF;font-weight:800}
 </style>
-<div id="gcs-corner" aria-hidden="true"><div class="q" id="gcs-qr"></div><div class="l">Play along at</div><div class="u" id="gcs-url"></div><div class="c" id="gcs-code"></div></div>
+<div id="gcs-corner" aria-hidden="true"><div class="q" id="gcs-qr"></div><div class="l">Join the next game at</div><div class="u" id="gcs-url"></div><div class="c" id="gcs-code"></div></div>
 <div id="gcs-idle"><div class="box"><h1>Games starting soon</h1><p id="gcs-idle-msg">Get your phone ready. The code shows up here.</p><p style="margin-top:2.4vh"><span class="dot"></span><span class="dot"></span><span class="dot"></span></p></div></div>
 <div id="gcs-panel" role="dialog" aria-modal="true" aria-labelledby="gcs-h"><div class="sheet" id="gcs-sheet"></div></div>
 <script>
@@ -180,7 +180,6 @@ function selectLink(){
 }
 
 // ------------------------------------------------------------------ called by the game page after each poll
-var BUSY = ['cat', 'q', 'write', 'vote', 'draw', 'show', 'best']; // Trivia, Phony Baloney, Scribble Squad.
 window.GCStream = {
   state: function(s){
     st = s;
@@ -188,9 +187,9 @@ window.GCStream = {
       body.classList.remove('idle');
       var clear = !!(s.stream && s.stream.look === 'clear');
       body.classList.toggle('clear', clear); document.documentElement.classList.toggle('gc-clear', clear);
-      // The join corner shows between rounds only (results, scores, the end). While a question,
-      // prompt or drawing is up it's hidden, so the game gets the whole screen. (Dylan, 2026-12-09)
-      body.classList.toggle('ingame', s.phase !== 'lobby' && BUSY.indexOf(s.phase) < 0);
+      // The join corner shows only on the end screen, when the next game is about to start (the
+      // lobby has its own big code). Never during a game. (Dylan, 2026-12-09)
+      body.classList.toggle('ingame', s.phase === 'end');
       corner(s.code);
       return;
     }

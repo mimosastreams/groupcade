@@ -16,7 +16,7 @@ The overlay is display-only. The streamer runs the game from their phone, anothe
 
 ## How it works
 - Room settings live in the room state as `stream` (on, look, safe); `GC_Room::stream()`, host action `stream`. Views include `max` and `stream`.
-- The join corner (QR + code) shows between rounds only (results, scores, the end), not while a question, prompt or drawing is up.
+- The join corner (QR + code) shows only on the end screen, before the next game. Never during a game (the lobby has its own big code).
 - The overlay is the game's TV view with `CFG.stream`; it polls with `?ov=1`, and when Stream-safe is on the server runs the view through `GC_Filter::star_view()`.
 - `assets/stream.html` (added to every game page by `GC_Stream::snippet()`) adds the overlay's join corner, the idle card, the transparent look and the host's Stream panel. Game pages hand it `window.GCHooks` and call `GCStream.state(st)` after each poll.
 - Players in a streamer-mode room poll half as often (200 phones instead of 50).
