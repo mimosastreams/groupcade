@@ -340,8 +340,8 @@ class GC_Admin {
 					<tr>
 						<th><label for="gc_legal_name">Who runs Groupcade</label></th>
 						<td>
-							<input id="gc_legal_name" name="gc_legal_name" class="regular-text" value="<?php echo esc_attr( get_option( 'gc_legal_name', '' ) ); ?>" placeholder="Groupcade">
-							<p class="description">The person or company named in the Privacy and Terms pages, for example your LLC. Edit the pages' words at Pages &gt; Privacy Policy, Terms of Service and Support.</p>
+							<input id="gc_legal_name" name="gc_legal_name" class="regular-text" value="<?php echo esc_attr( get_option( 'gc_legal_name', '' ) ); ?>" placeholder="Mimosa Streams LLC">
+							<p class="description">The company named in the Privacy and Terms pages. Leave empty for Mimosa Streams LLC. Edit the pages' words at Pages &gt; Privacy Policy, Terms of Service and Support.</p>
 						</td>
 					</tr>
 					<tr>

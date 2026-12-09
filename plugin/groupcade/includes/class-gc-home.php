@@ -36,8 +36,8 @@ class GC_Home {
 	public static function fields() {
 		$f = array(
 			// Page.
-			'meta_title'       => array( 'Page and search', 'Browser tab title', 'text', 'Groupcade · Party games for the whole family', '' ),
-			'meta_description' => array( 'Page and search', 'Search and link-preview description', 'textarea', 'Party games for the whole family. Start a game in your web browser and everyone plays on their own phone. Put it on the TV if you like. Nothing to download.', 'Shown by Google and when someone shares the link.' ),
+			'meta_title'       => array( 'Page and search', 'Browser tab title', 'text', 'Groupcade · Party games for the whole group', '' ),
+			'meta_description' => array( 'Page and search', 'Search and link-preview description', 'textarea', 'Party games for the whole group. Start a game in your web browser and everyone plays on their own phone. Put it on the TV if you like. Nothing to download.', 'Shown by Google and when someone shares the link.' ),
 			'share_image'      => array( 'Page and search', 'Link-preview image', 'image', 0, 'Shown when the link is shared. Best at 1200×630. Leave empty for the built-in one.' ),
 
 			// Top bar.

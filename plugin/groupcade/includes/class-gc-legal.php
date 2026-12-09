@@ -7,7 +7,7 @@
  * fills them from assets/legal/*.html (the Privacy page only while it still holds WordPress's
  * sample text). Two settings in Groupcade > Settings fill the shortcodes in them:
  *   [gc_contact_email]  the contact email, as a mailto link (default hello@<site domain>)
- *   [gc_legal_name]     who runs Groupcade (default "Groupcade")
+ *   [gc_legal_name]     who runs Groupcade (default "Mimosa Streams LLC")
  *   [gc_if_analytics]…[/gc_if_analytics]  shown only while a Google Analytics ID is saved.
  */
 
@@ -76,7 +76,7 @@ class GC_Legal {
 
 	public static function legal_name() {
 		$n = trim( (string) get_option( 'gc_legal_name', '' ) );
-		return esc_html( '' === $n ? 'Groupcade' : $n );
+		return esc_html( '' === $n ? 'Mimosa Streams LLC' : $n );
 	}
 
 	public static function if_analytics( $atts, $content = '' ) {

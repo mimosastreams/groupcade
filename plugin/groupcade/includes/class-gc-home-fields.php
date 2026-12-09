@@ -106,7 +106,7 @@ class GC_Home_Fields {
 
 	/** Swap old built-in wording saved on the Home page for the new defaults, once. */
 	public static function update_copy() {
-		if ( get_option( 'gc_home_copy_v' ) === '4' ) {
+		if ( get_option( 'gc_home_copy_v' ) === '5' ) {
 			return;
 		}
 		$id = self::page_id();
@@ -123,7 +123,15 @@ class GC_Home_Fields {
 				update_post_meta( $id, $meta, wp_slash( (string) $fields[ $key ][3] ) );
 			}
 		}
-		update_option( 'gc_home_copy_v', '4' );
+		// 1.12.1 (Dylan): "for the whole family" became "for the whole group" in every saved field.
+		foreach ( array_keys( $fields ) as $key ) {
+			$meta = self::meta( $key );
+			$v    = (string) get_post_meta( $id, $meta, true );
+			if ( '' !== $v && false !== stripos( $v, 'the whole family' ) ) {
+				update_post_meta( $id, $meta, wp_slash( str_ireplace( 'the whole family', 'the whole group', $v ) ) );
+			}
+		}
+		update_option( 'gc_home_copy_v', '5' );
 	}
 
 	/** One-time move from the old option to the Home page. */
