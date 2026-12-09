@@ -38,7 +38,7 @@ class GC_Home {
 			// Page.
 			'meta_title'       => array( 'Page and search', 'Browser tab title', 'text', 'Groupcade · Party games for the whole group', '' ),
 			'meta_description' => array( 'Page and search', 'Search and link-preview description', 'textarea', 'Party games for the whole group. Start a game in your web browser and everyone plays on their own phone. Put it on the TV if you like. Nothing to download.', 'Shown by Google and when someone shares the link.' ),
-			'share_image'      => array( 'Page and search', 'Link-preview image', 'image', 0, 'Shown when the link is shared. Best at 1200×630. Leave empty for the built-in one.' ),
+			'share_image'      => array( 'Page and search', 'Link-preview image', 'image', 0, 'Shown when a groupcade.com link is shared (iMessage, Facebook, X, Slack), on every page and game invite. Use 1200×630 and keep words away from the edges. Its Alt Text is read aloud by screen readers. Leave empty for the built-in one.' ),
 
 			// Top bar.
 			'nav_games'        => array( 'Top bar', 'Games link', 'text', 'Games', '' ),
@@ -182,6 +182,60 @@ class GC_Home {
 		);
 	}
 
+	/** Alt text for the built-in link-preview image. */
+	const SHARE_ALT = 'Groupcade: party games for the whole group. Everyone plays on their own phone, no app needed.';
+
+	/**
+	 * The link-preview (Open Graph) image: array( url, width, height, alt ). The picture chosen on
+	 * Pages > Home ("Link-preview image"), else the built-in one. The built-in URL carries the plugin
+	 * version, so Facebook, iMessage and the rest fetch it again after an update.
+	 */
+	public static function share_image() {
+		$id = (int) self::get( 'share_image' );
+		if ( $id ) {
+			$src = wp_get_attachment_image_src( $id, 'full' );
+			if ( $src ) {
+				$alt = trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) );
+				return array( $src[0], (int) $src[1], (int) $src[2], '' !== $alt ? $alt : self::SHARE_ALT );
+			}
+		}
+		return array( add_query_arg( 'v', GC_VERSION, plugins_url( 'assets/brand/og-image-1200x630.png', GC_FILE ) ), 1200, 630, self::SHARE_ALT );
+	}
+
+	/**
+	 * Link-preview tags for a page that isn't built from home.html (the game pages).
+	 *
+	 * @param string $title Plain text.
+	 * @param string $desc  Plain text. Empty uses the home page's description.
+	 * @param string $url   The page's address.
+	 */
+	public static function share_tags( $title, $desc, $url ) {
+		$img  = self::share_image();
+		$desc = '' !== $desc ? $desc : (string) self::get( 'meta_description' );
+		$tags = array(
+			array( 'property', 'og:site_name', 'Groupcade' ),
+			array( 'property', 'og:type', 'website' ),
+			array( 'property', 'og:title', $title ),
+			array( 'property', 'og:description', $desc ),
+			array( 'property', 'og:url', $url ),
+			array( 'property', 'og:image', $img[0] ),
+			array( 'property', 'og:image:width', (string) $img[1] ),
+			array( 'property', 'og:image:height', (string) $img[2] ),
+			array( 'property', 'og:image:alt', $img[3] ),
+			array( 'name', 'description', $desc ),
+			array( 'name', 'twitter:card', 'summary_large_image' ),
+			array( 'name', 'twitter:title', $title ),
+			array( 'name', 'twitter:description', $desc ),
+			array( 'name', 'twitter:image', $img[0] ),
+			array( 'name', 'twitter:image:alt', $img[3] ),
+		);
+		$h = '';
+		foreach ( $tags as $t ) {
+			$h .= '<meta ' . $t[0] . '="' . esc_attr( $t[1] ) . '" content="' . ( 'og:url' === $t[1] || 'og:image' === $t[1] || 'twitter:image' === $t[1] ? esc_url( $t[2] ) : esc_attr( $t[2] ) ) . '">' . "\n";
+		}
+		return $h;
+	}
+
 	/** Attachment URL, or the plugin's built-in picture. */
 	private static function img( $key, $fallback ) {
 		$id = (int) self::get( $key );
@@ -276,10 +330,15 @@ class GC_Home {
 		$title = self::t( 'hero_title' );
 		$title = preg_replace( '/\*([^*]+)\*/', '<mark>$1</mark>', $title );
 
+		$share = self::share_image();
+
 		$map = array(
 			'{{META_TITLE}}'   => self::t( 'meta_title' ),
 			'{{META_DESC}}'    => esc_attr( self::get( 'meta_description' ) ),
-			'{{SHARE_IMG}}'    => esc_url( self::img( 'share_image', 'og-image-1200x630.png' ) ),
+			'{{SHARE_IMG}}'    => esc_url( $share[0] ),
+			'{{SHARE_W}}'      => (string) (int) $share[1],
+			'{{SHARE_H}}'      => (string) (int) $share[2],
+			'{{SHARE_ALT}}'    => esc_attr( $share[3] ),
 			'{{FAVICON}}'      => esc_url( plugins_url( 'assets/brand/favicon.svg', GC_FILE ) ),
 			'{{FAVICON_PNG}}'  => esc_url( plugins_url( 'assets/brand/favicon-48.png', GC_FILE ) ),
 			'{{TOUCH_ICON}}'   => esc_url( plugins_url( 'assets/brand/apple-touch-icon-180.png', GC_FILE ) ),

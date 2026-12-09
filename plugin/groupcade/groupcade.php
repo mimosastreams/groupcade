@@ -3,7 +3,7 @@
  * Plugin Name: Groupcade
  * Plugin URI:  https://groupcade.com/
  * Description: Party games for the big screen. A host makes a room and gets a code, link and QR; players join on their phones and play there, and the TV shows the big screen. Games: Trivia (/trivia/), Phony Baloney (/baloney/) and Scribble Squad (/scribble/). TV view: /tv/. Also serves the site's home page.
- * Version:     1.12.1
+ * Version:     1.12.2
  * Author:      Groupcade
  * Requires PHP: 7.4
  * Text Domain: groupcade
