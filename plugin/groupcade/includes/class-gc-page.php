@@ -3,6 +3,7 @@
  * Pages:
  *   /<game>/ and /<game>/CODE   A game's page (home, join, host and player views). Trivia: /trivia/.
  *   /tv/ and /tv/CODE           The big screen for any game. Shows the room's game.
+ *   /stream/CODE, /stream/KEY   Streamer overlay for OBS (see GC_Stream).
  *   /host/                      "Pick a game": the page the home page's Host buttons open.
  *   /join/CODE, /join/?code=    Short link that sends you to the room's game page (the home page's
  *                               join box uses it). An unknown code goes to the default game's page,
@@ -28,6 +29,8 @@ class GC_Page {
 	public static function rewrite() {
 		add_rewrite_rule( '^tv/?$', 'index.php?gc_page=tv', 'top' );
 		add_rewrite_rule( '^tv/([A-Za-z0-9]{4,6})/?$', 'index.php?gc_page=tv&gc_code=$matches[1]', 'top' );
+		add_rewrite_rule( '^stream/([A-Za-z0-9]{4,6})/?$', 'index.php?gc_page=stream&gc_code=$matches[1]', 'top' );
+		add_rewrite_rule( '^stream/([a-f0-9]{20})/?$', 'index.php?gc_page=stream&gc_code=$matches[1]', 'top' );
 		add_rewrite_rule( '^host/?$', 'index.php?gc_page=host', 'top' );
 		add_rewrite_rule( '^join/?$', 'index.php?gc_page=join', 'top' );
 		add_rewrite_rule( '^join/([A-Za-z0-9]{4,6})/?$', 'index.php?gc_page=join&gc_code=$matches[1]', 'top' );
@@ -59,6 +62,12 @@ class GC_Page {
 			header( 'Content-Type: text/html; charset=utf-8' );
 			echo GC_Home::host_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- our own template
 			exit;
+		}
+		if ( 'stream' === $page ) {
+			$raw = strtolower( (string) get_query_var( 'gc_code' ) );
+			$key = GC_Stream::valid_key( $raw ) ? $raw : '';
+			$code = $key ? GC_Stream::room_for_key( $key ) : GC_Room::norm_code( $raw );
+			self::output( self::game_for( '', $code ), $code, true, false, true, $key );
 		}
 		$code = GC_Room::norm_code( (string) get_query_var( 'gc_code' ) );
 		if ( 'join' === $page ) {
@@ -104,7 +113,7 @@ class GC_Page {
 		return file_exists( $path ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore
 	}
 
-	public static function html( GC_Game $game, $code = '', $tv = false, $cast = false ) {
+	public static function html( GC_Game $game, $code = '', $tv = false, $cast = false, $stream = false, $key = '' ) {
 		$tpl = (string) file_get_contents( $game->client_file() ); // phpcs:ignore
 		$qr  = (string) file_get_contents( GC_DIR . 'assets/qrcode.js' ); // phpcs:ignore
 		$cfg = array_merge(
@@ -118,6 +127,7 @@ class GC_Page {
 				'code'     => GC_Room::norm_code( $code ),
 				'ver'      => GC_VERSION,
 				'tv'       => (bool) $tv,
+				'stream'   => (bool) $stream,
 				'cast'     => (bool) $cast,
 				'castApp'  => preg_replace( '/[^A-Za-z0-9]/', '', (string) get_option( 'gc_cast_app', '' ) ),
 				'maxPlayers' => $game->max_players(),
@@ -134,6 +144,13 @@ class GC_Page {
 				}
 			}
 		}
+		if ( ! $cast ) {
+			// Streamer overlay bits on the overlay, and the Stream panel on the host's screen.
+			$at = strripos( $tpl, '</body>' );
+			if ( false !== $at ) {
+				$tpl = substr_replace( $tpl, GC_Stream::snippet( $stream, $key ) . "\n", $at, 0 );
+			}
+		}
 		return strtr(
 			$tpl,
 			array(
@@ -146,7 +163,7 @@ class GC_Page {
 		);
 	}
 
-	private static function output( $game, $code, $tv = false, $cast = false ) {
+	private static function output( $game, $code, $tv = false, $cast = false, $stream = false, $key = '' ) {
 		if ( ! $game ) {
 			return;
 		}
@@ -157,7 +174,7 @@ class GC_Page {
 		header( 'Content-Type: text/html; charset=utf-8' );
 		header( 'Cache-Control: no-store, max-age=0' );
 		header( 'X-Robots-Tag: noindex' );
-		echo self::html( $game, $code, $tv, $cast ); // phpcs:ignore WordPress.Security.EscapeOutput -- our own template
+		echo self::html( $game, $code, $tv, $cast, $stream, $key ); // phpcs:ignore WordPress.Security.EscapeOutput -- our own template
 		exit;
 	}
 

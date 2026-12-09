@@ -1,0 +1,23 @@
+# Streamer mode
+
+A streamer adds one OBS Browser Source and their chat plays along from their phones.
+
+## For the streamer
+1. Host a game as usual (web or app) and tap **Stream** at the top.
+2. Turn on **Streamer mode**: the room holds up to 200 players instead of 50. Player 201 is told the room is full.
+3. Copy the **OBS link**. In OBS: Sources, +, Browser, paste the link, size 1920 × 1080.
+   - Signed in: the link is permanent (`/stream/<key>/`). It always shows the newest game that host has open, and a "Games starting soon" card in between, so it's set up in OBS once. **Make a new OBS link** replaces it if it leaks.
+   - Guest: the link is for that room only (`/stream/CODE/`).
+4. Pick a **Look**: Full scene (the TV screen) or Transparent (cards over gameplay).
+5. **Stream-safe** (on by default): swears are starred out on the overlay only. Phones show what was typed. Slurs are refused everywhere, as before (GC_Filter::blocked).
+6. Kick or rename anyone from the same panel, at any point in the game.
+
+The overlay is display-only. The streamer runs the game from their phone, another tab or the app.
+
+## How it works
+- Room settings live in the room state as `stream` (on, look, safe); `GC_Room::stream()`, host action `stream`. Views include `max` and `stream`.
+- The overlay is the game's TV view with `CFG.stream`; it polls with `?ov=1`, and when Stream-safe is on the server runs the view through `GC_Filter::star_view()`.
+- `assets/stream.html` (added to every game page by `GC_Stream::snippet()`) adds the overlay's join corner, the idle card, the transparent look and the host's Stream panel. Game pages hand it `window.GCHooks` and call `GCStream.state(st)` after each poll.
+- Players in a streamer-mode room poll half as often (200 phones instead of 50).
+- No stream delay setting: every phone shows the question, so viewers on a delay still answer in time.
+- Test: `node plugin/tests/stream-smoke.mjs http://127.0.0.1:8899` (about 55 joins from one IP; the join limit is 80 per 10 min).

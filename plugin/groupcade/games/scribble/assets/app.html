@@ -494,7 +494,7 @@ function poll(){
   stopPoll();
   var my = ++pollSeq;
   var known = (S.st && S.st.h && S.st.code === S.code && !S.st.gone) ? S.st.h : '';
-  api('GET', '/rooms/' + S.code + '?chat=' + talkSince() + (known ? '&h=' + known : '')).then(function(st){
+  api('GET', '/rooms/' + S.code + '?chat=' + talkSince() + (known ? '&h=' + known : '') + (CFG.stream ? '&ov=1' : '')).then(function(st){
     if (my < pollApplied) return;
     // Nothing changed since our last copy: the server sends only the clock and new chat.
     if (st.same) {
@@ -507,13 +507,14 @@ function poll(){
     S.net = true;
     S.offset = st.now - Date.now();
     // The room belongs to another game: load that game's page (the server picks it from the code).
-    if (st.game && st.game !== CFG.game) { location.replace(S.mode === 'tv' ? CFG.tvLink + S.code + '/' : CFG.site + 'join/' + S.code + '/'); return; }
+    if (st.game && st.game !== CFG.game) { if (CFG.stream) { location.reload(); return; } location.replace(S.mode === 'tv' ? CFG.tvLink + S.code + '/' : CFG.site + 'join/' + S.code + '/'); return; }
     if (st.gone && S.mode === 'play') {
       sset('gc_tok_' + S.code, null); S.token = null; S.mode = 'join';
       S.err = 'You were removed from this game. You can join again with a new name.'; S.st = st; render(true); return;
     }
     fixPend(st);
     S.st = st; render(false);
+    if (window.GCStream) GCStream.state(st);
     if (my === pollSeq) S.timer = setTimeout(poll, delay());
   }).catch(function(e){
     if (my < pollApplied) return;
@@ -834,6 +835,7 @@ function delay(){
   if (document.hidden) return 6000;
   var left = st.t1 ? st.t1 - nowS() : 99999;
   var base = { lobby: 2000, draw: 2000, show: 900, srev: 1200, board: 1500, best: 1500, end: 3000 }[st.phase] || 2000;
+  if (S.mode === 'play' && st.stream && st.stream.on) base *= 2; // Up to 200 phones in a stream room: check half as often.
   if (st.phase === 'draw' || st.phase === 'best') left += st.grace;
   if (left > 0 && left < base) return Math.max(150, left + 150);
   return base;
@@ -1146,7 +1148,7 @@ function vHost(st, tv){
   var ps = st.players;
   if (st.phase === 'lobby') {
     return '<div class="hgrid">' + hostJoin(st) + '<div style="display:flex;flex-direction:column;gap:14px">' +
-      '<div class="card"><div class="meta"><h2>Players</h2><span class="sp"></span><span class="stat" style="color:var(--text)">' + ps.length + '</span><span>/ ' + (CFG.maxPlayers || 50) + '</span></div><div style="height:12px"></div>' +
+      '<div class="card"><div class="meta"><h2>Players</h2><span class="sp"></span><span class="stat" style="color:var(--text)">' + ps.length + '</span><span>/ ' + ((S.st && S.st.max) || CFG.maxPlayers || 50) + '</span></div><div style="height:12px"></div>' +
         (ps.length ? '<div class="chips">' + ps.map(function(p, i){ return '<span class="chip pop">' + buddySvg(i) + esc(p.name) + '<button class="x" data-kick="' + p.id + '" title="Remove ' + esc(p.name) + '" aria-label="Remove ' + esc(p.name) + '">×</button></span>'; }).join('') + '</div>' : '<p class="muted" style="margin:0">Waiting for players to join…</p>') + '</div>' +
       '<div class="card">' + settingsHtml({ rounds: st.rounds, secs: st.secs }, 'room') +
         '<div style="height:16px"></div><button class="btn go wide" data-act="start" ' + (ps.length ? '' : 'disabled') + '>' + (ps.length ? 'Start game · ' + ps.length + ' player' + (ps.length === 1 ? '' : 's') : 'Waiting for players') + '</button>' +
@@ -1182,7 +1184,7 @@ function vHost(st, tv){
 
 // ---------------------------------------------------------------- TV
 function tvLobby(st, setup){
-  var ps = st.players, n = ps.length, max = CFG.maxPlayers || 50;
+  var ps = st.players, n = ps.length, max = (S.st && S.st.max) || CFG.maxPlayers || 50;
   var cols = n <= 6 ? 3 : n <= 12 ? 4 : n <= 20 ? 5 : n <= 30 ? 6 : 8;
   var size = n <= 6 ? '' : n <= 12 ? '--bh:9vh;--nf:3.2vh' : n <= 20 ? '--bh:7vh;--nf:2.6vh' : '--bh:5vh;--nf:2.1vh';
   var shown = ps.slice(0, cols * (n <= 30 ? 5 : 7) - 1);
@@ -1372,6 +1374,7 @@ else if (startCode.length === 6 || startCode.length === 4) {
   enterRoom(startCode, !!sget('gc_host_' + startCode) && !sget('gc_tok_' + startCode) && qs.get('play') !== '1');
 } else { render(true); }
 if (!APP) loadAccount();
+window.GCHooks = { S: S, hostDo: hostDo, enterTv: enterTv }; // For the streamer-mode snippet (assets/stream.html).
 })();
 </script>
 </body>

@@ -13,8 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GC_VERSION', '1.12.1' );
-define( 'GC_DB_VERSION', '7' ); // Bump to re-run dbDelta and re-flush rewrite rules.
+define( 'GC_VERSION', '1.13.0' );
+define( 'GC_DB_VERSION', '8' ); // Bump to re-run dbDelta and re-flush rewrite rules.
 define( 'GC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GC_FILE', __FILE__ );
 
@@ -35,6 +35,7 @@ require_once GC_DIR . 'includes/class-gc-packs.php';
 require_once GC_DIR . 'includes/class-gc-account-rest.php';
 require_once GC_DIR . 'includes/class-gc-account-page.php';
 require_once GC_DIR . 'includes/class-gc-page.php';
+require_once GC_DIR . 'includes/class-gc-stream.php';
 require_once GC_DIR . 'includes/class-gc-home.php';
 require_once GC_DIR . 'includes/class-gc-home-fields.php';
 require_once GC_DIR . 'includes/class-gc-legal.php';
@@ -65,6 +66,7 @@ add_action(
 add_action( 'init', array( 'GC_DB', 'maybe_upgrade' ), 20 ); // After rewrite rules are registered.
 add_action( 'rest_api_init', array( 'GC_Rest', 'routes' ) );
 add_action( 'rest_api_init', array( 'GC_Account_Rest', 'routes' ) );
+add_action( 'rest_api_init', array( 'GC_Stream', 'routes' ) );
 add_action( 'gc_cleanup', array( 'GC_DB', 'cleanup' ) );
 GC_Page::init();
 GC_Account_Page::init();

@@ -416,6 +416,7 @@ function delay(){
   if (document.hidden) return 6000;
   var left = st.t1 ? st.t1 - nowS() : 99999;
   var base = { lobby: 2000, cat: 1000, q: 1000, rev: 1200, end: 3000 }[st.phase] || 2000;
+  if (S.mode === 'play' && st.stream && st.stream.on) base *= 2; // Up to 200 phones in a stream room: check half as often.
   if (st.phase === 'q') left += st.grace;
   if (left > 0 && left < base) return Math.max(150, left + 150);
   return base;
@@ -427,7 +428,7 @@ function poll(){
   stopPoll();
   var my = ++pollSeq;
   var known = (S.st && S.st.h && S.st.code === S.code && !S.st.gone) ? S.st.h : '';
-  api('GET', '/rooms/' + S.code + '?chat=' + talkSince() + (known ? '&h=' + known : '')).then(function(st){
+  api('GET', '/rooms/' + S.code + '?chat=' + talkSince() + (known ? '&h=' + known : '') + (CFG.stream ? '&ov=1' : '')).then(function(st){
     if (my < pollApplied) return;
     // Nothing changed since our last copy: the server sends only the clock and new chat.
     if (st.same) {
@@ -440,7 +441,7 @@ function poll(){
     S.net = true;
     S.offset = st.now - Date.now();
     // The room belongs to another game: load that game's page (the server picks it from the code).
-    if (st.game && st.game !== CFG.game) { location.replace(S.mode === 'tv' ? CFG.tvLink + S.code + '/' : CFG.site + 'join/' + S.code + '/'); return; }
+    if (st.game && st.game !== CFG.game) { if (CFG.stream) { location.reload(); return; } location.replace(S.mode === 'tv' ? CFG.tvLink + S.code + '/' : CFG.site + 'join/' + S.code + '/'); return; }
     if (st.gone && S.mode === 'play') {
       sset('gc_tok_' + S.code, null); S.token = null; S.mode = 'join';
       S.err = 'You were removed from this game. You can join again with a new name.'; S.st = st; render(true); return;
@@ -449,6 +450,7 @@ function poll(){
     if (S.pend && st.phase === 'q' && st.round === S.pend.round) { if (st.me && !st.me.ans) st.me.ans = S.pend.ans; }
     else S.pend = null;
     S.st = st; render(false);
+    if (window.GCStream) GCStream.state(st);
     if (my === pollSeq) S.timer = setTimeout(poll, delay());
   }).catch(function(e){
     if (my < pollApplied) return;
@@ -815,7 +817,7 @@ function vHost(st, tv){
         (tv ? '' : '<button class="btn purple wide playtoo" data-act="playhere">I want to play too</button>') +
       '</div>' +
       '<div style="display:flex;flex-direction:column;gap:14px">' +
-        '<div class="card"><div class="meta"><h2>Players</h2><span class="sp"></span><span class="stat" style="color:var(--text)">' + players.length + '</span><span>/ ' + (CFG.maxPlayers || 50) + '</span></div><div style="height:12px"></div>' +
+        '<div class="card"><div class="meta"><h2>Players</h2><span class="sp"></span><span class="stat" style="color:var(--text)">' + players.length + '</span><span>/ ' + ((S.st && S.st.max) || CFG.maxPlayers || 50) + '</span></div><div style="height:12px"></div>' +
           (players.length ? '<div class="chips">' + players.map(function(p, i){ return '<span class="chip pop">' + buddySvg(i) + esc(p.name) + (tv ? '' : '<button class="x" data-kick="' + p.id + '" title="Remove ' + esc(p.name) + '" aria-label="Remove ' + esc(p.name) + '">×</button>') + '</span>'; }).join('') + '</div>' : '<p class="muted" style="margin:0">Waiting for players to join…</p>') +
         '</div>' +
         (tv ? '<div class="card"><div class="waiting">Waiting for the host to start…</div><p class="muted small" style="margin:6px 0 0">' + (isPts(st) ? 'Points mode · ' : 'Survival · ') + (st.rounds ? st.rounds + ' rounds' : 'Until one is left') + ' · ' + st.secs + ' seconds per question' + (st.only && st.only.length ? ' · ' + st.only.map(esc).join(', ') : ' · All categories') + '</p></div></div></div>' : '') +
@@ -867,7 +869,7 @@ function mascotHtml(){ var m = art('mascot'); if (m) return m; var l = document.
 
 // ---------------- The TV screen: full screen, nothing to tap. The host runs the game from their phone.
 function vTv(st){
-  var ps = st.players, n = ps.length, max = CFG.maxPlayers || 50, pts = isPts(st);
+  var ps = st.players, n = ps.length, max = (S.st && S.st.max) || CFG.maxPlayers || 50, pts = isPts(st);
   var setup = 'Trivia · ' + (pts ? 'Points' : 'Survival') + ' · ' + (st.rounds ? st.rounds + ' rounds' : 'until one is left');
   if (st.phase === 'lobby') {
     // Fewer players: big cards. More: smaller cards, more columns, so up to 50 fit.
@@ -1247,6 +1249,7 @@ else if (startCode.length === 6 || startCode.length === 4) {
   enterRoom(startCode, !!sget('gc_host_' + startCode) && !sget('gc_tok_' + startCode) && qs.get('play') !== '1');
 } else { render(true); }
 if (!APP) loadAccount();
+window.GCHooks = { S: S, hostDo: hostDo, enterTv: enterTv }; // For the streamer-mode snippet (assets/stream.html).
 })();
 </script>
 </body>

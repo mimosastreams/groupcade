@@ -14,6 +14,7 @@ class GC_Limits {
 	const ACTIVE_ROOMS_MAX = 300; // Rooms in use at once, site wide (touched in the last ACTIVE_WINDOW).
 	const ACTIVE_WINDOW    = 900; // Seconds. A room nobody has touched for 15 min doesn't count, though it stays open for 2 h.
 	const PLAYERS_MAX      = 50;  // Players per room.
+	const STREAM_PLAYERS_MAX = 200; // Players per room in streamer mode (Dylan, 2026-12-09). No audience: 201st is told it's full.
 
 	public static function ip() {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : ''; // phpcs:ignore
