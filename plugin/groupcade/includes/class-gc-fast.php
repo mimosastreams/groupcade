@@ -81,7 +81,8 @@ class GC_Fast {
 			$h( 'X-Party-Token' ),
 			$h( 'X-Party-Host' ),
 			isset( $_GET['chat'] ) ? (int) $_GET['chat'] : 0, // phpcs:ignore
-			isset( $_GET['h'] ) ? (string) wp_unslash( $_GET['h'] ) : '' // phpcs:ignore
+			isset( $_GET['h'] ) ? (string) wp_unslash( $_GET['h'] ) : '', // phpcs:ignore
+			! empty( $_GET['ov'] ) // phpcs:ignore
 		);
 
 		status_header( 200 );

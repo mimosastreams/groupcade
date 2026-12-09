@@ -6,9 +6,10 @@
  * GET  /games                       Games on this site (the iPhone app reads this).
  * POST /rooms                       Make a room. Body: game (slug) plus that game's settings.
  * GET  /rooms/CODE                  Room state. Headers: X-Party-Token (player) or X-Party-Host.
+ *                                   ?ov=1 = the streamer overlay asking (Stream-safe stars swears for it).
  * POST /rooms/CODE/join             Body: name. Returns token.
  * POST /rooms/CODE/action           Player action. Body: type plus the game's params (Trivia: answer, round, choice).
- * POST /rooms/CODE/host             Host action. Body: action plus params.
+ * POST /rooms/CODE/host             Host action. Body: action plus params. action=stream: on, look, safe.
  * POST /rooms/CODE/chat             Body: msg.
  * POST /rooms/CODE/leave
  * GET  /app?code=&tv=1&cast=1&game= The game page, as a fallback when the pretty URLs are blocked.
@@ -34,6 +35,7 @@ class GC_Rest {
 		register_rest_route( self::NS, $c . '/action', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'action' ), 'permission_callback' => $post ) );
 		register_rest_route( self::NS, $c . '/host', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'host' ), 'permission_callback' => $post ) );
 		register_rest_route( self::NS, $c . '/chat', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'chat' ), 'permission_callback' => $post ) );
+		register_rest_route( self::NS, $c . '/moved', array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'moved' ), 'permission_callback' => $open ) );
 		register_rest_route( self::NS, $c . '/leave', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'leave' ), 'permission_callback' => $post ) );
 	}
 
@@ -59,6 +61,9 @@ class GC_Rest {
 
 	private static function room_or_error( WP_REST_Request $req ) {
 		$room = GC_Room::load( $req['code'] );
+		if ( ! $room && '' !== GC_Room::moved_to( $req['code'] ) ) {
+			return new WP_Error( 'moved', 'That game is over and the streamer started a new room. Get the new code from the stream.', array( 'status' => 404 ) );
+		}
 		if ( ! $room ) {
 			return new WP_Error( 'noroom', 'No game with that code. Check the code, or the game may have ended.', array( 'status' => 404 ) );
 		}
@@ -105,7 +110,8 @@ class GC_Rest {
 				(string) $req->get_header( 'x_party_token' ),
 				(string) $req->get_header( 'x_party_host' ),
 				(int) $req->get_param( 'chat' ),
-				(string) $req->get_param( 'h' )
+				(string) $req->get_param( 'h' ),
+				(bool) $req->get_param( 'ov' )
 			)
 		);
 	}
@@ -116,23 +122,35 @@ class GC_Rest {
 	 *
 	 * @param string $known The 'h' the caller got last time. When nothing changed since, the reply
 	 *                      is a short { same: true } instead of the whole room.
+	 * @param bool   $overlay The streamer overlay is asking: with Stream-safe on, swears are starred.
 	 */
-	public static function state_view( $room, $tok, $host_tok, $chat_since, $known = '' ) {
+	public static function state_view( $room, $tok, $host_tok, $chat_since, $known = '', $overlay = false ) {
+		$stream = GC_Room::stream( $room );
+		$safe   = $overlay && $stream['safe']; // The overlay is on stream even before the host turns streamer mode on.
 		$host = GC_Room::is_host( $room, $host_tok );
 		$me   = $tok ? GC_Room::player_by_token( $room, $tok ) : null;
 		if ( $tok && ! $me ) {
 			$view         = GC_Room::view( $room, null, $host );
 			$view['gone'] = true; // Kicked, or the token is from an old room.
+			if ( ! empty( $room['s']['cleared'] ) ) {
+				$view['cleared'] = true; // Streamer mode cleared the room for the next game.
+			}
 			return $view;
 		}
 		if ( $host || $me ) {
 			GC_Room::touch( $room );
 		}
 		$view      = GC_Room::view( $room, $me, $host );
+		if ( $safe ) {
+			$view = GC_Filter::star_view( $view );
+		}
 		$sig       = $view;
 		unset( $sig['now'] );
 		$view['h'] = substr( md5( (string) wp_json_encode( $sig ) ), 0, 12 );
 		$chat      = GC_Chat::since( (int) $room['id'], $chat_since );
+		if ( $safe ) {
+			$chat = GC_Filter::star_view( $chat );
+		}
 		if ( '' !== $known && hash_equals( $view['h'], $known ) ) {
 			return array(
 				'same' => true,
@@ -227,13 +245,27 @@ class GC_Rest {
 		$action = sanitize_key( (string) $req->get_param( 'action' ) );
 		if ( 'kick' === $action ) {
 			$res = GC_Room::kick( $room, (int) $req->get_param( 'player' ) );
+		} elseif ( 'rename' === $action ) {
+			$res = GC_Room::rename( $room, (int) $req->get_param( 'player' ), $req->get_param( 'name' ) );
+		} elseif ( 'stream' === $action ) {
+			$res = GC_Room::set_stream( $room, $req->get_params() );
 		} else {
 			$res = GC_Room::game( $room )->host_action( $room, $action, $req->get_params() );
+			$st  = GC_Room::stream( $room );
+			if ( true === $res && 'again' === $action && $st['on'] && $st['fresh'] ) {
+				GC_Room::clear_players( $room );
+			}
 		}
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
 		return self::reply( GC_Room::view( $room, null, true ) );
+	}
+
+	/** Streamer overlay: the new code of a room that moved ("New room each game"), or ''. */
+	public static function moved( WP_REST_Request $req ) {
+		self::nocache();
+		return self::reply( array( 'code' => GC_Room::moved_to( $req['code'] ) ) );
 	}
 
 	public static function leave( WP_REST_Request $req ) {

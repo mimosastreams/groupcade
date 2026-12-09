@@ -89,7 +89,8 @@ class GC_DB {
 			updated int(10) unsigned NOT NULL DEFAULT 0,
 			PRIMARY KEY  (id),
 			UNIQUE KEY code (code),
-			KEY updated (updated)
+			KEY updated (updated),
+			KEY owner_id (owner_id)
 			) $c;"
 		);
 		// The answer/score columns cover round-based games like Trivia. A game that needs more

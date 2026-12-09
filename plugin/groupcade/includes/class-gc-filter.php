@@ -88,4 +88,82 @@ class GC_Filter {
 		}
 		return '/' . $out . '/';
 	}
+
+	// ------------------------------------------------------------------ Stream-safe
+
+	/**
+	 * Swears starred out on the streamer overlay when Stream-safe is on (Dylan, 2026-12-09, on by
+	 * default). Phones still show what was typed; this only keeps a stream clear of platform flags.
+	 * Stems match the start of a word (fuck -> fucking, fucker); EXACT words only on their own.
+	 * Words with an everyday meaning (dick, ass, cock, hell, damn) are left alone so trivia answers
+	 * like Moby Dick stay readable.
+	 */
+	const SWEAR_STEMS = array(
+		'fuck', 'fuk', 'fck', 'motherfuck', 'shit', 'bullshit', 'bitch', 'cunt', 'asshole', 'arsehole',
+		'bastard', 'whore', 'slut', 'twat', 'wank', 'cocksuck', 'dickhead', 'jackass', 'dumbass',
+		'pussies', 'blowjob', 'handjob', 'dildo', 'jizz', 'cum', 'porn', 'piss', 'boner', 'titties',
+		'tits', 'nutsack', 'ballsack', 'douche', 'skank', 'milf', 'horny', 'clit', 'penis', 'vagina',
+		'anal', 'orgasm', 'hentai', 'nude', 'nudes', 'boobs', 'boobies', 'sex',
+	);
+
+	/** Stems that are also the start of normal words (cumin, piston, analyst, sexton...). Whole word only. */
+	const SWEAR_EXACT = array( 'cum', 'cums', 'piss', 'pissed', 'pissing', 'anal', 'sex', 'sexy', 'tits', 'nude', 'nudes', 'horny', 'clit', 'porn', 'porno', 'pussy' );
+
+	/** Text with swears starred: "fucking" -> "f******". */
+	public static function star( $text ) {
+		$text = (string) $text;
+		if ( '' === $text || ! preg_match( '/\p{L}/u', $text ) ) {
+			return $text;
+		}
+		return preg_replace_callback(
+			'/[\p{L}\p{N}@$!]+/u',
+			function ( $m ) {
+				$w = $m[0];
+				$f = preg_replace( '/[^a-z]/', '', self::fold( $w ) );
+				if ( strlen( $f ) < 3 ) {
+					return $w;
+				}
+				$f1  = preg_replace( '/(.)\1+/', '$1', $f ); // fuuuck -> fuck
+				$hit = in_array( $f, self::SWEAR_EXACT, true );
+				if ( ! $hit ) {
+					foreach ( self::SWEAR_STEMS as $s ) {
+						if ( in_array( $s, self::SWEAR_EXACT, true ) ) {
+							continue;
+						}
+						if ( 0 === strpos( $f, $s ) || 0 === strpos( $f1, $s ) ) {
+							$hit = true;
+							break;
+						}
+					}
+				}
+				if ( ! $hit ) {
+					return $w;
+				}
+				$len = function_exists( 'mb_strlen' ) ? mb_strlen( $w ) : strlen( $w );
+				$one = function_exists( 'mb_substr' ) ? mb_substr( $w, 0, 1 ) : substr( $w, 0, 1 );
+				return $one . str_repeat( '*', max( 1, $len - 1 ) );
+			},
+			$text
+		);
+	}
+
+	/** Keys in a room view that hold ids, links or drawings, never words someone typed. */
+	const STAR_SKIP = array( 'code', 'game', 'h', 'img', 'image', 'src', 'url', 'pic', 'art', 'look', 'phase', 'd', 'pts', 'strokes' );
+
+	/** Star every string in a room view (names, fakes, guesses, chat). */
+	public static function star_view( $v ) {
+		if ( is_string( $v ) ) {
+			return self::star( $v );
+		}
+		if ( ! is_array( $v ) ) {
+			return $v;
+		}
+		foreach ( $v as $k => $x ) {
+			if ( is_string( $k ) && in_array( $k, self::STAR_SKIP, true ) ) {
+				continue;
+			}
+			$v[ $k ] = self::star_view( $x );
+		}
+		return $v;
+	}
 }
