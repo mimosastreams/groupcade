@@ -180,6 +180,7 @@ function selectLink(){
 }
 
 // ------------------------------------------------------------------ called by the game page after each poll
+var BUSY = ['cat', 'q', 'write', 'vote', 'draw', 'show', 'best']; // Trivia, Phony Baloney, Scribble Squad.
 window.GCStream = {
   state: function(s){
     st = s;
@@ -187,7 +188,9 @@ window.GCStream = {
       body.classList.remove('idle');
       var clear = !!(s.stream && s.stream.look === 'clear');
       body.classList.toggle('clear', clear); document.documentElement.classList.toggle('gc-clear', clear);
-      body.classList.toggle('ingame', s.phase !== 'lobby');
+      // The join corner shows between rounds only (results, scores, the end). While a question,
+      // prompt or drawing is up it's hidden, so the game gets the whole screen. (Dylan, 2026-12-09)
+      body.classList.toggle('ingame', s.phase !== 'lobby' && BUSY.indexOf(s.phase) < 0);
       corner(s.code);
       return;
     }
