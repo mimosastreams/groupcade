@@ -330,6 +330,7 @@ class GC_Baloney extends GC_Game {
 			'sub'  => $p['sub'],
 			'q'    => '' !== $p['q'] ? $p['q'] : $cats[ $p['cat'] ][1],
 			'img'  => $p['img'],
+			'credit' => isset( $p['credit'] ) ? $p['credit'] : '',
 		);
 		// The answer stays on the server until the reveal.
 		$s['pa']    = array(

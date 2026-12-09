@@ -1,0 +1,74 @@
+# Pictures for Phony Baloney prompts, from Wikimedia Commons. Every one is public domain or has a free
+# license; for those that need it, the credit is shown under the picture.
+# The plugin downloads each one to the media library and sets it as the picture of the prompt with
+# the same category and big title, unless that prompt already has a picture. Done once per line.
+# Pick pictures that do not give the answer away (no barrel for the Niagara Falls lady).
+# category | big title | Commons file name | credit (empty when none is needed)
+person | Charles Osborne | Charles_Osborne_1973_(cropped).jpg |
+person | Margaret Knight | Margaret_knight_boston_sunday_post_march_31_1912_p.45.jpg |
+person | Hedy Lamarr | Hedy_Lamarr_Publicity_Photo_for_The_Heavenly_Body_1944.jpg |
+person | Violet Jessop | Violet_Jessop_in_Voluntary_Aid_Detachment_Uniform.jpg |
+person | Bette Nesmith Graham | Bette_nesmith_graham.jpg |
+person | Mary Anderson | MaryAnderson(inventora).jpg |
+person | Josephine Cochrane | Stamps_of_Romania,_2013-34.jpg |
+person | John Pemberton | John_Pemberton.jpg |
+person | Mary Mallon | Mary_Mallon,_aka_Typhoid_Mary.jpg |
+person | Stanislav Petrov | Stanislaw-jewgrafowitsch-petrow-2016.jpg | Photo: Queery-54, CC BY-SA 4.0, via Wikimedia Commons
+person | Ole Kirk Christiansen | Ole_Kirk_Christiansen,_1957_(cropped).jpg |
+person | Ray Tomlinson | Ray_Tomlinson.jpg | Photo: Andreu Veà, WiWiW.org, CC BY-SA 3.0, via Wikimedia Commons
+person | Lonnie Johnson | Lonnie_Johnson,_Office_of_Naval_Research_(crop).jpg |
+person | James Naismith | JNAISMITH.jpg |
+person | Clarence Birdseye | Clarence_Birdseye_1930.jpg |
+person | Patsy Sherman | Patsy_Sherman.jpg |
+person | Lizzie Magie | Lizzie_Magie_-_My_Betrothed,_and_Other_Poems.jpg |
+person | Kathrine Switzer | Kathrine_Switzer_at_the_2011_Berlin_Marathon_Expo.jpg | Photo: Marathona, CC BY-SA 3.0, via Wikimedia Commons
+movie | Santa Claus Conquers the Martians | Santa_Claus_Conquers_the_Martians_1.jpg |
+movie | Plan 9 from Outer Space | Plan_9_Alternative_poster.jpg |
+movie | Robot Monster | Robot_Monster.jpg |
+movie | The Brain That Wouldn't Die | Brainthatwouldntdie_film_poster.jpg |
+movie | Attack of the 50 Foot Woman | Attackofthe50ftwoman.jpg |
+movie | The Giant Gila Monster | Giant_Gila_Monster_poster.jpg |
+movie | Night of the Living Dead | Night_Of_The_Living_Dead_(1968)_-_Poster.jpg |
+movie | The Little Shop of Horrors | The_Little_Shop_of_Horrors_(1960)_-_Half-Sheet_poster.webp |
+movie | The Beast of Yucca Flats | The_Beast_of_Yucca_Flats_poster.webp |
+movie | Reefer Madness | Reefer_Madness_(1936).jpg |
+movie | The Incredible Shrinking Man | IncredibleShrinkingMan-poster.jpg |
+movie | The Day the Earth Stood Still | The_Day_the_Earth_Stood_Still_(1951_poster).jpeg |
+movie | Them! | Them!_(cropped).jpg |
+movie | Beginning of the End | Beginningoftheend.jpg |
+movie | I Was a Teenage Werewolf | I_Was_A_Teenage_Werewolf-poster.jpg |
+movie | The Deadly Mantis | Deadlymantis.JPG |
+movie | The Monolith Monsters | The_Monolith_Monsters.jpg |
+movie | Tarantula | Tarantula_1955.jpg |
+movie | Cat-Women of the Moon | Cat-Women_of_the_Moon_(1953)_poster_1.jpg |
+movie | House on Haunted Hill | House_on_Haunted_Hill.jpg |
+movie | Carnival of Souls | Carnival_of_Souls_(1962_pressbook_cover).jpg |
+movie | Zombies of the Stratosphere | Zombies_of_the_Stratosphere_poster.jpg |
+movie | The Screaming Skull | Poster_for_The_Screaming_Skull.jpg |
+movie | The Ape Man | The-Ape-Man-Poster.jpg |
+movie | Attack of the Puppet People | Attack_of_the_Puppet_People_Poster.jpg |
+movie | Night Tide | Night_Tide,_film_poster.jpg |
+movie | Gorgo | Gorgo_1961_Film_Poster.jpg |
+movie | The Giant Behemoth | The_Giant_Behemoth.jpg |
+movie | Konga | Konga-Poster.jpg |
+movie | A Bucket of Blood | A_Bucket_of_Blood_(1959_film_poster).png |
+movie | Dinosaurus! | Dinosaurus!_1960_poster.jpg |
+movie | Lost Continent | Lost_Continent_1951.jpg |
+movie | Reptilicus | REPTILICUS_(3).JPG |
+movie | The Wasp Woman | The_Wasp_Woman_-_poster.jpg |
+movie | Forbidden Planet | Forbiddenplanetposter.jpg |
+movie | Creature from the Black Lagoon | Creature_from_the_Black_Lagoon_poster.jpg |
+movie | Invasion of the Body Snatchers | Invasion_of_the_Body_Snatchers_(1956_poster).jpg |
+movie | The Thing from Another World | The_Thing_From_Another_World_(1951_poster).jpg |
+movie | The Devil Bat | The_Devil_Bat_(1940)_Poster.jpg |
+movie | The Corpse Vanishes | Corpsevanishes.jpg |
+movie | The Brain from Planet Arous | The-Brain-from-Planet-Arous.jpg |
+movie | Monster on the Campus | Monsteronthecampus.jpg |
+movie | The Land Unknown | Thelandunknownposter.jpg |
+movie | The Lost World | The_Lost_World_(1925)_-_film_poster.jpg |
+movie | Rodan | Rodan_poster.jpg |
+movie | The Day of the Triffids | Dayofthetriffids.jpg |
+movie | The Most Dangerous Game | The_Most_Dangerous_Game_(1932)_poster_card.jpg |
+movie | Island of Lost Souls | Island_of_Lost_Souls_1933_one-sheet.jpg |
+movie | Revenge of the Creature | Revenge_creature.jpg |
+movie | The War of the Worlds | The_War_of_the_Worlds_(1953_film_poster).jpg |

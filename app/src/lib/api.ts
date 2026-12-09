@@ -166,7 +166,7 @@ export type BaloneyState = BaseState & {
   only: string[];
   mult: number;
   /** The prompt: category, a title line (the word, the law's place…), the question, a picture. */
-  p?: { cat: string; catN: string; title: string; sub: string; q: string; img: string };
+  p?: { cat: string; catN: string; title: string; sub: string; q: string; img: string; credit?: string };
   /** Voting: the choices, fakes and the truth mixed. */
   opts?: string[];
   res?: { answer: string; rev: BaloneyReveal[]; shown: number; mult: number; truthN?: number };

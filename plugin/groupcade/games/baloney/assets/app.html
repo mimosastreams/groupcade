@@ -302,6 +302,10 @@ body.tv input.field{border-color:var(--text)}
 .blank{display:inline-block;min-width:3em;border-bottom:.13em solid currentColor;margin:0 .08em;transform:translateY(-.08em)}
 .pbody{display:flex;gap:14px;align-items:center}
 .ptext{flex:1;min-width:0}
+.pfig{margin:0;flex:none;width:36%;max-width:190px;display:flex;flex-direction:column;gap:4px}
+.pfig .pimg{width:100%;max-width:none}
+.pcred{font-size:10px;line-height:1.2;color:#3A4366;font-weight:700;overflow-wrap:anywhere}
+.qcard.mini .pfig{max-width:84px}.qcard.mini .pcred{display:none}
 .pimg{width:36%;max-width:190px;border-radius:14px;border:var(--bw) solid var(--ink);flex:none;object-fit:cover;aspect-ratio:3/4;background:var(--gold-t)}
 .ptitle{font-family:var(--display);font-weight:800;font-size:clamp(30px,9vw,44px);line-height:1;color:var(--ink);overflow-wrap:anywhere}
 .psub{font-weight:800;color:#3A4366;font-size:15px;margin-top:4px;font-style:italic}
@@ -341,6 +345,10 @@ textarea.field:focus{box-shadow:0 0 0 3px var(--gold)}
 /* TV */
 .tvprompt{background:#fff;color:var(--ink);border:.55vh solid #fff;border-radius:5vh;box-shadow:1.1vh 1.1vh 0 var(--accent);padding:4.4vh 5vh;transform:rotate(-.5deg);display:flex;gap:4vh;align-items:center}
 .tvprompt .pimg{width:auto;height:40vh;max-width:none;border-width:.55vh;border-radius:3vh}
+.tvprompt .pfig{width:auto;max-width:none;gap:.8vh}
+.tvprompt .pfig .pimg{width:auto}
+.tvprompt .pcred{font-size:1.5vh;max-width:34vh}
+.tvprompt.mini .pcred{display:none}
 .tvprompt .ptitle{font-size:11vh}
 .tvprompt .psub{font-size:3.4vh}
 .tvprompt .pq{font-size:6.8vh;margin-top:1.2vh}
@@ -961,6 +969,7 @@ function roundTxt(st){ return 'Round ' + st.round + ' of ' + st.rounds; }
 function blankify(q){ return esc(q).replace(/_{3,}/g, '<span class="blank">&nbsp;</span>'); }
 function promptInner(p){
   var img = p.img ? '<img class="pimg" src="' + esc(p.img) + '" alt="' + esc(p.title || p.catN) + '">' : '';
+  if (img && p.credit) img = '<figure class="pfig">' + img + '<figcaption class="pcred">' + esc(p.credit) + '</figcaption></figure>';
   var title = p.title ? '<div class="ptitle">' + esc(p.title) + '</div>' + (p.sub ? '<div class="psub">' + esc(p.sub) + '</div>' : '') : (p.sub ? '<div class="psub">' + esc(p.sub) + '</div>' : '');
   return '<div class="pbody">' + img + '<div class="ptext">' + title + '<div class="pq">' + blankify(p.q) + '</div></div></div>';
 }
