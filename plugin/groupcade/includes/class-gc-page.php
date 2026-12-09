@@ -126,7 +126,7 @@ class GC_Page {
 			$game->client_config()
 		);
 		if ( ! $tv && ! $cast ) {
-			$extra = GC_Analytics::snippet( $game->slug() );
+			$extra = self::share_tags( $game, $code ) . GC_Analytics::snippet( $game->slug() );
 			if ( '' !== $extra ) {
 				$at = stripos( $tpl, '</head>' );
 				if ( false !== $at ) {
@@ -144,6 +144,25 @@ class GC_Page {
 				'{{CONFIG}}' => wp_json_encode( $cfg ),
 			)
 		);
+	}
+
+	/**
+	 * Link-preview tags for a game page. A room link (groupcade.com/trivia/ABC234, which /join/ and
+	 * the QR code open) reads as an invite with its room code.
+	 */
+	private static function share_tags( GC_Game $game, $code ) {
+		$code = GC_Room::valid_code( $code ) ? GC_Room::norm_code( $code ) : '';
+		$url  = home_url( '/' . $game->path() . '/' . ( '' !== $code ? $code . '/' : '' ) );
+		if ( '' !== $code ) {
+			/* translators: %s: game name */
+			$title = sprintf( 'Join my %s game on Groupcade', $game->name() );
+			$desc  = sprintf( 'Room code %s. Tap to join on your phone. Nothing to download.', $code );
+		} else {
+			$title = $game->name() . ' · Groupcade';
+			$desc  = trim( (string) $game->tagline() );
+			$desc  = '' !== $desc ? $desc . ' Party games for the whole group. Nothing to download.' : '';
+		}
+		return GC_Home::share_tags( $title, $desc, $url );
 	}
 
 	private static function output( $game, $code, $tv = false, $cast = false ) {

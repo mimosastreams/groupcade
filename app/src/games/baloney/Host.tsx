@@ -185,6 +185,7 @@ function PromptCard({ p, mult }: { p: NonNullable<BaloneyState['p']>; mult: numb
       {p.img ? (
         <Image source={{ uri: p.img }} accessibilityLabel={p.title || 'Picture prompt'} style={{ width: '100%', aspectRatio: ratio, maxHeight: 260, borderRadius: 16, borderWidth: 3, borderColor: C.ink, backgroundColor: C.sky }} resizeMode="contain" />
       ) : null}
+      {p.img && p.credit ? <Text style={{ fontFamily: F.bold, fontSize: 11, color: C.mist }}>{p.credit}</Text> : null}
       {p.title ? <Text style={{ fontFamily: F.display, fontSize: 28, lineHeight: 34, color: C.ink }}>{p.title}</Text> : null}
       {p.sub ? <Text style={{ fontFamily: F.bold, fontSize: 15, color: C.mist }}>{p.sub}</Text> : null}
       <Text style={{ fontFamily: F.heavy, fontSize: 19, lineHeight: 25, color: C.ink }}>{p.q}</Text>
