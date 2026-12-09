@@ -68,7 +68,7 @@ WordPress's sample text, so edits made in the block editor are kept. `/privacy-p
 to `/privacy/`. In Groupcade > Settings:
 
 - **Contact email** fills `[gc_contact_email]` (default hello@groupcade.com). Mail to it must reach you.
-- **Who runs Groupcade** fills `[gc_legal_name]` (default "Groupcade").
+- **Who runs Groupcade** fills `[gc_legal_name]` (default "Mimosa Streams LLC").
 - **Google Analytics Measurement ID** turns on GA4 on the website only (never in the apps or on the
   TV/Cast screens), with Google signals and ad personalization off. Events: `host_game` and
   `join_game`. `[gc_if_analytics]…[/gc_if_analytics]` on the Privacy page shows only while it's set.
