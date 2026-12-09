@@ -510,7 +510,7 @@ function poll(){
     if (st.game && st.game !== CFG.game) { if (CFG.stream) { location.reload(); return; } location.replace(S.mode === 'tv' ? CFG.tvLink + S.code + '/' : CFG.site + 'join/' + S.code + '/'); return; }
     if (st.gone && S.mode === 'play') {
       sset('gc_tok_' + S.code, null); S.token = null; S.mode = 'join';
-      S.err = 'You were removed from this game. You can join again with a new name.'; S.st = st; render(true); return;
+      S.err = st.cleared ? 'That game is over and the room was cleared so new people get a turn. Join again to get in the next one.' : 'You were removed from this game. You can join again with a new name.'; S.st = st; render(true); return;
     }
     fixPend(st);
     S.st = st; render(false);
@@ -548,7 +548,9 @@ function joinRoom(code, name){
 }
 function hostDo(action, extra){
   var b = extra || {}; b.action = action;
-  return api('POST', '/rooms/' + S.code + '/host', b).then(function(st){ S.offset = st.now - Date.now(); if (S.mode === 'host') { S.st = st; render(true); } poll(); })
+  return api('POST', '/rooms/' + S.code + '/host', b).then(function(st){ S.offset = st.now - Date.now();
+    if (st.code && st.code !== S.code) { sset('gc_host_' + st.code, S.host); S.code = st.code; S.token = null; setUrl(st.code); } /* Streamer mode gave the room a new code. */
+    if (S.mode === 'host') { S.st = st; render(true); } poll(); })
     .catch(function(e){ alertMsg(e.message); });
 }
 // ---------------------------------------------------------------- trash talk

@@ -35,6 +35,7 @@ class GC_Rest {
 		register_rest_route( self::NS, $c . '/action', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'action' ), 'permission_callback' => $post ) );
 		register_rest_route( self::NS, $c . '/host', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'host' ), 'permission_callback' => $post ) );
 		register_rest_route( self::NS, $c . '/chat', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'chat' ), 'permission_callback' => $post ) );
+		register_rest_route( self::NS, $c . '/moved', array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'moved' ), 'permission_callback' => $open ) );
 		register_rest_route( self::NS, $c . '/leave', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'leave' ), 'permission_callback' => $post ) );
 	}
 
@@ -60,6 +61,9 @@ class GC_Rest {
 
 	private static function room_or_error( WP_REST_Request $req ) {
 		$room = GC_Room::load( $req['code'] );
+		if ( ! $room && '' !== GC_Room::moved_to( $req['code'] ) ) {
+			return new WP_Error( 'moved', 'That game is over and the streamer started a new room. Get the new code from the stream.', array( 'status' => 404 ) );
+		}
 		if ( ! $room ) {
 			return new WP_Error( 'noroom', 'No game with that code. Check the code, or the game may have ended.', array( 'status' => 404 ) );
 		}
@@ -128,6 +132,9 @@ class GC_Rest {
 		if ( $tok && ! $me ) {
 			$view         = GC_Room::view( $room, null, $host );
 			$view['gone'] = true; // Kicked, or the token is from an old room.
+			if ( ! empty( $room['s']['cleared'] ) ) {
+				$view['cleared'] = true; // Streamer mode cleared the room for the next game.
+			}
 			return $view;
 		}
 		if ( $host || $me ) {
@@ -244,11 +251,21 @@ class GC_Rest {
 			$res = GC_Room::set_stream( $room, $req->get_params() );
 		} else {
 			$res = GC_Room::game( $room )->host_action( $room, $action, $req->get_params() );
+			$st  = GC_Room::stream( $room );
+			if ( true === $res && 'again' === $action && $st['on'] && $st['fresh'] ) {
+				GC_Room::clear_players( $room );
+			}
 		}
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
 		return self::reply( GC_Room::view( $room, null, true ) );
+	}
+
+	/** Streamer overlay: the new code of a room that moved ("New room each game"), or ''. */
+	public static function moved( WP_REST_Request $req ) {
+		self::nocache();
+		return self::reply( array( 'code' => GC_Room::moved_to( $req['code'] ) ) );
 	}
 
 	public static function leave( WP_REST_Request $req ) {

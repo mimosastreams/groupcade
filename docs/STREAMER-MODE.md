@@ -10,7 +10,10 @@ A streamer adds one OBS Browser Source and their chat plays along from their pho
    - Guest: the link is for that room only (`/stream/CODE/`).
 4. Pick a **Look**: Full scene (the TV screen) or Transparent (cards over gameplay).
 5. **Stream-safe** (on by default): swears are starred out on the overlay only. Phones show what was typed. Slurs are refused everywhere, as before (GC_Filter::blocked).
-6. Kick or rename anyone from the same panel, at any point in the game.
+6. **New room each game** (off by default, only with Streamer mode on): when the host starts the next game, the room gets a new code and is emptied, so people who missed a spot get a fair shot. Old phones are told to get the new code from the stream; the overlay and the host's screen follow the new code on their own.
+7. Kick or rename anyone from the same panel, at any point in the game.
+
+The Stream button is on the web host screen. The iPhone/Android app's host screen is native and doesn't have it yet (it needs an app update); streamers host from a browser.
 
 The overlay is display-only. The streamer runs the game from their phone, another tab or the app.
 

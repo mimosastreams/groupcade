@@ -104,8 +104,18 @@ if (C.overlay) {
   body.classList.add('stream');
   if (!S.code) idle(C.key ? '' : 'Add your room code to the end of the link.');
   watchKey();
-  // The room ended (the game page cleared the code): go back to waiting.
-  setInterval(function(){ if (!S.code) idle(); }, 1500);
+  // The room ended (the game page cleared the code). If the streamer's room just got a new code
+  // ("New room each game"), follow it; otherwise go back to waiting.
+  var lastCode = S.code || '', asking = false;
+  setInterval(function(){
+    if (S.code) { lastCode = S.code; return; }
+    idle();
+    if (lastCode && !asking && H.enterTv) {
+      asking = true;
+      get('/rooms/' + lastCode + '/moved').then(function(r){ if (r.code) { lastCode = r.code; body.classList.remove('idle'); H.enterTv(r.code); } })
+        .catch(function(){}).then(function(){ asking = false; });
+    }
+  }, 1500);
 }
 
 // ------------------------------------------------------------------ host panel
@@ -133,6 +143,7 @@ function draw(){
   var ps = (st.players || []).filter(function(x){ return x.id; });
   var h = '<div class="hd"><h2 id="gcs-h">Stream this game</h2><button class="x" type="button" data-g="close" aria-label="Close">×</button></div>' +
     '<label class="tg"><span><b>Streamer mode</b><br><span class="sm">Room holds up to ' + C.maxStream + ' players instead of 50. After that, people are told it’s full.</span></span><input type="checkbox" data-g="on"' + (s.on ? ' checked' : '') + '></label>' +
+    (s.on ? '<label class="tg"><span><b>New room each game</b><br><span class="sm">When you start the next game, the room gets a new code and everyone is cleared out, so people who missed a spot can jump in.</span></span><input type="checkbox" data-g="fresh"' + (s.fresh ? ' checked' : '') + '></label>' : '') +
     '<div class="box"><div class="lab">OBS link</div><div class="link" id="gcs-link">' + esc(link) + '</div>' +
       '<button class="b main" type="button" data-g="copy">' + (copied ? 'Copied' : 'Copy link') + '</button>' +
       '<div class="sm">' + (signedIn ? 'This is your link. It never changes and always shows the game you’re hosting, so set it up in OBS once.' : 'This link is for this room only. <a href="' + esc(C.account) + '" target="_blank" rel="noopener">Sign in</a> to get a link that never changes.') + '</div>' +
@@ -157,7 +168,7 @@ document.getElementById('gcs-panel').addEventListener('click', function(e){
   var t = e.target.closest('[data-g]'); if (!t) return;
   var g = t.getAttribute('data-g'), id = +t.getAttribute('data-id');
   if (g === 'close') { open = false; draw(); }
-  else if (g === 'on' || g === 'safe') { var o = {}; o[g] = t.checked; setStream(o); }
+  else if (g === 'on' || g === 'safe' || g === 'fresh') { var o = {}; o[g] = t.checked; setStream(o); }
   else if (g === 'full' || g === 'clear') setStream({ look: g });
   else if (g === 'copy') {
     var text = document.getElementById('gcs-link').textContent;

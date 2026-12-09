@@ -274,6 +274,7 @@ class GC_Room {
 			'on'   => ! empty( $st['on'] ),
 			'look' => ( isset( $st['look'] ) && 'clear' === $st['look'] ) ? 'clear' : 'full',
 			'safe' => ! isset( $st['safe'] ) || ! empty( $st['safe'] ),
+			'fresh' => ! empty( $st['fresh'] ), // New code and an empty room for each game, to cycle players.
 		);
 	}
 
@@ -301,6 +302,9 @@ class GC_Room {
 		if ( isset( $args['look'] ) ) {
 			$st['look'] = 'clear' === $args['look'] ? 'clear' : 'full';
 		}
+		if ( isset( $args['fresh'] ) ) {
+			$st['fresh'] = (bool) filter_var( $args['fresh'], FILTER_VALIDATE_BOOLEAN );
+		}
 		if ( isset( $args['safe'] ) ) {
 			$st['safe'] = (bool) filter_var( $args['safe'], FILTER_VALIDATE_BOOLEAN );
 		}
@@ -308,6 +312,58 @@ class GC_Room {
 		self::save( $room );
 		self::unlock( $room['id'] );
 		return true;
+	}
+
+	/**
+	 * Streamer mode with "fresh" on: when the host starts the next game, the room gets a new code
+	 * and everyone is taken out, so people who missed the last game (because it was full) get a
+	 * fair shot. Old phones are told to get the new code from the stream. (Dylan, 2026-12-09)
+	 */
+	public static function clear_players( &$room ) {
+		global $wpdb;
+		if ( ! self::lock( $room['id'] ) ) {
+			return;
+		}
+		$fresh = self::load( $room['code'] );
+		if ( $fresh ) {
+			$room = $fresh;
+		}
+		$wpdb->delete( GC_DB::players(), array( 'room_id' => (int) $room['id'] ) ); // phpcs:ignore
+		$room['s']['cleared'] = self::now_ms();
+		self::save( $room );
+		$old = $room['code'];
+		$new = self::recode( $room );
+		if ( $new ) {
+			set_transient( 'gc_moved_' . $old, $new, 2 * HOUR_IN_SECONDS );
+		}
+		self::unlock( $room['id'] );
+	}
+
+	/** Give a room a new code. Returns it, or '' when none could be made (the room keeps its code). */
+	private static function recode( &$room ) {
+		global $wpdb;
+		$t = GC_DB::rooms();
+		for ( $i = 0; $i < 25; $i++ ) {
+			$code = '';
+			for ( $j = 0; $j < self::CODE_LEN; $j++ ) {
+				$code .= self::LETTERS[ random_int( 0, strlen( self::LETTERS ) - 1 ) ];
+			}
+			$wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE code = %s AND updated < %d", $code, time() - GC_DB::IDLE_SECONDS ) ); // phpcs:ignore
+			$wpdb->suppress_errors( true );
+			$ok = $wpdb->update( $t, array( 'code' => $code ), array( 'id' => (int) $room['id'] ) ); // phpcs:ignore
+			$wpdb->suppress_errors( false );
+			if ( $ok ) {
+				$room['code'] = $code;
+				return $code;
+			}
+		}
+		return '';
+	}
+
+	/** The code a streamer's room moved to, for the overlay (only the overlay asks). */
+	public static function moved_to( $code ) {
+		$code = self::norm_code( $code );
+		return self::valid_code( $code ) ? (string) get_transient( 'gc_moved_' . $code ) : '';
 	}
 
 	/** Host renames a player (a name that shouldn't be on stream). */
