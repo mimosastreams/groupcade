@@ -67,7 +67,7 @@ ok(page.includes('"stream":true') && page.includes('gcs-corner') && page.include
 const tv = await (await fetch(`${site}/tv/${code2}/`)).text();
 ok(tv.includes('"stream":false') && tv.includes('"overlay":false'), '/tv/CODE is unchanged (no overlay)');
 const host = await (await fetch(`${site}/trivia/`)).text();
-ok(host.includes('gcs-btn') && host.includes('GCHooks'), 'game page has the Stream panel');
+ok(host.includes('gcs-obs') && host.includes('gcs-panel') && host.includes('GCHooks'), 'game page has the OBS Source button and panel');
 const badKey = await call('GET', '/stream/0123456789abcdef0123');
 ok(badKey.status === 404, 'unknown permanent key is refused');
 const me = await call('GET', '/me/stream');
