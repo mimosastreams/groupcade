@@ -71,6 +71,8 @@ ok(host.includes('gcs-btn') && host.includes('GCHooks'), 'game page has the Stre
 const badKey = await call('GET', '/stream/0123456789abcdef0123');
 ok(badKey.status === 404, 'unknown permanent key is refused');
 const me = await call('GET', '/me/stream');
+const opt = await call('POST', '/me/streamer', { on: true });
+ok(opt.status === 401 || opt.status === 403, 'opting in as a streamer needs sign-in');
 ok(me.status === 401 || me.status === 403, 'permanent link needs sign-in');
 console.log(failures ? `\n${failures} failed` : '\nall ok');
 process.exit(failures ? 1 : 0);

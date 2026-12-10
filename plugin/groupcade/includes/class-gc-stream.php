@@ -9,7 +9,9 @@
  *                  so the OBS source never has to change.
  *
  * GET  /stream/KEY       { code } of that host's newest live room, or code '' (the overlay asks every few seconds).
- * GET  /me/stream        { url } the signed-in host's permanent link (made on first ask).
+ * GET  /me/stream        { streamer, url } streamer = opted in; url = their permanent link (only once opted in).
+ * POST /me/streamer      on (bool). Opt in (or out) as a streamer. Opting in makes the link. Kept as
+ *                        user meta gc_streamer (time opted in) for later streamer features.
  * POST /me/stream/reset  New key, for a link that leaked. The old link stops working.
  *
  * Room settings (on, look, safe) live in the room state; see GC_Room::stream().
@@ -23,10 +25,18 @@ class GC_Stream {
 
 	const META = 'gc_stream_key';
 
+	/** User meta: when the host opted in as a streamer (Dylan, 2026-12-09: opt in before the OBS link). */
+	const OPT = 'gc_streamer';
+
+	public static function is_streamer( $uid ) {
+		return (int) get_user_meta( (int) $uid, self::OPT, true ) > 0;
+	}
+
 	public static function routes() {
 		$ns = GC_Rest::NS;
 		register_rest_route( $ns, '/stream/(?P<key>[a-f0-9]{20})', array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'current' ), 'permission_callback' => '__return_true' ) );
 		register_rest_route( $ns, '/me/stream', array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'mine' ), 'permission_callback' => array( 'GC_Account_Rest', 'signed_in' ) ) );
+		register_rest_route( $ns, '/me/streamer', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'opt' ), 'permission_callback' => array( 'GC_Account_Rest', 'signed_in_post' ) ) );
 		register_rest_route( $ns, '/me/stream/reset', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'reset' ), 'permission_callback' => array( 'GC_Account_Rest', 'signed_in_post' ) ) );
 	}
 
@@ -75,7 +85,8 @@ class GC_Stream {
 	}
 
 	public static function room_for_key( $key ) {
-		return self::room_for_user( self::user_for_key( $key ) );
+		$uid = self::user_for_key( $key );
+		return self::is_streamer( $uid ) ? self::room_for_user( $uid ) : '';
 	}
 
 	private static function reply( $data ) {
@@ -89,18 +100,42 @@ class GC_Stream {
 
 	public static function current( WP_REST_Request $req ) {
 		$uid = self::user_for_key( (string) $req['key'] );
-		if ( ! $uid ) {
+		if ( ! $uid || ! self::is_streamer( $uid ) ) {
 			return new WP_Error( 'nokey', 'This stream link was turned off. Copy the new one from the Stream panel.', array( 'status' => 404 ) );
 		}
 		return self::reply( array( 'code' => self::room_for_user( $uid ) ) );
 	}
 
+	private static function status( $uid ) {
+		$on = self::is_streamer( $uid );
+		return array(
+			'streamer' => $on,
+			'url'      => $on ? self::url_for_key( self::key_for( $uid ) ) : '',
+		);
+	}
+
 	public static function mine() {
-		return self::reply( array( 'url' => self::url_for_key( self::key_for( GC_Accounts::current_id() ) ) ) );
+		return self::reply( self::status( GC_Accounts::current_id() ) );
+	}
+
+	public static function opt( WP_REST_Request $req ) {
+		$uid = GC_Accounts::current_id();
+		if ( rest_sanitize_boolean( $req->get_param( 'on' ) ) ) {
+			if ( ! self::is_streamer( $uid ) ) {
+				update_user_meta( $uid, self::OPT, time() );
+			}
+		} else {
+			delete_user_meta( $uid, self::OPT );
+		}
+		return self::reply( self::status( $uid ) );
 	}
 
 	public static function reset() {
-		return self::reply( array( 'url' => self::url_for_key( self::key_for( GC_Accounts::current_id(), true ) ) ) );
+		$uid = GC_Accounts::current_id();
+		if ( ! self::is_streamer( $uid ) ) {
+			return new WP_Error( 'notstreamer', 'Turn on streamer first, in My Account.', array( 'status' => 403 ) );
+		}
+		return self::reply( array( 'url' => self::url_for_key( self::key_for( $uid, true ) ) ) );
 	}
 
 	/** The shared overlay and Stream-panel code, added to every game page. */

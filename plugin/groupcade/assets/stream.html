@@ -64,7 +64,7 @@ body.gcs-host #gcs-btn{display:inline-flex}
 var C = {{STREAMCFG}};
 var H = window.GCHooks || {};
 var S = H.S || {};
-var st = null, open = false, myLink = '', linkTried = false, signedIn = false, editing = 0, copied = false;
+var st = null, open = false, myLink = '', linkTried = false, signedIn = false, isStreamer = false, editing = 0, copied = false;
 var body = document.body;
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function get(path){
@@ -120,6 +120,9 @@ if (C.overlay) {
 
 // ------------------------------------------------------------------ host panel
 var btn = null;
+// "Host a stream game now" (My Account > Streamer): the next room this tab makes starts in streamer mode.
+function ss(k, v){ try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch(e){ return null; } }
+if (!C.overlay && /[?&]stream=1(&|$)/.test(location.search)) ss('gc_stream_next', '1');
 function addButton(){
   var top = document.querySelector('.top'); if (!top || btn) return;
   btn = document.createElement('button'); btn.id = 'gcs-btn'; btn.type = 'button';
@@ -130,7 +133,7 @@ function addButton(){
 }
 function loadLink(){
   if (linkTried) return; linkTried = true;
-  get('/me/stream').then(function(r){ myLink = r.url; signedIn = true; draw(); }).catch(function(){ signedIn = false; draw(); });
+  get('/me/stream').then(function(r){ myLink = r.url || ''; signedIn = true; isStreamer = !!r.streamer; draw(); }).catch(function(){ signedIn = false; draw(); });
 }
 function roomLink(){ return C.stream + (S.code || '') + '/'; }
 function draw(){
@@ -146,7 +149,9 @@ function draw(){
     (s.on ? '<label class="tg"><span><b>New room each game</b><br><span class="sm">When you start the next game, the room gets a new code and everyone is cleared out, so people who missed a spot can jump in.</span></span><input type="checkbox" data-g="fresh"' + (s.fresh ? ' checked' : '') + '></label>' : '') +
     '<div class="box"><div class="lab">OBS link</div><div class="link" id="gcs-link">' + esc(link) + '</div>' +
       '<button class="b main" type="button" data-g="copy">' + (copied ? 'Copied' : 'Copy link') + '</button>' +
-      '<div class="sm">' + (signedIn ? 'This is your link. It never changes and always shows the game you’re hosting, so set it up in OBS once.' : 'This link is for this room only. <a href="' + esc(C.account) + '" target="_blank" rel="noopener">Sign in</a> to get a link that never changes.') + '</div>' +
+      '<div class="sm">' + (isStreamer ? 'This is your link. It never changes and always shows the game you’re hosting, so set it up in OBS once.'
+        : signedIn ? 'This link is for this room only. <button class="b" type="button" data-g="optin" style="min-height:36px;margin-top:4px">Streamer? Click here to get your OBS link</button>'
+        : 'This link is for this room only. <a href="' + esc(C.account) + '" target="_blank" rel="noopener">Sign in</a> to get a link that never changes.') + '</div>' +
       '<div class="sm">In OBS: Sources, +, Browser. Paste the link and set the size to 1920 × 1080.</div></div>' +
     '<div class="lab">Look</div><div class="seg"><button type="button" class="b' + (s.look !== 'clear' ? ' sel' : '') + '" data-g="full">Full scene</button><button type="button" class="b' + (s.look === 'clear' ? ' sel' : '') + '" data-g="clear">Transparent</button></div>' +
     '<label class="tg"><span><b>Stream-safe</b><br><span class="sm">Stars out swears on the stream. Phones still show what people typed. Slurs are always blocked.</span></span><input type="checkbox" data-g="safe"' + (s.safe ? ' checked' : '') + '></label>' +
@@ -155,7 +160,7 @@ function draw(){
       if (editing === x.id) return '<div class="pr"><input id="gcs-ren" maxlength="16" value="' + esc(x.name) + '" aria-label="New name"><button class="b" type="button" data-g="save" data-id="' + x.id + '">Save</button></div>';
       return '<div class="pr"><b>' + esc(x.name) + '</b><button class="b" type="button" data-g="ren" data-id="' + x.id + '">Rename</button><button class="b red" type="button" data-g="kick" data-id="' + x.id + '">Kick</button></div>';
     }).join('') : '<div class="sm">Nobody has joined yet.</div>') + '</div>' +
-    (signedIn ? '<button class="b" type="button" data-g="reset">Make a new OBS link</button><div class="sm">Only if your link got out. The old one stops working.</div>' : '');
+    (isStreamer ? '<button class="b" type="button" data-g="reset">Make a new OBS link</button><div class="sm">Only if your link got out. The old one stops working.</div>' : '');
   var sheet = document.getElementById('gcs-sheet');
   var keepScroll = sheet.querySelector('.ppl') ? sheet.querySelector('.ppl').scrollTop : 0;
   sheet.innerHTML = h;
@@ -179,6 +184,7 @@ document.getElementById('gcs-panel').addEventListener('click', function(e){
   else if (g === 'kick') { if (H.hostDo) H.hostDo('kick', { player: id }); }
   else if (g === 'ren') { editing = id; draw(); }
   else if (g === 'save') { var v = (document.getElementById('gcs-ren') || {}).value || ''; editing = 0; if (H.hostDo) H.hostDo('rename', { player: id, name: v }); draw(); }
+  else if (g === 'optin') { post('/me/streamer', { on: true }).then(function(r){ isStreamer = !!r.streamer; myLink = r.url || ''; draw(); }).catch(function(){}); }
   else if (g === 'reset') { post('/me/stream/reset').then(function(r){ myLink = r.url; draw(); }).catch(function(){}); }
 });
 document.getElementById('gcs-panel').addEventListener('keydown', function(e){
@@ -207,6 +213,11 @@ window.GCStream = {
     var host = S.mode === 'host';
     body.classList.toggle('gcs-host', host);
     if (host) { addButton(); if (btn) btn.classList.toggle('on', !!(s.stream && s.stream.on)); }
+    if (host && ss('gc_stream_next') && s.phase === 'lobby') {
+      ss('gc_stream_next', null);
+      if (!(s.stream && s.stream.on) && H.hostDo) H.hostDo('stream', { on: true });
+      open = true;
+    }
     else if (open) { open = false; }
     if (open && !editing) draw();
   }
