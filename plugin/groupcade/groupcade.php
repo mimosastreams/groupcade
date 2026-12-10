@@ -31,6 +31,7 @@ require_once GC_DIR . 'includes/class-gc-fast.php';
 require_once GC_DIR . 'includes/class-gc-jwt.php';
 require_once GC_DIR . 'includes/class-gc-accounts.php';
 require_once GC_DIR . 'includes/class-gc-auth.php';
+require_once GC_DIR . 'includes/class-gc-mail.php';
 require_once GC_DIR . 'includes/class-gc-packs.php';
 require_once GC_DIR . 'includes/class-gc-account-rest.php';
 require_once GC_DIR . 'includes/class-gc-account-page.php';
