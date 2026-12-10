@@ -18,6 +18,7 @@ class GC_Accounts {
 
 	const ROLE         = 'gc_host';
 	const COOKIE       = 'gc_session';
+	const HINT         = 'gc_in';
 	const SESSION_DAYS = 90;
 	const CODE_MINUTES = 10;
 	const CODE_TRIES   = 5;
@@ -194,6 +195,32 @@ class GC_Accounts {
 		self::$me = false;
 	}
 
+	/**
+	 * Signed in to WordPress (an admin, or a host) but not to Groupcade on this browser:
+	 * give the browser a Groupcade session for that same user, so hosting, My Account and
+	 * the top bar see you as signed in. Runs on page loads only; REST can't see the WP
+	 * login cookie without a nonce, so the session cookie is what carries over.
+	 */
+	public static function wp_bridge() {
+		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || headers_sent() ) {
+			return;
+		}
+		if ( 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! is_user_logged_in() || self::current() ) { // phpcs:ignore
+			return;
+		}
+		$uid = get_current_user_id();
+		if ( ! self::is_host( $uid ) && ! user_can( $uid, 'manage_options' ) ) {
+			return;
+		}
+		if ( ! get_option( 'gc_paid_launch' ) && 'free' === self::plan( $uid ) ) {
+			self::grant( $uid, 'founding', 'wordpress' );
+		}
+		$tok = self::start_session( $uid, 'Website (WordPress sign-in)' );
+		self::set_cookie( $tok );
+		$_COOKIE[ self::COOKIE ] = $tok;
+		self::forget();
+	}
+
 	public static function start_session( $user_id, $device ) {
 		global $wpdb;
 		$tok = bin2hex( random_bytes( 32 ) );
@@ -237,6 +264,28 @@ class GC_Accounts {
 				'path'     => '/',
 				'secure'   => is_ssl(),
 				'httponly' => true,
+				'samesite' => 'Lax',
+			)
+		);
+		self::set_hint( (bool) $tok );
+	}
+
+	/**
+	 * A readable "signed in" hint (no secret in it) so cached pages can show
+	 * "My Account" instead of "Sign in" in the top bar without asking the server.
+	 */
+	public static function set_hint( $on ) {
+		if ( headers_sent() ) {
+			return;
+		}
+		setcookie(
+			self::HINT,
+			$on ? '1' : '',
+			array(
+				'expires'  => $on ? time() + self::SESSION_DAYS * DAY_IN_SECONDS : time() - YEAR_IN_SECONDS,
+				'path'     => '/',
+				'secure'   => is_ssl(),
+				'httponly' => false,
 				'samesite' => 'Lax',
 			)
 		);
@@ -385,6 +434,9 @@ class GC_Accounts {
 		}
 		$ways = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT provider FROM ' . self::identities() . ' WHERE user_id = %d', (int) $uid ) ); // phpcs:ignore
 		$mail = (string) get_user_meta( $uid, 'gc_email', true );
+		if ( '' === $mail ) {
+			$mail = (string) $u->user_email; // Signed in through WordPress (an admin).
+		}
 		return array(
 			'id'       => (int) $uid,
 			'name'     => $u->display_name,
