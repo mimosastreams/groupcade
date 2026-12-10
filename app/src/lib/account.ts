@@ -1,5 +1,5 @@
 // Optional host account. Hosts can sign in with Apple, Google or an emailed code to save their
-// setup, game history and question packs. Players never sign in, and hosting works without it.
+// setup, game history and question packs; players can sign in to save their stats. Optional.
 // The session token lives in the phone's secure storage and goes with every API call.
 import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';

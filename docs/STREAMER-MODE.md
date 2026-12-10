@@ -27,3 +27,7 @@ The overlay is display-only. The streamer runs the game from their phone, anothe
 - Players in a streamer-mode room poll half as often (200 phones instead of 50).
 - No stream delay setting: every phone shows the question, so viewers on a delay still answer in time.
 - Test: `node plugin/tests/stream-smoke.mjs http://127.0.0.1:8899` (about 55 joins from one IP; the join limit is 80 per 10 min).
+
+## Player stats and the overlay leaderboard (1.15.0)
+
+Players who join signed in are saved per game, and streamers get "Your stream players" on My Account and an optional top 5 on the overlay end screen. See [PLAYER-STATS.md](PLAYER-STATS.md).

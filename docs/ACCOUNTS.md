@@ -86,3 +86,7 @@ sign-in at groupcade.com/account/ with your own address.
 keys; never put it on the real site):
 
     node plugin/tests/accounts-smoke.mjs http://127.0.0.1:8899 /path/to/site/wp-content
+
+## Players can sign in too (1.15.0)
+
+The same accounts can play: a signed-in player joins under their username and their results are saved. See [PLAYER-STATS.md](PLAYER-STATS.md).
