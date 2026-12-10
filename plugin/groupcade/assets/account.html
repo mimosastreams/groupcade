@@ -77,6 +77,10 @@ label{display:block;font-weight:800;margin:0 0 6px}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:700}
 .check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent)}
 details summary{cursor:pointer;font-weight:800}
+.tabs{display:flex;gap:6px;background:#fff;border:var(--bw) solid var(--ink);border-radius:999px;padding:5px}
+.tabs a{flex:1;text-align:center;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:999px;font-weight:800;color:var(--ink);text-decoration:none;font-size:16px}
+.tabs a.on{background:var(--ink);color:#fff}
+.tabs a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .seg button{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:5px 12px;font-weight:800;font-size:14px;min-height:38px}
 .seg button.on{background:var(--ink);color:#fff}
@@ -85,6 +89,7 @@ details summary{cursor:pointer;font-weight:800}
 .tbl th{text-align:left;font-size:13px;color:var(--mist);font-weight:800;padding:6px;border-bottom:2px solid var(--ink);white-space:nowrap}
 .tbl td{padding:7px 6px;border-bottom:1px solid var(--soft);white-space:nowrap}
 .tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:440px){.tbl table{font-size:14px}.tbl th,.tbl td{padding:6px 3px}}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tiles div{border:2px solid var(--ink);border-radius:16px;padding:10px;text-align:center;background:var(--gold-t)}
 .tiles b{display:block;font-family:var(--display);font-size:30px;line-height:1}
@@ -105,6 +110,11 @@ var S = { user: null, view: 'home', err: '', note: '', busy: false, email: '', c
 // A player who tapped "Sign in" on a game's join or end screen: send them back once they're in.
 var NEXT = /^\/[^\/]/.test(Q.get('next') || '') ? Q.get('next') : '';
 var PLAYER = Q.get('for') === 'player' && NEXT;
+// Tabs (Dylan 2026-12-10): Account, Stats, Streamer. The tab is in the hash (#stats, #streamer).
+var TABS = [['account', 'Account'], ['stats', 'Stats'], ['streamer', 'Streamer']];
+function hashTab(){ var h = location.hash.replace('#', ''); return h === 'stats' || h === 'streamer' ? h : 'account'; }
+S.tab = hashTab();
+window.addEventListener('hashchange', function(){ S.tab = hashTab(); if (S.user && S.user.username && S.view === 'home') { draw(); scrollTo(0, 0); } });
 document.getElementById('home').href = CFG.site;
 if (CFG.privacy) document.getElementById('privacy').innerHTML = '<a href="' + esc(CFG.privacy) + '">Privacy</a>';
 
@@ -246,13 +256,17 @@ function vPickName(){
 function vHome(){
   var u = S.user, next = Q.get('next');
   var backLink = next && /^\/[^\/]/.test(next) ? '<a class="btn go wide" href="' + esc(next) + '">Back to your game</a>' : '';
-  var h = (S.note ? '<div class="banner good">' + esc(S.note) + '</div>' : '') + backLink +
+  var tabs = '<nav class="tabs" role="tablist">' + TABS.map(function(t){ return '<a role="tab" href="#' + (t[0] === 'account' ? '' : t[0]) + '" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</nav>';
+  var top = (S.note ? '<div class="banner good">' + esc(S.note) + '</div>' : '') + backLink + tabs;
+  if (S.tab === 'stats') return top + (vStats() || '<div class="card center muted">Loading\u2026</div>');
+  if (S.tab === 'streamer') return top + (vStream() || '<div class="card center muted">Loading\u2026</div>');
+  var h = top +
     '<div class="card stack"><div class="row"><h1 style="flex:1">Hi, ' + esc(u.name) + '</h1>' + (u.founding ? '<span class="tag" title="You signed up before paid plans. Thanks for being early.">Founding member</span>' : '') + '</div>' +
       '<p class="muted small">' + (u.email && !u.relay ? esc(u.email) + ' · ' : '') + 'Signed in with ' + esc((u.via && u.via.length) ? viaTxt(u.via) : 'WordPress') + '</p>' +
       '<form id="namef" class="stack" style="gap:6px"><label for="nm" style="margin:0">Username</label><div class="row"><input id="nm" class="field" style="flex:1;min-width:180px" maxlength="20" autocapitalize="off" autocomplete="username" spellcheck="false" value="' + esc(u.username) + '"><button class="btn sm">Save</button></div><p id="unote" class="small muted">Only you have this name. Letters, numbers or _.</p></form>' +
       '<label class="check"><input type="checkbox" id="news"' + (u.news ? ' checked' : '') + (u.email ? '' : ' disabled') + '> <span>Email me when a new game comes out' + (u.email ? '' : ' <span class="muted small">(needs an email on your account)</span>') + '</span></label>' +
       '<div class="err" role="alert">' + esc(S.err) + '</div></div>';
-  h += vStream() + vStats() + vHistory() + vPacks();
+  h += vHistory() + vPacks();
   h += '<div class="card flat stack"><h3>Account</h3><div class="row"><button class="btn sm" data-act="logout">Sign out</button><button class="btn sm ghost" data-act="logoutall">Sign out everywhere</button><span class="sp"></span><button class="btn sm danger" data-act="del">Delete account</button></div></div>';
   return h;
 }
@@ -269,7 +283,7 @@ function vStream(){
     '<div class="field" style="background:#fff;font-weight:700;font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all" id="obsl">' + (link ? esc(link) : 'Loading\u2026') + '</div>' +
     '<div class="row"><button class="btn sm dark" data-act="copyobs"' + (link ? '' : ' disabled') + '>' + (S.obsCopied ? 'Copied' : 'Copy OBS link') + '</button><span class="muted small">In OBS: Sources, +, Browser. Paste it and set the size to 1920 \u00d7 1080.</span></div>' +
     '<a class="btn go wide" href="' + esc(CFG.site + 'host/?stream=1') + '">Host a stream game now</a>' +
-    '<p class="muted small">Streamer mode lets up to 200 people in, stars out swears on stream, and can give each game a fresh room. Change it any time from the Stream button while you host.</p>' +
+    '<p class="muted small">Streamer mode lets up to 200 people in, stars out swears on stream, and can give each game a fresh room. Change it any time from the OBS Source button while you host.</p>' +
     '</div>' + vStreamPlayers() + '<div class="card gold stack">' +
     '<button class="btn sm ghost" data-act="resetobs" style="align-self:flex-start">Make a new OBS link</button><p class="muted small" style="margin-top:-4px">Only if your link got out. The old one stops working.</p>' +
     '<button class="btn sm ghost" data-act="optout" style="align-self:flex-start">I\u2019m not a streamer</button>' +
@@ -289,7 +303,7 @@ function vStreamPlayers(){
     var rows = r.players.filter(function(p){ return !find || p.name.toLowerCase().indexOf(find) >= 0; });
     if (!r.players.length) body = '<p class="muted">' + (S.spPeriod === 'stream' && !r.live ? 'No stream going right now. Players show up here as soon as a stream game ends.' : 'Nobody yet. When people join your stream games signed in, they show up here with their wins.') + '</p>';
     else body = '<input id="spf" class="field" placeholder="Find a player" value="' + esc(S.spFind) + '" autocomplete="off" style="min-height:42px;font-size:16px">' +
-      '<div class="tbl"><table><thead><tr><th class="n">#</th><th>Player</th><th class="n">Games</th><th class="n">Wins</th><th class="n">Top 3</th><th>Last played</th></tr></thead><tbody>' +
+      '<div class="tbl"><table><thead><tr><th class="n">#</th><th>Player</th><th class="n">Games</th><th class="n">Wins</th><th class="n">Top 3</th><th>Last</th></tr></thead><tbody>' +
       rows.map(function(p){ return '<tr><td class="n">' + (r.players.indexOf(p) + 1) + '</td><td><b>' + esc(p.name) + '</b></td><td class="n">' + p.games + '</td><td class="n">' + p.wins + '</td><td class="n">' + p.top3 + '</td><td>' + esc(day(p.last)) + '</td></tr>'; }).join('') +
       '</tbody></table></div>' +
       '<div class="row"><button class="btn sm" data-act="copycsv">' + (S.csvCopied ? 'Copied' : 'Copy as CSV') + '</button><span class="muted small">Ranked by wins, then top-3 finishes.</span></div>';
@@ -438,6 +452,11 @@ function wire(){
   app.querySelectorAll('[data-open]').forEach(function(b){ b.onclick = function(){ openPack(b.getAttribute('data-open')); }; });
   app.querySelectorAll('[data-delq]').forEach(function(b){ b.onclick = function(){ S.pack.questions.splice(+b.getAttribute('data-delq'), 1); S.dirty = true; draw(); }; });
   app.querySelectorAll('[data-act]').forEach(function(b){ b.onclick = function(){ act(b.getAttribute('data-act')); }; });
+  app.querySelectorAll('[data-tab]').forEach(function(b){ b.onclick = function(e){
+    e.preventDefault(); S.tab = b.getAttribute('data-tab'); S.note = '';
+    try { history.replaceState(null, '', location.pathname + location.search + (S.tab === 'account' ? '' : '#' + S.tab)); } catch(x){}
+    draw();
+  }; });
   app.querySelectorAll('[data-sp]').forEach(function(b){ b.onclick = function(){ S.spPeriod = b.getAttribute('data-sp'); S.sp = null; draw(); loadPlayers(); }; });
   if ((f = document.getElementById('spg'))) f.onchange = function(){ S.spGame = this.value; loadPlayers(); };
   if ((f = document.getElementById('spf'))) f.oninput = function(){
@@ -455,7 +474,7 @@ function act(a){
   }
   if (a === 'optin' || a === 'optout') {
     if (a === 'optout' && !confirm('Turn off streamer? Your OBS link stops working until you turn it back on.')) return;
-    return api('POST', '/me/streamer', { on: a === 'optin' }).then(function(r){ S.streamer = r.streamer; S.obs = r.url; S.note = r.streamer ? 'You\u2019re set up as a streamer. Here\u2019s your OBS link.' : ''; draw(); }).catch(fail);
+    return api('POST', '/me/streamer', { on: a === 'optin' }).then(function(r){ S.streamer = r.streamer; S.obs = r.url; S.note = r.streamer ? 'You\u2019re set up as a streamer. Here\u2019s your OBS link.' : ''; draw(); if (r.streamer) loadPlayers(); }).catch(fail);
   }
   if (a === 'resetobs') {
     if (!confirm('Make a new OBS link? The old one stops working, so you\u2019ll need to paste the new one into OBS.')) return;
