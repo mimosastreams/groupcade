@@ -57,6 +57,12 @@ export function TvCard({ code, compact }: { code: string; compact?: boolean }) {
           onPress={cast.toggle}
         />
       ) : null}
+      {cast.supported && !castFound && !compact ? (
+        <P muted small>
+          Chromecast or Google TV: put this {ios ? 'iPhone' : 'phone'} on the same Wi-Fi as the TV and a Cast button shows up here.
+          {ios ? ' If your iPhone asks to find devices on your network, tap Allow.' : ''}
+        </P>
+      ) : null}
       {screen.supported && ios ? (
         <P muted small>
           Apple TV or AirPlay TV: open Control Center, tap Screen Mirroring and pick it. The TV gets the big game screen, not a copy of your phone.
