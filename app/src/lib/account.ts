@@ -147,7 +147,7 @@ export async function refreshUser() {
   }
 }
 
-export async function updateUser(p: { name?: string; news?: boolean }) {
+export async function updateUser(p: { username?: string; news?: boolean }) {
   const r = await accountApi.update(p);
   set({ user: r.user });
 }

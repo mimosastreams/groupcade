@@ -420,6 +420,84 @@ class GC_Accounts {
 		return $p ? (string) $p : 'free';
 	}
 
+	// ------------------------------------------------------------------ usernames
+
+	const USERNAME_META = 'gc_username'; // Lowercase copy, for the uniqueness check.
+	const RESERVED      = array( 'admin', 'administrator', 'groupcade', 'support', 'help', 'staff', 'mod', 'moderator', 'official', 'team', 'root', 'system', 'host', 'hello', 'everyone', 'here', 'null', 'undefined', 'anonymous', 'guest', 'stream', 'streamer', 'account', 'api', 'www' );
+
+	/** The host's username as they typed it, or '' if they haven't picked one. */
+	public static function username( $uid ) {
+		$lc = (string) get_user_meta( (int) $uid, self::USERNAME_META, true );
+		if ( '' === $lc ) {
+			return '';
+		}
+		$u = get_userdata( (int) $uid );
+		return ( $u && strtolower( $u->display_name ) === $lc ) ? $u->display_name : $lc;
+	}
+
+	/** A starting suggestion from their current name, free to take, or ''. */
+	public static function suggest_username( $uid ) {
+		$u    = get_userdata( (int) $uid );
+		$base = $u ? preg_replace( '/[^A-Za-z0-9_]/', '', remove_accents( (string) $u->display_name ) ) : '';
+		if ( strlen( $base ) < 3 || 'Host' === $base ) {
+			$m    = (string) get_user_meta( (int) $uid, 'gc_email', true );
+			$base = preg_replace( '/[^A-Za-z0-9_]/', '', (string) strtok( $m ? $m : ( $u ? $u->user_email : '' ), '@' ) );
+		}
+		$base = substr( (string) $base, 0, 16 );
+		if ( strlen( $base ) < 3 ) {
+			return '';
+		}
+		for ( $i = 0; $i < 20; $i++ ) {
+			$try = 0 === $i ? $base : $base . wp_rand( 10, 9999 );
+			if ( true === self::check_username( $try, $uid ) ) {
+				return $try;
+			}
+		}
+		return '';
+	}
+
+	/** @return true|WP_Error */
+	public static function check_username( $name, $uid = 0 ) {
+		$name = trim( (string) $name );
+		if ( ! preg_match( '/^[A-Za-z0-9_]{3,20}$/', $name ) ) {
+			return new WP_Error( 'username', 'Usernames are 3 to 20 letters, numbers or _ (no spaces).', array( 'status' => 400 ) );
+		}
+		$lc = strtolower( $name );
+		if ( GC_Filter::blocked( $name ) || ( in_array( $lc, self::RESERVED, true ) && ! user_can( (int) $uid, 'manage_options' ) ) ) {
+			return new WP_Error( 'username', 'That username isn\'t allowed. Pick another.', array( 'status' => 400 ) );
+		}
+		$ids = get_users( array( 'meta_key' => self::USERNAME_META, 'meta_value' => $lc, 'fields' => 'ID', 'number' => 2 ) ); // phpcs:ignore
+		foreach ( $ids as $id ) {
+			if ( (int) $id !== (int) $uid ) {
+				return new WP_Error( 'taken', 'That username is taken. Try another.', array( 'status' => 409 ) );
+			}
+		}
+		return true;
+	}
+
+	/** @return true|WP_Error */
+	public static function set_username( $uid, $name ) {
+		$name = trim( (string) $name );
+		$ok   = self::check_username( $name, $uid );
+		if ( is_wp_error( $ok ) ) {
+			return $ok;
+		}
+		$lc = strtolower( $name );
+		update_user_meta( (int) $uid, self::USERNAME_META, $lc );
+		// Two people saving the same name at the same moment: the later one loses.
+		$ids = get_users( array( 'meta_key' => self::USERNAME_META, 'meta_value' => $lc, 'fields' => 'ID', 'orderby' => 'ID', 'number' => 5 ) ); // phpcs:ignore
+		if ( count( $ids ) > 1 ) {
+			global $wpdb;
+			$first = (int) $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s AND meta_value = %s ORDER BY umeta_id ASC LIMIT 1", self::USERNAME_META, $lc ) ); // phpcs:ignore
+			if ( $first !== (int) $uid ) {
+				delete_user_meta( (int) $uid, self::USERNAME_META );
+				return new WP_Error( 'taken', 'That username is taken. Try another.', array( 'status' => 409 ) );
+			}
+		}
+		wp_update_user( array( 'ID' => (int) $uid, 'display_name' => $name, 'nickname' => $name ) );
+		return true;
+	}
+
 	public static function clean_name( $raw ) {
 		$n = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $raw ) ) );
 		return GC_Filter::blocked( $n ) ? '' : mb_substr( $n, 0, 40 );
@@ -440,6 +518,8 @@ class GC_Accounts {
 		return array(
 			'id'       => (int) $uid,
 			'name'     => $u->display_name,
+			'username' => self::username( $uid ),
+			'suggest'  => '' === self::username( $uid ) ? self::suggest_username( $uid ) : '',
 			'email'    => $mail,
 			'relay'    => false !== strpos( $mail, 'privaterelay.appleid.com' ),
 			'news'     => '1' === get_user_meta( $uid, 'gc_news', true ),

@@ -196,6 +196,10 @@ export type ScribbleState = BaseState & {
 export type User = {
   id: number;
   name: string;
+  /** Unique, required for accounts. '' until they pick one. */
+  username?: string;
+  /** A free username to start from, while username is ''. */
+  suggest?: string;
   email: string;
   relay: boolean;
   news: boolean;
@@ -240,10 +244,11 @@ export const accountApi = {
   emailVerify: (email: string, code: string, device?: string) => call<SignedIn>('POST', '/auth/email/verify', { email, code, device }),
   logout: (all = false) => call<{ ok: boolean }>('POST', '/auth/logout', { all }),
   me: () => call<{ user: User | null }>('GET', '/me'),
-  update: (p: { name?: string; news?: boolean }) => call<{ user: User }>('POST', '/me', p),
+  update: (p: { username?: string; news?: boolean }) => call<{ user: User }>('POST', '/me', p),
   remove: () => call<{ ok: boolean }>('POST', '/me/delete', {}),
   prefs: <T>(game: string) => call<{ settings: T | null }>('GET', `/me/prefs?game=${encodeURIComponent(game)}`),
   savePrefs: (game: string, settings: object) => call<{ settings: object }>('POST', '/me/prefs', { game, settings }),
+  usernameCheck: (u: string) => call<{ ok: boolean; error?: string }>('GET', `/me/username?u=${encodeURIComponent(u)}`),
   history: () => call<History>('GET', '/me/history'),
   packs: () => call<{ packs: PackSummary[]; max: number; maxQuestions: number }>('GET', '/me/packs'),
   pack: (id: number) => call<{ pack: Pack }>('GET', `/me/packs/${id}`),

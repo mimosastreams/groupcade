@@ -11,7 +11,8 @@
  * POST /auth/email/verify       email, code, device?, web?
  * POST /auth/logout             all? (every device)
  * GET  /me                      { user } (user is null when signed out)
- * POST /me                      name?, news?
+ * POST /me                      username? (alias: name), news?
+ * GET  /me/username?u=NAME      {ok} or {ok:false, error}: is that username free and allowed
  * POST /me/delete               Deletes the account and everything in it.
  * GET  /me/prefs?game=trivia    Saved settings for a game.
  * POST /me/prefs                game, settings
@@ -48,6 +49,7 @@ class GC_Account_Rest {
 		$r( '/me', 'GET', 'me', $open );
 		$r( '/me', 'POST', 'update', $mep );
 		$r( '/me/delete', 'POST', 'delete', $mep );
+		$r( '/me/username', 'GET', 'username_check', $me );
 		$r( '/me/prefs', 'GET', 'prefs', $me );
 		$r( '/me/prefs', 'POST', 'save_prefs', $mep );
 		$r( '/me/history', 'GET', 'history', $me );
@@ -152,12 +154,16 @@ class GC_Account_Rest {
 
 	public static function update( WP_REST_Request $req ) {
 		$uid = GC_Accounts::current_id();
-		if ( null !== $req->get_param( 'name' ) ) {
-			$name = GC_Accounts::clean_name( $req->get_param( 'name' ) );
-			if ( '' === $name ) {
-				return new WP_Error( 'name', 'Type a name.', array( 'status' => 400 ) );
+		// The account's name is its username: unique, required. Older apps still send it as 'name'.
+		$un = $req->get_param( 'username' );
+		if ( null === $un ) {
+			$un = $req->get_param( 'name' );
+		}
+		if ( null !== $un ) {
+			$res = GC_Accounts::set_username( $uid, (string) $un );
+			if ( is_wp_error( $res ) ) {
+				return $res;
 			}
-			wp_update_user( array( 'ID' => $uid, 'display_name' => $name, 'nickname' => $name ) );
 		}
 		if ( null !== $req->get_param( 'news' ) ) {
 			$on = rest_sanitize_boolean( $req->get_param( 'news' ) );
@@ -165,6 +171,12 @@ class GC_Account_Rest {
 			update_user_meta( $uid, 'gc_news_at', time() );
 		}
 		return self::reply( array( 'user' => GC_Accounts::profile( $uid ) ) );
+	}
+
+	/** GET /me/username?u=NAME: {ok:true} or {ok:false, error}. For checking as they type. */
+	public static function username_check( WP_REST_Request $req ) {
+		$ok = GC_Accounts::check_username( (string) $req->get_param( 'u' ), GC_Accounts::current_id() );
+		return self::reply( is_wp_error( $ok ) ? array( 'ok' => false, 'error' => $ok->get_error_message() ) : array( 'ok' => true ) );
 	}
 
 	public static function delete() {
