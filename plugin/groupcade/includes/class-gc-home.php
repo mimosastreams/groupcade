@@ -281,7 +281,12 @@ class GC_Home {
 			. ( '' === trim( (string) self::get( 'pick_app' ) ) ? ''
 				: '<div class="pickapps"><p>' . self::t( 'pick_app' ) . '</p><div class="apps">' . self::apps( false ) . '</div></div>' )
 			. '<p class="pickjoin">' . self::t( 'pick_join' ) . ' <a href="' . esc_url( home_url( '/' ) ) . '">' . self::t( 'pick_join_link' ) . '</a></p>'
-			. '</div></section>';
+			. '</div></section>'
+			// "Host a stream game now" (My Account) opens /host/?stream=1: carry that to the game page,
+			// where the room starts in streamer mode (assets/stream.html).
+			. '<script>(function(){if(!/[?&]stream=1(&|$)/.test(location.search))return;'
+			. 'var h=document.querySelector(".pickpage h1");if(h)h.textContent="Pick a game to stream";'
+			. 'document.querySelectorAll(".shelf a[href]").forEach(function(a){if(a.host===location.host&&a.href.indexOf("stream=1")<0)a.href+=(a.href.indexOf("?")<0?"?":"&")+"stream=1";});})();</script>';
 		return self::shell_html( (string) self::get( 'pick_title' ), $main, '', self::host_url(), true );
 	}
 

@@ -13,6 +13,8 @@ A streamer adds one OBS Browser Source and their chat plays along from their pho
 6. **New room each game** (off by default, only with Streamer mode on): when the host starts the next game, the room gets a new code and is emptied, so people who missed a spot get a fair shot. Old phones are told to get the new code from the stream; the overlay and the host's screen follow the new code on their own.
 7. Kick or rename anyone from the same panel, at any point in the game.
 
+My Account has a **Streamer?** card: the permanent OBS link (copy, make a new one) and **Host a stream game now**, which opens the game picker (/host/?stream=1); the room it makes starts in streamer mode with the Stream panel open.
+
 The Stream button is on the web host screen. The iPhone/Android app's host screen is native and doesn't have it yet (it needs an app update); streamers host from a browser.
 
 The overlay is display-only. The streamer runs the game from their phone, another tab or the app.

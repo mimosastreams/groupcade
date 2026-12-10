@@ -120,6 +120,9 @@ if (C.overlay) {
 
 // ------------------------------------------------------------------ host panel
 var btn = null;
+// "Host a stream game now" (My Account > Streamer): the next room this tab makes starts in streamer mode.
+function ss(k, v){ try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch(e){ return null; } }
+if (!C.overlay && /[?&]stream=1(&|$)/.test(location.search)) ss('gc_stream_next', '1');
 function addButton(){
   var top = document.querySelector('.top'); if (!top || btn) return;
   btn = document.createElement('button'); btn.id = 'gcs-btn'; btn.type = 'button';
@@ -207,6 +210,11 @@ window.GCStream = {
     var host = S.mode === 'host';
     body.classList.toggle('gcs-host', host);
     if (host) { addButton(); if (btn) btn.classList.toggle('on', !!(s.stream && s.stream.on)); }
+    if (host && ss('gc_stream_next') && s.phase === 'lobby') {
+      ss('gc_stream_next', null);
+      if (!(s.stream && s.stream.on) && H.hostDo) H.hostDo('stream', { on: true });
+      open = true;
+    }
     else if (open) { open = false; }
     if (open && !editing) draw();
   }
