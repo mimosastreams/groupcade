@@ -177,6 +177,7 @@ function draw(){
   if (!S.user) h = vSignIn();
   else if (S.view === 'pack') h = vPack();
   else if (S.view === 'delete') h = vDelete();
+  else if (!S.user.username) h = vPickName();
   else h = vHome();
   // Keep what the host was typing in the add-a-question form across redraws (saves redraw the page).
   var keep = {};
@@ -209,13 +210,23 @@ function vSignIn(){
     '<p class="small muted center">By signing in you agree that we keep your name, email and what you save here, so we can show it back to you. You can delete it all at any time.</p>';
 }
 
+// Accounts must have a unique username before anything else (Dylan, 2026-12-09).
+function vPickName(){
+  var u = S.user;
+  return '<div class="card mint stack"><h1>Pick a username</h1><p class="muted">This is your name on Groupcade. Nobody else can have it. Use 3 to 20 letters, numbers or _.</p>' +
+    '<form id="namef" class="stack"><label for="nm" style="margin:0">Username</label><input id="nm" class="field" maxlength="20" autocapitalize="off" autocomplete="username" spellcheck="false" autofocus value="' + esc(u.suggest || '') + '">' +
+    '<p id="unote" class="small muted">' + (u.suggest ? 'That one is free.' : '&nbsp;') + '</p>' +
+    '<button class="btn dark wide">Save username</button></form><div class="err" role="alert">' + esc(S.err) + '</div></div>' +
+    '<div class="card flat stack"><div class="row"><button class="btn sm" data-act="logout">Sign out</button><span class="sp"></span><button class="btn sm danger" data-act="del">Delete account</button></div></div>';
+}
+
 function vHome(){
   var u = S.user, next = Q.get('next');
   var backLink = next && /^\/[^\/]/.test(next) ? '<a class="btn go wide" href="' + esc(next) + '">Back to your game</a>' : '';
   var h = (S.note ? '<div class="banner good">' + esc(S.note) + '</div>' : '') + backLink +
     '<div class="card stack"><div class="row"><h1 style="flex:1">Hi, ' + esc(u.name) + '</h1>' + (u.founding ? '<span class="tag" title="You signed up before paid plans. Thanks for being early.">Founding member</span>' : '') + '</div>' +
       '<p class="muted small">' + (u.email && !u.relay ? esc(u.email) + ' · ' : '') + 'Signed in with ' + esc((u.via && u.via.length) ? viaTxt(u.via) : 'WordPress') + '</p>' +
-      '<form id="namef" class="row"><input id="nm" class="field" style="flex:1;min-width:180px" maxlength="40" value="' + esc(u.name) + '" aria-label="Your name"><button class="btn sm">Save name</button></form>' +
+      '<form id="namef" class="stack" style="gap:6px"><label for="nm" style="margin:0">Username</label><div class="row"><input id="nm" class="field" style="flex:1;min-width:180px" maxlength="20" autocapitalize="off" autocomplete="username" spellcheck="false" value="' + esc(u.username) + '"><button class="btn sm">Save</button></div><p id="unote" class="small muted">Only you have this name. Letters, numbers or _.</p></form>' +
       '<label class="check"><input type="checkbox" id="news"' + (u.news ? ' checked' : '') + (u.email ? '' : ' disabled') + '> <span>Email me when a new game comes out' + (u.email ? '' : ' <span class="muted small">(needs an email on your account)</span>') + '</span></label>' +
       '<div class="err" role="alert">' + esc(S.err) + '</div></div>';
   h += vStream() + vHistory() + vPacks();
@@ -337,7 +348,19 @@ function wire(){
     api('POST', '/auth/email/verify', { email: S.email, code: c, web: true, device: 'Web' }).then(signedIn).catch(fail);
   };
   if ((f = document.getElementById('namef'))) f.onsubmit = function(e){
-    e.preventDefault(); api('POST', '/me', { name: val('nm') }).then(function(r){ S.user = r.user; S.err = ''; S.note = 'Name saved.'; draw(); }).catch(fail);
+    e.preventDefault(); var first = !S.user.username;
+    api('POST', '/me', { username: val('nm') }).then(function(r){ S.user = r.user; S.err = ''; S.note = first ? 'Welcome, ' + r.user.username + '!' : 'Username saved.'; draw(); }).catch(fail);
+  };
+  if ((f = document.getElementById('nm'))) f.oninput = function(){
+    var v = this.value.trim(), note = document.getElementById('unote');
+    clearTimeout(S.ut);
+    if (!v || (S.user.username && v.toLowerCase() === S.user.username.toLowerCase())) { note.textContent = S.user.username ? 'Only you have this name. Letters, numbers or _.' : ''; note.className = 'small muted'; return; }
+    S.ut = setTimeout(function(){
+      api('GET', '/me/username?u=' + encodeURIComponent(v)).then(function(r){
+        if (document.getElementById('nm').value.trim() !== v) return;
+        note.textContent = r.ok ? 'That one is free.' : r.error; note.className = 'small ' + (r.ok ? 'ok' : 'err');
+      }).catch(function(){});
+    }, 350);
   };
   if ((f = document.getElementById('news'))) f.onchange = function(){
     api('POST', '/me', { news: this.checked }).then(function(r){ S.user = r.user; draw(); }).catch(fail);

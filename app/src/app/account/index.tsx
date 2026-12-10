@@ -16,8 +16,8 @@ export default function Account() {
   const { ready, user } = useAccount();
   const { claim } = useLocalSearchParams<{ claim?: string }>();
   return (
-    <Screen top={<TopBar title={user ? 'Your account' : 'Sign in'} onBack={() => router.back()} />}>
-      {!ready ? <ActivityIndicator color={C.accent} style={{ marginTop: 40 }} /> : user ? <SignedIn claim={claim} /> : <SignIn claim={claim} />}
+    <Screen top={<TopBar title={!user ? 'Sign in' : !user.username ? 'Pick a username' : 'Your account'} onBack={() => router.back()} />}>
+      {!ready ? <ActivityIndicator color={C.accent} style={{ marginTop: 40 }} /> : !user ? <SignIn claim={claim} /> : !user.username ? <PickUsername /> : <SignedIn claim={claim} />}
     </Screen>
   );
 }
@@ -113,6 +113,60 @@ function ProviderButton({ title, icon, onPress, busy }: { title: string; icon: '
   );
 }
 
+// ------------------------------------------------------------------ username
+
+/** Checks a username as it's typed: '' while idle, else the server's answer. */
+function useUsernameCheck(value: string, current: string) {
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => {
+    const v = value.trim();
+    if (!v || v.toLowerCase() === current.toLowerCase()) {
+      setNote(null);
+      return;
+    }
+    const t = setTimeout(() => {
+      accountApi
+        .usernameCheck(v)
+        .then((r) => setNote({ ok: r.ok, text: r.ok ? 'That one is free.' : r.error || 'Pick another.' }))
+        .catch(() => {});
+    }, 350);
+    return () => clearTimeout(t);
+  }, [value, current]);
+  return note;
+}
+
+// Accounts need a unique username before anything else.
+function PickUsername() {
+  const { user } = useAccount();
+  const [name, setName] = useState(user?.suggest || '');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const note = useUsernameCheck(name, '');
+  const save = async () => {
+    setBusy(true);
+    setErr('');
+    try {
+      await updateUser({ username: name.trim() });
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+    setBusy(false);
+  };
+  return (
+    <>
+      <Card lifted style={{ gap: 12 }}>
+        <H1>Pick a username</H1>
+        <P muted>This is your name on Groupcade. Nobody else can have it. Use 3 to 20 letters, numbers or _.</P>
+        <Field label="Username" value={name} onChangeText={setName} onSubmitEditing={save} maxLength={20} autoCapitalize="none" autoCorrect={false} autoComplete="username" returnKeyType="done" />
+        {note ? <P small style={{ color: note.ok ? C.right : C.out, fontFamily: F.heavy }}>{note.text}</P> : null}
+        {err ? <Banner tone="bad">{err}</Banner> : null}
+        <Button kind="hot" title={busy ? 'Saving…' : 'Save username'} disabled={busy || !name.trim()} onPress={save} />
+      </Card>
+      <Button kind="ghost" title="Sign out" onPress={() => signOut().catch(() => {})} />
+    </>
+  );
+}
+
 // ------------------------------------------------------------------ signed in
 
 function SignedIn({ claim }: { claim?: string }) {
@@ -121,7 +175,8 @@ function SignedIn({ claim }: { claim?: string }) {
   const [packs, setPacks] = useState<PackSummary[] | null>(null);
   const [saved, setSaved] = useState('');
   const [err, setErr] = useState('');
-  const [name, setName] = useState(user?.name || '');
+  const [name, setName] = useState(user?.username || '');
+  const note = useUsernameCheck(name, user?.username || '');
   const claimed = useRef(false);
 
   // A host who signed in from the end of a game: save that room to their history.
@@ -150,11 +205,13 @@ function SignedIn({ claim }: { claim?: string }) {
 
   const saveName = async () => {
     const n = name.trim();
-    if (!n || n === user.name) return;
+    if (!n || n === user.username) return;
     try {
-      await updateUser({ name: n });
+      await updateUser({ username: n });
+      setErr('');
     } catch (e) {
       setErr((e as Error).message);
+      setName(user.username || '');
     }
   };
 
@@ -198,9 +255,10 @@ function SignedIn({ claim }: { claim?: string }) {
           {user.founding ? <Tag text="Founding member" bg={C.gold} /> : null}
         </Row>
         <P small muted>
-          {user.email && !user.relay ? `${user.email} · ` : ''}Signed in with {user.via.map((v) => ({ apple: 'Apple', google: 'Google', email: 'email code' })[v] || v).join(', ')}
+          {user.email && !user.relay ? `${user.email} · ` : ''}Signed in with {user.via.length === 0 ? 'WordPress' : ''}{user.via.map((v) => ({ apple: 'Apple', google: 'Google', email: 'email code' })[v] || v).join(', ')}
         </P>
-        <Field label="Your name" value={name} onChangeText={setName} onEndEditing={saveName} onSubmitEditing={saveName} maxLength={40} returnKeyType="done" />
+        <Field label="Username" value={name} onChangeText={setName} onEndEditing={saveName} onSubmitEditing={saveName} maxLength={20} autoCapitalize="none" autoCorrect={false} returnKeyType="done" />
+        {note ? <P small style={{ color: note.ok ? C.right : C.out, fontFamily: F.heavy }}>{note.text}</P> : null}
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
           <Text style={{ flex: 1, fontFamily: F.bold, fontSize: 15, color: user.email ? C.ink : C.faint }}>Email me when a new game comes out</Text>
           <Switch

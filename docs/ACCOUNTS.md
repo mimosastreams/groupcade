@@ -26,6 +26,12 @@ Tables: `gc_identities`, `gc_sessions`, `gc_email_codes`, `gc_entitlements`, `gc
 `gc_pack_questions`, plus `owner_id` on `gc_rooms` and `owner_id` and `standings` on `gc_matches`.
 Saved settings are user meta (`gc_prefs_trivia`).
 
+## Usernames
+
+Every account must pick a unique username (3 to 20 letters, numbers or `_`, unique ignoring capitals) before My Account shows anything else, on the website and in the app. The username is also the account's display name. A short list of names (admin, groupcade, support...) is reserved for admins, and slurs are refused by GC_Filter. `POST /me {username}` sets it (older apps send `name`, which is treated the same), and `GET /me/username?u=` checks a name as it's typed. Players without accounts still type any name they like in each room.
+
+Signing in to WordPress on groupcade.com (an admin or a host) also signs you in to Groupcade on the next page load.
+
 ## Setup (one time)
 
 Until these are filled in, only email codes show. Each button appears once its IDs are saved in
