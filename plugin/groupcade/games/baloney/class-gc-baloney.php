@@ -489,7 +489,7 @@ class GC_Baloney extends GC_Game {
 		$s['t0']      = GC_Room::now_ms();
 		$s['t1']      = 0;
 		$s['winners'] = self::leaders( (int) $room['id'] );
-		GC_DB::match_end( $s, $stopped ? 2 : 1, (int) $s['round'], $s['winners'], ! empty( $room['owner_id'] ) ? $this->standings( $room ) : array() );
+		$this->close_match( $room, $stopped ? 2 : 1 );
 	}
 
 	/** Names with the top score (ties share the win). */
@@ -513,12 +513,8 @@ class GC_Baloney extends GC_Game {
 		);
 		$win = array_flip( array_map( 'mb_strtolower', (array) ( $room['s']['winners'] ?? array() ) ) );
 		$out = array();
-		foreach ( array_slice( $rows, 0, 50 ) as $r ) {
-			$out[] = array(
-				'n' => (string) $r['name'],
-				's' => (int) $r['score'],
-				'w' => isset( $win[ mb_strtolower( (string) $r['name'] ) ] ) ? 1 : 0,
-			);
+		foreach ( $rows as $r ) {
+			$out[] = self::standing_row( $r, (int) $r['score'], (string) (int) $r['score'], $win );
 		}
 		return $out;
 	}
@@ -705,6 +701,9 @@ class GC_Baloney extends GC_Game {
 			);
 			if ( $host ) {
 				$item['id'] = (int) $row['id'];
+			}
+			if ( ! empty( $row['uid'] ) ) {
+				$item['a'] = 1; // Signed in: shown with a check mark.
 			}
 			$list[] = $item;
 			if ( 'end' === $phase ) {

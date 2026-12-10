@@ -298,6 +298,14 @@ body.tv input.field{border-color:var(--text)}
 @keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
 .pop{animation:pop .25s ease-out}
 @media (prefers-reduced-motion:reduce){.pop,.tva,button.ans.nudge{animation:none;transition:none}}
+
+/* Players who join signed in (1.15.0) */
+.ck{display:inline-grid;place-items:center;width:1.05em;height:1.05em;border-radius:50%;background:var(--accent);color:#fff;font-size:.62em;font-weight:800;line-height:1;margin-left:.3em;vertical-align:.18em;flex:none;font-family:var(--body,system-ui)}
+.whoami{display:flex;align-items:center;gap:10px;border:3px solid var(--ink);border-radius:16px;padding:8px 12px;background:var(--mint-t,#DDF8EA);color:#1B1F3B}
+.whoami .av{width:34px;height:34px;border-radius:50%;background:var(--gold);border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;flex:none}
+.savebox{border:3px dashed var(--accent);border-radius:16px;padding:10px 14px;background:#F1EFFF;color:#1B1F3B;font-size:15px;line-height:1.4}
+.savebox a{font-weight:800}
+.linkbtn{background:none;border:0;padding:4px;color:var(--accent);font-weight:800;font-size:14px;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -348,6 +356,7 @@ function api(method, path, body){
   var h = { 'X-Groupcade': '1' };
   if (S.token) h['X-Party-Token'] = S.token;
   if (S.host) h['X-Party-Host'] = S.host;
+  if (SESSION) h['X-Groupcade-Session'] = SESSION;
   var o = { method: method, headers: h, cache: 'no-store', credentials: 'same-origin' }; // Sends the host's account cookie, if any.
   if (body) { h['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
   var url = CFG.api + path + (method === 'GET' ? (path.indexOf('?') < 0 ? '?' : '&') + '_=' + Date.now() : '');
@@ -358,6 +367,55 @@ function api(method, path, body){
     });
   });
 }
+
+// ---------------------------------------------------------------- players who sign in (1.15.0)
+// Optional: a signed-in player joins under their username (with a check mark), and their games
+// are saved to their account. Guests type any name, exactly as before. The app passes its sign-in
+// as window.GROUPCADE_SESSION; the website uses the account cookie.
+var SESSION = String(window.GROUPCADE_SESSION || '');
+var TICK = '<span class="ck" title="Signed in" aria-label="(signed in)">\u2713</span>';
+function pn(p){ return p && p.a ? '<span style="white-space:nowrap">' + esc(p.name) + TICK + '</span>' : esc(p.name); }
+function joinAs(){ return S.user && S.user.username && !S.asGuest ? S.user.username : ''; }
+function playerSignIn(path){ return accountLink('?for=player&next=' + encodeURIComponent(path)); }
+// The name field, or "Playing as <username>" when signed in.
+function joinNameHtml(autofocus){
+  var u = joinAs();
+  if (u) return '<label>Playing as</label><div class="whoami"><span class="av">' + esc(u.charAt(0).toUpperCase()) + '</span><div style="min-width:0"><b>' + esc(u) + '</b>' + TICK + '<div class="small muted" style="margin:0">Your stats will be saved</div></div></div>';
+  return '<label for="jn">Your name</label><input id="jn" class="field" maxlength="16" autocomplete="nickname" placeholder="Name" value="' + esc(S.name) + '"' + (autofocus ? ' autofocus' : '') + '>';
+}
+// Under the join card: the optional sign-in, or a way to switch between guest and account.
+function joinSaveHtml(code){
+  if (CFG.tv || CFG.cast) return '';
+  if (joinAs()) return '<p class="center" style="margin:0"><button type="button" class="linkbtn" data-act="asguest">Play as a guest instead</button></p>';
+  if (S.user && S.user.username) return '<p class="center" style="margin:0"><button type="button" class="linkbtn" data-act="asacct">Play as ' + esc(S.user.username) + ' instead</button></p>';
+  var back = code ? pathOf(link(code)) + '/' : pathOf(CFG.party);
+  if (S.user) return '<div class="savebox"><b>Want your wins saved?</b> <a href="' + esc(playerSignIn(back)) + '">Pick a username</a> first.</div>';
+  if (APP && !SESSION) return ''; // In the app, signing in happens in the app's own account screen.
+  return '<div class="savebox"><b>Want your wins saved?</b> <a href="' + esc(playerSignIn(back)) + '">Sign in</a><br><span class="small muted">Optional. Guests play exactly the same.</span></div>';
+}
+// Player's end screen: their result is saved, or they can sign in to save it.
+function playerSaveCard(st){
+  if (CFG.tv || CFG.cast || !st.me) return '';
+  if (st.acct) return '<p class="muted center small" style="margin:0">Saved to <a href="' + esc(accountLink('#stats')) + '" style="color:var(--text);font-weight:800">your stats</a>' + TICK + '</p>';
+  if (APP && !SESSION) return '';
+  if (S.user && S.user.username) return '<div class="savebox center"><b>Save this game to your stats?</b><div style="height:8px"></div><button class="btn sm" data-act="psave">Save as ' + esc(S.user.username) + '</button></div>';
+  return '<div class="savebox center"><b>Save this game to your stats?</b><br><span class="small muted">Sign in and this result counts, plus every game after it. Optional.</span><div style="height:8px"></div><a class="btn sm" href="' + esc(playerSignIn(pathOf(link(st.code)) + '/?play=1&psave=1')) + '">Sign in to save</a></div>';
+}
+// Back from signing in on the end screen: attach the account to this player.
+function attachAccount(){
+  if (!S.code || !S.token || !S.user || !S.user.username) return;
+  api('POST', '/rooms/' + S.code + '/me/account').then(function(r){ S.name = r.name; S.sig = ''; poll(); })
+    .catch(function(e){ alertMsg(e.message); });
+}
+function playerReady(){
+  if (S.mode === 'join' || S.mode === 'home') render(true);
+  var q = new URLSearchParams(location.search);
+  if (q.get('psave') === '1') {
+    q.delete('psave'); try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); } catch(e){}
+    attachAccount();
+  }
+}
+function loadMe(){ api('GET', '/me').then(function(r){ S.user = r.user; if (S.user) playerReady(); }).catch(function(){}); }
 
 // ---------------------------------------------------------------- navigation
 function setUrl(code){
@@ -482,6 +540,7 @@ function loadAccount(){
   if (CFG.tv || CFG.cast) return;
   api('GET', '/me').then(function(r){
     S.user = r.user; if (!S.user) { if (S.mode === 'home') render(true); return; }
+    playerReady();
     return Promise.all([
       api('GET', '/me/prefs?game=' + CFG.game).then(function(p){
         var v = p.settings; if (!v) return;
@@ -513,12 +572,13 @@ function saveCard(st){
 function joinRoom(code, name){
   code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
   name = (name || '').trim();
+  var acct = !!joinAs();
   if (code.length !== 6 && code.length !== 4) { S.err = 'The code is 6 letters and numbers.'; render(true); return; }
-  if (!name) { S.err = 'Type a name so people know who you are.'; render(true); return; }
+  if (!name && !acct) { S.err = 'Type a name so people know who you are.'; render(true); return; }
   S.busy = true; S.err = ''; S.code = code; render(true);
-  sset('gc_name', name); S.name = name;
+  if (!acct) { sset('gc_name', name); S.name = name; }
   S.token = sget('gc_tok_' + code);
-  api('POST', '/rooms/' + code + '/join', { name: name }).then(function(r){
+  api('POST', '/rooms/' + code + '/join', { name: name, account: acct ? 1 : 0 }).then(function(r){
     sset('gc_tok_' + code, r.token); S.token = r.token; S.busy = false;
     S.host = sget('gc_host_' + code);
     S.mode = 'play'; document.body.classList.remove('hostview'); setUrl(code); S.sig=''; poll();
@@ -663,8 +723,8 @@ function vHome(){
   '<div class="err" role="alert">' + esc(S.err) + '</div>' +
   '<details class="card codebox" id="codebox"' + (S.joinOpen ? ' open' : '') + '><summary>Got a code from the host? <b>Join their game</b></summary><div style="height:12px"></div>' +
     '<form id="joinf"><label for="jc">Room code</label><input id="jc" class="field code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M4QX" value="' + esc(S.code) + '">' +
-    '<div style="height:10px"></div><label for="jn">Your name</label><input id="jn" class="field" maxlength="16" autocomplete="nickname" placeholder="Name" value="' + esc(S.name) + '">' +
-    '<div style="height:12px"></div><button class="btn go wide" ' + (S.busy ? 'disabled' : '') + '>Join</button></form></details>' +
+    '<div style="height:10px"></div>' + joinNameHtml(false) +
+    '<div style="height:12px"></div><button class="btn go wide" ' + (S.busy ? 'disabled' : '') + '>Join</button></form><div style="height:10px"></div>' + joinSaveHtml('') + '</details>' +
   '<div class="card"><h2 style="font-size:17px">How it works</h2><ul class="rules"><li>Each round lands on a category, then a question with 4 answers.</li><li>Wrong answer, or no answer in time, and you\'re out.</li><li>If everyone still standing misses, nobody is out.</li><li>Questions start easy and get harder.</li><li>Last one standing wins. If several make it through the last round, they all win.</li></ul></div>';
 }
 
@@ -691,11 +751,11 @@ function homeCats(){
 }
 function vJoin(){
   var st = S.st, who = '';
-  if (st && st.players && st.players.length) who = '<p class="muted small" style="margin:10px 0 0">' + st.players.length + ' in: ' + st.players.slice(0, 12).map(function(p){ return esc(p.name); }).join(', ') + (st.players.length > 12 ? '…' : '') + '</p>';
+  if (st && st.players && st.players.length) who = '<p class="muted small" style="margin:10px 0 0">' + st.players.length + ' in: ' + st.players.slice(0, 12).map(function(p){ return pn(p); }).join(', ') + (st.players.length > 12 ? '…' : '') + '</p>';
   var playing = st && st.phase !== 'lobby' && st.phase !== 'end' ? '<div class="banner info">This game already started. Join now to watch, and you\'ll play the next one.</div>' : '';
   return '<div class="card"><h1>Join game</h1><p class="muted" style="margin:6px 0 14px">Room <b class="stat" style="color:var(--text);letter-spacing:.12em">' + esc(S.code) + '</b></p>' +
-    '<form id="joinf"><input type="hidden" id="jc" value="' + esc(S.code) + '"><label for="jn">Your name</label><input id="jn" class="field" maxlength="16" autocomplete="nickname" placeholder="Name" value="' + esc(S.name) + '" autofocus>' +
-    '<div style="height:12px"></div><button class="btn go wide" ' + (S.busy || (S.err && !st) ? 'disabled' : '') + '>Join</button></form>' + who + '</div>' + playing +
+    '<form id="joinf"><input type="hidden" id="jc" value="' + esc(S.code) + '">' + joinNameHtml(true) +
+    '<div style="height:12px"></div><button class="btn go wide" ' + (S.busy || (S.err && !st) ? 'disabled' : '') + '>Join</button></form>' + who + '</div>' + joinSaveHtml(S.code) + playing +
     '<div class="err" role="alert">' + esc(S.err) + '</div>' +
     (S.err && !st ? '<button class="btn wide" data-act="home">Try another code</button>' : '');
 }
@@ -755,7 +815,7 @@ function scoreboard(st, n, meName){
   var ps = st.players.slice().sort(function(a, b){ return (b.score - a.score) || a.name.localeCompare(b.name); });
   return '<ol class="stand">' + ps.slice(0, n).map(function(p){
     var r = 1; ps.forEach(function(q){ if (q.score > p.score) r++; });
-    return '<li class="' + (r === 1 && p.score > 0 ? 'w' : '') + '"><span class="r">' + r + '</span>' + buddySvg(idxOf(st, p.name)) + '<span' + (p.name === meName ? ' style="color:var(--accent)"' : '') + '>' + esc(p.name) + '</span><span class="s">' + (p.gain && st.phase === 'rev' ? '<span style="color:var(--right)">+' + num(p.gain) + '</span> · ' : '') + '<b style="color:var(--text)">' + num(p.score) + '</b></span></li>';
+    return '<li class="' + (r === 1 && p.score > 0 ? 'w' : '') + '"><span class="r">' + r + '</span>' + buddySvg(idxOf(st, p.name)) + '<span' + (p.name === meName ? ' style="color:var(--accent)"' : '') + '>' + pn(p) + '</span><span class="s">' + (p.gain && st.phase === 'rev' ? '<span style="color:var(--right)">+' + num(p.gain) + '</span> · ' : '') + '<b style="color:var(--text)">' + num(p.score) + '</b></span></li>';
   }).join('') + '</ol>';
 }
 function lvlTag(st){ return st.level ? '<span class="tag ' + esc(st.level) + '">' + esc(st.level) + '</span>' : ''; }
@@ -794,7 +854,7 @@ function standingsHtml(st, meName, max){
   var ps = st.players.slice().sort(function(a, b){ return (b.alive - a.alive) || (b.best - a.best) || a.name.localeCompare(b.name); });
   return '<ol class="stand">' + ps.slice(0, max).map(function(p, i){
     var w = p.alive && st.winners && st.winners.indexOf(p.name) >= 0;
-    return '<li class="' + (w ? 'w' : '') + '"><span class="r">' + (i + 1) + '</span>' + buddySvg(idxOf(st, p.name), w) + '<span' + (p.name === meName ? ' style="color:var(--accent)"' : '') + '>' + esc(p.name) + '</span><span class="s">' + (w ? 'Winner' : (p.ko ? 'Out in round ' + p.ko : (p.best ? 'Survived ' + p.best : 'Watched'))) + '</span></li>';
+    return '<li class="' + (w ? 'w' : '') + '"><span class="r">' + (i + 1) + '</span>' + buddySvg(idxOf(st, p.name), w) + '<span' + (p.name === meName ? ' style="color:var(--accent)"' : '') + '>' + pn(p) + '</span><span class="s">' + (w ? 'Winner' : (p.ko ? 'Out in round ' + p.ko : (p.best ? 'Survived ' + p.best : 'Watched'))) + '</span></li>';
   }).join('') + '</ol>';
 }
 
@@ -820,7 +880,7 @@ function vHost(st, tv){
       '</div>' +
       '<div style="display:flex;flex-direction:column;gap:14px">' +
         '<div class="card"><div class="meta"><h2>Players</h2><span class="sp"></span><span class="stat" style="color:var(--text)">' + players.length + '</span><span>/ ' + ((S.st && S.st.max) || CFG.maxPlayers || 50) + '</span></div><div style="height:12px"></div>' +
-          (players.length ? '<div class="chips">' + players.map(function(p, i){ return '<span class="chip pop">' + buddySvg(i) + esc(p.name) + (tv ? '' : '<button class="x" data-kick="' + p.id + '" title="Remove ' + esc(p.name) + '" aria-label="Remove ' + esc(p.name) + '">×</button>') + '</span>'; }).join('') + '</div>' : '<p class="muted" style="margin:0">Waiting for players to join…</p>') +
+          (players.length ? '<div class="chips">' + players.map(function(p, i){ return '<span class="chip pop">' + buddySvg(i) + pn(p) + (tv ? '' : '<button class="x" data-kick="' + p.id + '" title="Remove ' + esc(p.name) + '" aria-label="Remove ' + esc(p.name) + '">×</button>') + '</span>'; }).join('') + '</div>' : '<p class="muted" style="margin:0">Waiting for players to join…</p>') +
         '</div>' +
         (tv ? '<div class="card"><div class="waiting">Waiting for the host to start…</div><p class="muted small" style="margin:6px 0 0">' + (isPts(st) ? 'Points mode · ' : 'Survival · ') + (st.rounds ? st.rounds + ' rounds' : 'Until one is left') + ' · ' + st.secs + ' seconds per question' + (st.only && st.only.length ? ' · ' + st.only.map(esc).join(', ') : ' · All categories') + '</p></div></div></div>' : '') +
         (tv ? '' : '<div class="card">' + modeSeg('data-hmode', isPts(st) ? 'points' : 'survive') + '<label>Rounds</label><div class="seg" data-seg="h-rounds">' + roundsList(isPts(st)).map(function(n){ return '<button type="button" data-v="' + n + '" class="' + (n === st.rounds ? 'on' : '') + '">' + (n ? n : 'Until one is left') + '</button>'; }).join('') + '</div>' +
@@ -885,7 +945,7 @@ function vTv(st){
       '<div class="qrrow"><div class="qr" id="qr"></div><p>Or point your camera here<br>to jump right in.</p></div></div>' +
       '<div class="right"><div class="tvh"><h1>Who\'s playing</h1><span class="count">' + n + ' in</span></div>' +
       '<div class="pgrid" style="--cols:' + cols + ';' + size + '">' + shown.map(function(p, i){
-        return '<div class="pcard pop" style="background:' + CARD[i % CARD.length] + ';transform:rotate(' + tilt[i % tilt.length] + ')">' + buddySvg(i) + '<b>' + esc(p.name) + '</b></div>';
+        return '<div class="pcard pop" style="background:' + CARD[i % CARD.length] + ';transform:rotate(' + tilt[i % tilt.length] + ')">' + buddySvg(i) + '<b>' + pn(p) + '</b></div>';
       }).join('') + (n < max ? '<div class="pcard more">' + (n ? 'Room for ' + (max - n) + ' more' : 'Waiting for players…') + '</div>' : '') + '</div>' +
       '<div class="tvfoot">' + setup + '. The host starts the game when everyone is in.</div></div></div>';
   }
@@ -938,13 +998,13 @@ function stillHtml(st){
   var me = st.me ? st.me.name : '';
   if (isPts(st)) {
     var ps = st.players.slice().sort(function(a, b){ return b.score - a.score; }).slice(0, 10);
-    return '<div class="still"><span class="lbl">Scores</span>' + ps.map(function(p, i){ return '<span class="chip' + (p.name === me ? ' me' : '') + '">' + (i + 1) + '. ' + esc(p.name) + ' <b class="stat" style="margin-left:4px">' + num(p.score) + '</b></span>'; }).join('') + '</div>';
+    return '<div class="still"><span class="lbl">Scores</span>' + ps.map(function(p, i){ return '<span class="chip' + (p.name === me ? ' me' : '') + '">' + (i + 1) + '. ' + pn(p) + ' <b class="stat" style="margin-left:4px">' + num(p.score) + '</b></span>'; }).join('') + '</div>';
   }
   var alive = st.players.filter(function(p){ return p.alive; });
-  return '<div class="still"><span class="lbl">Still in · ' + alive.length + '</span>' + alive.map(function(p){ return '<span class="chip' + (st.phase === 'q' && p.in ? ' in' : '') + (p.name === me ? ' me' : '') + '">' + esc(p.name) + '</span>'; }).join('') + '</div>';
+  return '<div class="still"><span class="lbl">Still in · ' + alive.length + '</span>' + alive.map(function(p){ return '<span class="chip' + (st.phase === 'q' && p.in ? ' in' : '') + (p.name === me ? ' me' : '') + '">' + pn(p) + '</span>'; }).join('') + '</div>';
 }
 function aliveChips(st){
-  return '<div class="chips">' + st.players.map(function(p){ return '<span class="chip ' + (p.alive ? (p.in ? 'in' : '') : 'out') + '">' + esc(p.name) + '</span>'; }).join('') + '</div>';
+  return '<div class="chips">' + st.players.map(function(p){ return '<span class="chip ' + (p.alive ? (p.in ? 'in' : '') : 'out') + '">' + pn(p) + '</span>'; }).join('') + '</div>';
 }
 
 // ---------------- Phone
@@ -953,7 +1013,7 @@ function vPlay(st){
   if (st.phase === 'lobby') {
     return '<div class="card center pop"><p class="muted" style="margin:0 0 6px;font-weight:700">You\'re in</p><h1>' + esc(me.name) + '</h1><p class="muted" style="margin:10px 0 0">Waiting for the host to start…</p></div>' +
       '<div class="card"><div class="meta"><span>Players</span><span class="sp"></span><span class="stat" style="color:var(--text)">' + st.players.length + '</span></div><div style="height:10px"></div><div class="chips">' +
-      st.players.map(function(p, i){ return '<span class="chip' + (p.name === me.name ? ' me' : '') + '">' + buddySvg(i) + esc(p.name) + '</span>'; }).join('') + '</div></div>' +
+      st.players.map(function(p, i){ return '<span class="chip' + (p.name === me.name ? ' me' : '') + '">' + buddySvg(i) + pn(p) + '</span>'; }).join('') + '</div></div>' +
       '<div class="card"><ul class="rules">' + (isPts(st) ? '<li>Points mode, ' + st.rounds + ' rounds.</li><li>Each question gives you 5 seconds to read before the clock starts. Locking in during those 5 seconds scores full speed points.</li><li>Right answer: 500 points, plus up to 500 more the faster you answer.</li><li>Nobody is knocked out. Most points wins.</li>' : '<li>' + (coarse ? 'Swipe your answer right before the clock runs out.' : 'Click your answer before the clock runs out.') + '</li><li>Wrong or no answer and you\'re out.</li><li>If everyone misses, nobody is out.</li>') + '</ul></div>' +
       '<button class="btn ghost wide sm" data-act="leave">Leave room</button>';
   }
@@ -991,7 +1051,7 @@ function vPlay(st){
   return '<div class="card center pop" style="padding:28px 16px">' + (won ? '<p style="margin:0 0 6px;font-weight:800;color:var(--gold);letter-spacing:.14em;text-transform:uppercase">You won!</p>' : '<p class="muted" style="margin:0 0 6px;font-weight:800;letter-spacing:.14em;text-transform:uppercase">' + ((st.winners || []).length > 1 ? 'Winners' : ((st.winners || []).length ? 'Winner' : '')) + '</p>') +
     '<div class="win" style="font-size:clamp(30px,9vw,48px)">' + winnersTxt(st) + '</div>' +
     '<p class="muted" style="margin:12px 0 0">' + (isPts(st) ? 'You finished ' + ord(rankOf(st, me.name) || 1) + ' with ' + num(me.score) + ' points.' : won ? 'Last one standing. Nice.' : (me.ko ? 'You were out in round ' + me.ko + '.' : (me.best ? 'You survived ' + me.best + ' rounds.' : ''))) + '</p></div>' +
-    '<p class="muted center small" style="margin:0">Waiting for the host to start the next game…</p>' +
+    '<p class="muted center small" style="margin:0">Waiting for the host to start the next game…</p>' + playerSaveCard(st) +
     '<div class="card">' + standingsHtml(st, me.name) + '</div>' +
     '<button class="btn ghost wide sm" data-act="leave">Leave room</button>';
 }
@@ -1128,7 +1188,7 @@ function wire(){
   var jb = document.getElementById('codebox');
   if (jb) jb.addEventListener('toggle', function(){ S.joinOpen = jb.open; if (jb.open) { var c = document.getElementById('jc'); if (c) c.focus(); } });
   var f = document.getElementById('joinf');
-  if (f) f.addEventListener('submit', function(e){ e.preventDefault(); joinRoom(document.getElementById('jc').value, document.getElementById('jn').value); });
+  if (f) f.addEventListener('submit', function(e){ e.preventDefault(); var jn = document.getElementById('jn'); joinRoom(document.getElementById('jc').value, jn ? jn.value : ''); });
   var tf = document.getElementById('tvf');
   if (tf) {
     var tc = document.getElementById('tc');
@@ -1154,6 +1214,9 @@ function wire(){
       else if (a === 'newroom') { goHome(); }
       else if (a === 'copy') { copy(link(S.code), b); }
       else if (a === 'share') { navigator.share({ title: 'Groupcade Trivia', text: 'Join my Groupcade Trivia game! Code ' + S.code, url: link(S.code) }).catch(function(){}); }
+      else if (a === 'asguest') { S.asGuest = true; render(true); }
+      else if (a === 'asacct') { S.asGuest = false; render(true); }
+      else if (a === 'psave') { attachAccount(); }
       else if (a === 'leave') { api('POST', '/rooms/' + S.code + '/leave').catch(function(){}); sset('gc_tok_' + S.code, null); goHome(); }
       else if (a === 'hostscreen') { if (APP && APP.nativeHost) appPost({ type: 'hostscreen', code: S.code }); else enterRoom(S.code, true); }
       else if (a === 'tvsheet') { tvSheet(); }
@@ -1250,7 +1313,7 @@ else if (startCode.length === 6 || startCode.length === 4) {
   // A host returning to their own room link gets the host screen, unless they came to play.
   enterRoom(startCode, !!sget('gc_host_' + startCode) && !sget('gc_tok_' + startCode) && qs.get('play') !== '1');
 } else { render(true); }
-if (!APP) loadAccount();
+if (!APP) loadAccount(); else if (SESSION) loadMe();
 window.GCHooks = { S: S, hostDo: hostDo, enterTv: enterTv }; // For the streamer-mode snippet (assets/stream.html).
 })();
 </script>

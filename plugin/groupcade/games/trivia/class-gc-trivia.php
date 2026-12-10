@@ -277,20 +277,16 @@ class GC_Trivia extends GC_Game {
 		);
 		$win = array_flip( array_map( 'mb_strtolower', (array) ( $room['s']['winners'] ?? array() ) ) );
 		$out = array();
-		foreach ( array_slice( $rows, 0, 50 ) as $r ) {
-			$out[] = array(
-				'n' => (string) $r['name'],
-				's' => $pts ? (int) $r['score'] : (int) $r['best'],
-				'w' => isset( $win[ mb_strtolower( (string) $r['name'] ) ] ) ? 1 : 0,
-			);
+		foreach ( $rows as $r ) {
+			$key   = $pts ? (string) (int) $r['score'] : (int) $r['alive'] . ':' . (int) $r['best'];
+			$out[] = self::standing_row( $r, $pts ? (int) $r['score'] : (int) $r['best'], $key, $win );
 		}
 		return $out;
 	}
 
-	/** Close the game's stats row, with final places when a signed-in host owns the room. */
-	private function finish( $room, $status ) {
-		$s = $room['s'];
-		GC_DB::match_end( $s, $status, (int) $s['round'], $s['winners'] ?? array(), ! empty( $room['owner_id'] ) ? $this->standings( $room ) : array() );
+	/** Close the game's stats row and save results (see GC_Game::close_match()). */
+	private function finish( &$room, $status ) {
+		$this->close_match( $room, $status );
 	}
 
 	private function resolve( &$room ) {
@@ -585,6 +581,9 @@ class GC_Trivia extends GC_Game {
 			);
 			if ( $host ) {
 				$item['id'] = (int) $r['id'];
+			}
+			if ( ! empty( $r['uid'] ) ) {
+				$item['a'] = 1; // Signed in: shown with a check mark.
 			}
 			$list[] = $item;
 		}

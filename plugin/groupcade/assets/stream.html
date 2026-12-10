@@ -14,6 +14,19 @@ body.stream.ingame #gcs-corner{display:flex}
 #gcs-corner .l{font-weight:800;font-size:2vh}
 #gcs-corner .u{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:2.6vh;line-height:1.05;word-break:break-all}
 #gcs-corner .c{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:4.2vh;line-height:1;letter-spacing:.4vh;color:#4A3AFF}
+/* Stream leaderboard: top 5 signed-in players, on the end screen only (never mid-game). The game's
+   screen makes room for it at the bottom. Worked out on the server when a game ends. */
+#gcs-lb{position:fixed;left:4vw;right:calc(4.4vw + 18vw);bottom:3vh;height:13vh;display:none;align-items:center;gap:1.4vw;font-family:"Nunito",system-ui,sans-serif;z-index:40}
+body.stream.lbon #gcs-lb{display:flex}
+body.stream.lbon main{padding-bottom:17vh!important}
+#gcs-lb .h{flex:none;color:#fff;font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:3.4vh;line-height:1}
+#gcs-lb .h small{display:block;font-family:"Nunito",sans-serif;font-size:1.9vh;color:#CBD3F0;font-weight:700;margin-top:.5vh}
+#gcs-lb ol{list-style:none;margin:0;padding:0;display:flex;gap:.8vw;flex:1;min-width:0}
+#gcs-lb li{flex:1 1 0;min-width:0;background:#fff;color:#1B1F3B;border-radius:1.6vh;padding:1vh .9vw;display:flex;flex-direction:column;gap:.2vh;box-shadow:.5vh .6vh 0 #4A3AFF}
+#gcs-lb li:first-child{background:#FFC93C}
+#gcs-lb li b{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:2.5vh;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gcs-lb li span{font-size:1.8vh;font-weight:800;color:#3A4366}
+#gcs-lb .ck{display:inline-grid;place-items:center;width:2vh;height:2vh;border-radius:50%;background:#4A3AFF;color:#fff;font-size:1.2vh;margin-left:.4vh;vertical-align:.3vh}
 #gcs-idle{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:60;font-family:"Nunito",system-ui,sans-serif}
 body.stream.idle #gcs-idle{display:flex}
 body.stream.idle main{visibility:hidden}
@@ -56,6 +69,7 @@ body.stream.idle main{visibility:hidden}
 #gcs-panel .lk:focus-visible{outline:3px solid #4A3AFF;outline-offset:2px;border-radius:4px}
 </style>
 <div id="gcs-corner" aria-hidden="true"><div class="q" id="gcs-qr"></div><div class="l">Join the next game at</div><div class="u" id="gcs-url"></div><div class="c" id="gcs-code"></div></div>
+<div id="gcs-lb" aria-hidden="true"></div>
 <div id="gcs-idle"><div class="box"><h1>Games starting soon</h1><p id="gcs-idle-msg">Get your phone ready. The code shows up here.</p><p style="margin-top:2.4vh"><span class="dot"></span><span class="dot"></span><span class="dot"></span></p></div></div>
 <div id="gcs-panel" role="dialog" aria-modal="true" aria-labelledby="gcs-h"><div class="sheet" id="gcs-sheet"></div></div>
 <script>
@@ -85,6 +99,15 @@ function corner(code){
   if (qrFor !== url && window.qrcode) {
     try { var q = qrcode(0, 'M'); q.addData(url); q.make(); document.getElementById('gcs-qr').innerHTML = q.createSvgTag({ scalable: true, margin: 0 }); qrFor = url; } catch(e){}
   }
+}
+var LBNAME = { stream: 'This stream', month: 'This month', all: 'All time' }, lbSig = '';
+function board(s){
+  var lb = s.lb, on = s.phase === 'end' && lb && lb.top && lb.top.length > 0;
+  body.classList.toggle('lbon', !!on);
+  if (!on) return;
+  var sig = JSON.stringify(lb); if (sig === lbSig) return; lbSig = sig;
+  document.getElementById('gcs-lb').innerHTML = '<div class="h">Stream<br>leaderboard<small>' + esc(LBNAME[lb.period] || '') + '</small></div><ol>' +
+    lb.top.map(function(p, i){ return '<li><b>' + (i + 1) + '. ' + esc(p.name) + '<span class="ck">\u2713</span></b><span>' + p.wins + ' win' + (p.wins === 1 ? '' : 's') + ' \u00b7 ' + p.games + ' played</span></li>'; }).join('') + '</ol>';
 }
 function idle(msg){
   body.classList.add('idle'); body.classList.remove('ingame');
@@ -174,11 +197,12 @@ function draw(){
         : 'This link is only for this room. <a href="' + esc(C.account) + '" target="_blank" rel="noopener">Sign in</a> to get a permanent link.') + '</div>' +
       '<div class="sm">In OBS: Sources, +, Browser. Paste the link and set the size to 1920 × 1080.</div></div>' +
     '<div class="lab">Look</div><div class="seg"><button type="button" class="b' + (s.look !== 'clear' ? ' sel' : '') + '" data-g="full">Full scene</button><button type="button" class="b' + (s.look === 'clear' ? ' sel' : '') + '" data-g="clear">Transparent</button></div>' +
+    (s.on ? '<div class="lab">Leaderboard on stream</div><div class="seg" style="grid-template-columns:repeat(4,1fr)">' + [['off', 'Off'], ['stream', 'This stream'], ['month', 'Month'], ['all', 'All time']].map(function(o){ return '<button type="button" class="b' + ((s.lb || 'stream') === o[0] ? ' sel' : '') + '" data-g="lb" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div><div class="sm">Top 5 players who joined signed in, after each game. Guests aren’t counted.</div>' : '') +
     '<label class="tg"><span><b>Stream-safe</b><br><span class="sm">Stars out swears on the stream. Phones still show what people typed. Slurs are always blocked.</span></span><input type="checkbox" data-g="safe"' + (s.safe ? ' checked' : '') + '></label>' +
     '<div class="lab">Players ' + ps.length + ' of ' + (st.max || 50) + '</div>' +
     '<div class="ppl">' + (ps.length ? ps.map(function(x){
       if (editing === x.id) return '<div class="pr"><input id="gcs-ren" maxlength="16" value="' + esc(x.name) + '" aria-label="New name"><button class="b" type="button" data-g="save" data-id="' + x.id + '">Save</button></div>';
-      return '<div class="pr"><b>' + esc(x.name) + '</b><button class="b" type="button" data-g="ren" data-id="' + x.id + '">Rename</button><button class="b red" type="button" data-g="kick" data-id="' + x.id + '">Kick</button></div>';
+      return '<div class="pr"><b>' + esc(x.name) + (x.a ? ' <span title="Signed in" style="color:#4A3AFF">\u2713</span>' : '') + '</b><button class="b" type="button" data-g="ren" data-id="' + x.id + '">Rename</button><button class="b red" type="button" data-g="kick" data-id="' + x.id + '">Kick</button></div>';
     }).join('') : '<div class="sm">Nobody has joined yet.</div>') + '</div>' +
     (isStreamer ? '<button class="b" type="button" data-g="reset">Make a new OBS link</button><div class="sm">Only if your link got out. The old one stops working.</div>' : '');
   var sheet = document.getElementById('gcs-sheet');
@@ -195,6 +219,7 @@ document.getElementById('gcs-panel').addEventListener('click', function(e){
   if (g === 'close') { open = false; draw(); }
   else if (g === 'on' || g === 'safe' || g === 'fresh') { var o = {}; o[g] = t.checked; setStream(o); }
   else if (g === 'full' || g === 'clear') setStream({ look: g });
+  else if (g === 'lb') setStream({ lb: t.getAttribute('data-v') });
   else if (g === 'copy') {
     var text = document.getElementById('gcs-link').textContent;
     var done = function(){ copied = true; draw(); setTimeout(function(){ copied = false; draw(); }, 1800); };
@@ -228,6 +253,7 @@ window.GCStream = {
       // lobby has its own big code). Never during a game. (Dylan, 2026-12-09)
       body.classList.toggle('ingame', s.phase === 'end');
       corner(s.code);
+      board(s);
       return;
     }
     var host = S.mode === 'host';

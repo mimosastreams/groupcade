@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { api, type RoomState } from '../../lib/api';
+import { api, shownName, type RoomState } from '../../lib/api';
 import { Buddy } from '../../ui/Buddy';
 import { dialog } from '../../ui/Dialog';
 import { Banner, Button, C, Card, F, H2, P, Row, Screen, TopBar, Tag, shadow } from '../../ui/kit';
@@ -410,7 +410,7 @@ function Standings({ st, myName, buddyOf, max = MAX_PLAYERS }: { st: RoomState; 
             <Text style={{ width: 28, textAlign: 'center', fontFamily: F.display, fontSize: 22, color: C.ink }}>{rank}</Text>
             <Buddy index={buddyOf(x.name)} size={38} cheer={won} />
             <Text style={{ flex: 1, fontFamily: F.heavy, fontSize: 17, color: C.ink }} numberOfLines={1}>
-              {x.name === myName ? `${x.name} (you)` : x.name}
+              {x.name === myName ? `${shownName(x)} (you)` : shownName(x)}
             </Text>
             <Text style={{ fontFamily: F.bold, fontSize: 14, color: C.mist }}>{note}</Text>
           </View>

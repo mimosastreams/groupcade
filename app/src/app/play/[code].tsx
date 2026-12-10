@@ -6,7 +6,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, Platform, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
-import { API_BASE, links } from '../../lib/api';
+import { API_BASE, getSession, links } from '../../lib/api';
 import { store } from '../../lib/store';
 import { useCast } from '../../lib/cast';
 import { useTv } from '../../lib/useTv';
@@ -53,7 +53,10 @@ export default function Play() {
       const seed = Object.entries(ls)
         .map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(v)});`)
         .join('');
-      setBoot({ uri, inject: `try{${seed}}catch(e){}` + appFlag(!!mine, tv.connected) });
+      // Signed in on the app: the page lets them join as their account (plugin 1.15.0).
+      const sess = getSession();
+      const who = sess ? `window.GROUPCADE_SESSION=${JSON.stringify(sess)};` : '';
+      setBoot({ uri, inject: `try{${seed}}catch(e){}` + who + appFlag(!!mine, tv.connected) });
     })();
     // Boot once; TV changes are pushed in below.
     // eslint-disable-next-line react-hooks/exhaustive-deps

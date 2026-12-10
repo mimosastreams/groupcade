@@ -50,7 +50,7 @@ function SignIn({ claim }: { claim?: string }) {
     <>
       <Card tint={C.mintTint} lifted style={{ gap: 8 }}>
         <H1>Save your games</H1>
-        <P>Sign in to keep your setup, see who won past games and write your own question packs. It's optional, and players never need an account.</P>
+        <P>Sign in to keep your setup, see who won past games and write your own question packs. It's optional. When you play in someone else's game, you can join as yourself and your wins are saved.</P>
       </Card>
       {claim ? <Banner>Sign in to save room {claim} and its games to your history.</Banner> : null}
       {err ? <Banner tone="bad">{err}</Banner> : null}

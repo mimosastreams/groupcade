@@ -110,6 +110,7 @@ class GC_DB {
 			score int(10) unsigned NOT NULL DEFAULT 0,
 			gain int(10) unsigned NOT NULL DEFAULT 0,
 			data text NULL,
+			uid bigint(20) unsigned NOT NULL DEFAULT 0,
 			joined int(10) unsigned NOT NULL DEFAULT 0,
 			PRIMARY KEY  (id),
 			KEY room_id (room_id),
@@ -168,6 +169,7 @@ class GC_DB {
 		// Host accounts and their question packs.
 		GC_Accounts::install( $c );
 		GC_Packs::install( $c );
+		GC_Results::install( $c );
 		update_option( 'gc_db_version', GC_DB_VERSION . ':' . implode( ',', array_keys( GC_Games::all() ) ), false );
 	}
 
@@ -214,6 +216,9 @@ class GC_DB {
 			)
 		);
 		$s['gid'] = (int) $wpdb->insert_id;
+		$s['gt']  = time();
+		// Players added after this (higher ids) joined mid-game: they watch it and get no result.
+		$s['gp']  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM ' . self::players() . ' WHERE room_id = %d', (int) $room['id'] ) ); // phpcs:ignore
 		if ( ! empty( $s['lid'] ) ) {
 			$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::room_log() . ' SET games = games + 1 WHERE id = %d', (int) $s['lid'] ) ); // phpcs:ignore
 		}
@@ -226,6 +231,19 @@ class GC_DB {
 	 *                         rounds survived, 'w' => 1 for a winner ], ... ], best first. Only kept
 	 *                         when the room has a signed-in host.
 	 */
+	/** The top 50 of a game's standings, with only what a host's game history shows. */
+	public static function history_standings( $standings ) {
+		$out = array();
+		foreach ( array_slice( (array) $standings, 0, 50 ) as $r ) {
+			$out[] = array(
+				'n' => (string) ( $r['n'] ?? '' ),
+				's' => (int) ( $r['s'] ?? 0 ),
+				'w' => (int) ( $r['w'] ?? 0 ),
+			);
+		}
+		return $out;
+	}
+
 	public static function match_end( $s, $status, $rounds_played, $winners, $standings = array() ) {
 		global $wpdb;
 		if ( empty( $s['gid'] ) ) {
@@ -240,7 +258,7 @@ class GC_DB {
 				'winners'       => count( $w ),
 				'winner_names'  => mb_substr( implode( ', ', $w ), 0, 120 ),
 				'status'        => (int) $status,
-				'standings'     => $standings ? wp_json_encode( array_slice( (array) $standings, 0, 50 ) ) : null,
+				'standings'     => $standings ? wp_json_encode( self::history_standings( $standings ) ) : null,
 			),
 			array( 'id' => (int) $s['gid'] )
 		);
