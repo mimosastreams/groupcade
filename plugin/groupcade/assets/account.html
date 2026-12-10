@@ -136,7 +136,7 @@ function loadAll(){
   draw();
   api('GET', '/me/history').then(function(r){ S.history = r; draw(); }).catch(function(){});
   api('GET', '/me/packs').then(function(r){ S.packs = r.packs; draw(); }).catch(function(){});
-  api('GET', '/me/stream').then(function(r){ S.obs = r.url; draw(); }).catch(function(){});
+  api('GET', '/me/stream').then(function(r){ S.streamer = r.streamer; S.obs = r.url; draw(); }).catch(function(){});
 }
 function apple(){
   if (!window.AppleID) { S.err = 'Apple sign-in is still loading. Try again in a second.'; draw(); return; }
@@ -226,13 +226,18 @@ function vHome(){
 // Streamer mode: the host's permanent OBS link (GC_Stream) and a way to start a stream game.
 function vStream(){
   var link = S.obs || '';
-  return '<div class="card gold stack" id="streamer"><h2>Streamer?</h2>' +
+  if (S.streamer === undefined) return '';
+  if (!S.streamer) return '<div class="card gold stack" id="streamer">' +
+    '<button class="btn go wide" data-act="optin">Streamer? Click here to get your OBS link</button>' +
+    '<p class="muted small">Put your games on Twitch, YouTube or Kick and let chat play along from their phones.</p></div>';
+  return '<div class="card gold stack" id="streamer"><h2>Streamer</h2>' +
     '<p class="muted small">Put your games on Twitch, YouTube or Kick and let chat play along from their phones. Add this link to OBS once: it always shows the game you\u2019re hosting, and a \u201cstarting soon\u201d card in between.</p>' +
     '<div class="field" style="background:#fff;font-weight:700;font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all" id="obsl">' + (link ? esc(link) : 'Loading\u2026') + '</div>' +
     '<div class="row"><button class="btn sm dark" data-act="copyobs"' + (link ? '' : ' disabled') + '>' + (S.obsCopied ? 'Copied' : 'Copy OBS link') + '</button><span class="muted small">In OBS: Sources, +, Browser. Paste it and set the size to 1920 \u00d7 1080.</span></div>' +
     '<a class="btn go wide" href="' + esc(CFG.site + 'host/?stream=1') + '">Host a stream game now</a>' +
     '<p class="muted small">Streamer mode lets up to 200 people in, stars out swears on stream, and can give each game a fresh room. Change it any time from the Stream button while you host.</p>' +
     '<button class="btn sm ghost" data-act="resetobs" style="align-self:flex-start">Make a new OBS link</button><p class="muted small" style="margin-top:-4px">Only if your link got out. The old one stops working.</p>' +
+    '<button class="btn sm ghost" data-act="optout" style="align-self:flex-start">I\u2019m not a streamer</button>' +
     '</div>';
 }
 
@@ -353,6 +358,10 @@ function act(a){
     var sel = function(){ var el = document.getElementById('obsl'); if (el && window.getSelection) { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); } };
     if (navigator.clipboard && navigator.clipboard.writeText && S.obs) navigator.clipboard.writeText(S.obs).then(done, sel); else sel();
     return;
+  }
+  if (a === 'optin' || a === 'optout') {
+    if (a === 'optout' && !confirm('Turn off streamer? Your OBS link stops working until you turn it back on.')) return;
+    return api('POST', '/me/streamer', { on: a === 'optin' }).then(function(r){ S.streamer = r.streamer; S.obs = r.url; S.note = r.streamer ? 'You\u2019re set up as a streamer. Here\u2019s your OBS link.' : ''; draw(); }).catch(fail);
   }
   if (a === 'resetobs') {
     if (!confirm('Make a new OBS link? The old one stops working, so you\u2019ll need to paste the new one into OBS.')) return;
