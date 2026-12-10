@@ -158,9 +158,8 @@ class GC_Auth {
 				'created'    => time(),
 			)
 		);
-		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
-		$body = "Your Groupcade sign-in code is:\n\n    $code\n\nIt works for " . GC_Accounts::CODE_MINUTES . " minutes. If you didn't ask for it, you can ignore this email.\n\nGroupcade\n" . home_url( '/' );
-		$ok   = wp_mail( $email, $code . ' is your Groupcade code', $body, array( 'From: Groupcade <' . self::from_address() . '>' ) );
+		list( $subject, $html, $text ) = GC_Mail::code_email( $code, GC_Accounts::CODE_MINUTES );
+		$ok = GC_Mail::send( $email, $subject, $html, $text, 'Groupcade <' . self::from_address() . '>' );
 		do_action( 'gc_email_code', $email, $code ); // For tests.
 		if ( ! $ok ) {
 			return new WP_Error( 'mail', 'We couldn\'t send the email. Try again, or sign in with Apple or Google.', array( 'status' => 500 ) );
