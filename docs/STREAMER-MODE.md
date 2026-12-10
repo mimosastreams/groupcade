@@ -15,7 +15,7 @@ A streamer adds one OBS Browser Source and their chat plays along from their pho
 
 My Account has a **Streamer?** card. Hosts opt in first ("Streamer? Click here to get your OBS link"; user meta gc_streamer, kept for later streamer features), then get the permanent OBS link (copy, make a new one) and **Host a stream game now**, which opens the game picker (/host/?stream=1); the room it makes starts in streamer mode with the Stream panel open.
 
-The Stream button is on the web host screen. The iPhone/Android app's host screen is native and doesn't have it yet (it needs an app update); streamers host from a browser.
+The OBS Source button sits next to "Show on TV" on the web host screen (it was a "Stream" button at the top, which read as streaming to the TV). It opens the OBS Source panel. The iPhone/Android app's host screen is native and doesn't have it yet (it needs an app update); streamers host from a browser.
 
 The overlay is display-only. The streamer runs the game from their phone, another tab or the app.
 

@@ -38,14 +38,12 @@ body.stream.idle main{visibility:hidden}
 @keyframes gcsb{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2vh)}}
 @media (prefers-reduced-motion:reduce){#gcs-idle .dot{animation:none}}
 /* ---- Host: Stream button and panel */
-#gcs-btn{display:none;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:var(--bw,3px) solid var(--ink,#1B1F3B);background:#FF6B4A;color:#1B1F3B;font:800 15px "Nunito",system-ui,sans-serif;cursor:pointer;flex:none}
-#gcs-btn.on{background:#3DD68C}
-body.gcs-host #gcs-btn{display:inline-flex}
+.gcs-obs svg{vertical-align:-3px;margin-right:4px}
+.gcs-obs.on{background:#3DD68C!important;color:#1B1F3B!important}
 #gcs-panel{position:fixed;inset:0;z-index:100;display:none;background:rgba(27,31,59,.55);align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px;box-sizing:border-box}
 #gcs-panel.open{display:flex}
 #gcs-panel .sheet>*{align-self:stretch;text-align:left;margin:0}
 #gcs-panel .ppl,#gcs-panel .pr{width:100%;box-sizing:border-box}
-@media (max-width:440px){#gcs-btn{padding:0 10px}#gcs-btn .t{display:none}}
 #gcs-panel .sheet{width:100%;max-width:460px;background:#FFFDF7;color:#1B1F3B;border:3px solid #1B1F3B;border-radius:22px;box-shadow:6px 7px 0 #1B1F3B;padding:18px;box-sizing:border-box;font:500 15px/1.4 "Nunito",system-ui,sans-serif;display:flex;flex-direction:column;gap:12px}
 #gcs-panel h2{margin:0;font:800 28px/1 "Baloo 2","Nunito",sans-serif;flex:1}
 #gcs-panel .hd{display:flex;align-items:center;gap:8px}
@@ -144,18 +142,38 @@ if (C.overlay) {
 }
 
 // ------------------------------------------------------------------ host panel
-var btn = null;
+var obsOn = false;
+var OBS_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"></circle><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"></path></svg>';
 // "Host a stream game now" (My Account > Streamer): the next room this tab makes starts in streamer mode.
 function ss(k, v){ try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch(e){ return null; } }
 if (!C.overlay && /[?&]stream=1(&|$)/.test(location.search)) ss('gc_stream_next', '1');
-function addButton(){
-  var top = document.querySelector('.top'); if (!top || btn) return;
-  btn = document.createElement('button'); btn.id = 'gcs-btn'; btn.type = 'button';
-  btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"></circle><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"></path></svg><span class="t">Stream</span>'; btn.setAttribute('aria-label', 'Stream this game');
-  btn.addEventListener('click', function(){ open = true; draw(); });
-  var pill = document.getElementById('toppill');
-  top.insertBefore(btn, pill || null);
+// The OBS Source button sits right after each "Show on TV" button the game draws (Dylan, 2026-12-09:
+// a "Stream" button at the top read as "stream to the TV"). Games redraw often, so put it back each time.
+function placeButtons(){
+  if (!body.classList.contains('gcs-host')) return;
+  document.querySelectorAll('[data-act="tvsheet"]').forEach(function(tv){
+    var b = tv.nextElementSibling;
+    if (!b || !b.classList.contains('gcs-obs')) {
+      b = document.createElement('button'); b.type = 'button';
+      b.className = tv.className + ' gcs-obs';
+      b.setAttribute('data-gcs', 'obs');
+      var full = tv.textContent.trim() !== '';
+      b.innerHTML = OBS_ICON + (full ? 'OBS Source' : 'OBS');
+      b.setAttribute('aria-label', 'OBS Source');
+      tv.parentNode.insertBefore(b, tv.nextSibling);
+    }
+    b.classList.toggle('on', obsOn);
+  });
 }
+document.addEventListener('click', function(e){
+  var t = e.target.closest && e.target.closest('[data-gcs="obs"]'); if (!t) return;
+  e.preventDefault(); e.stopPropagation(); open = true; draw();
+}, true);
+var placing = false;
+if (!C.overlay && window.MutationObserver) new MutationObserver(function(){
+  if (placing) return; placing = true;
+  requestAnimationFrame(function(){ placeButtons(); placing = false; });
+}).observe(document.body, { childList: true, subtree: true });
 function loadLink(){
   if (linkTried) return; linkTried = true;
   get('/me/stream').then(function(r){ myLink = r.url || ''; signedIn = true; isStreamer = !!r.streamer; draw(); }).catch(function(){ signedIn = false; draw(); });
@@ -169,7 +187,7 @@ function draw(){
   var s = st.stream || { on: false, look: 'full', safe: true };
   var link = myLink || roomLink();
   var ps = (st.players || []).filter(function(x){ return x.id; });
-  var h = '<div class="hd"><h2 id="gcs-h">Stream this game</h2><button class="x" type="button" data-g="close" aria-label="Close">×</button></div>' +
+  var h = '<div class="hd"><h2 id="gcs-h">OBS Source</h2><button class="x" type="button" data-g="close" aria-label="Close">×</button></div>' +
     '<label class="tg"><span><b>Streamer mode</b><br><span class="sm">Room holds up to ' + C.maxStream + ' players instead of 50. After that, people are told it’s full.</span></span><input type="checkbox" data-g="on"' + (s.on ? ' checked' : '') + '></label>' +
     (s.on ? '<label class="tg"><span><b>New room each game</b><br><span class="sm">When you start the next game, the room gets a new code and everyone is cleared out, so people who missed a spot can jump in.</span></span><input type="checkbox" data-g="fresh"' + (s.fresh ? ' checked' : '') + '></label>' : '') +
     '<div class="box"><div class="lab">OBS link</div><div class="link" id="gcs-link">' + esc(link) + '</div>' +
@@ -240,7 +258,8 @@ window.GCStream = {
     }
     var host = S.mode === 'host';
     body.classList.toggle('gcs-host', host);
-    if (host) { addButton(); if (btn) btn.classList.toggle('on', !!(s.stream && s.stream.on)); }
+    obsOn = !!(s.stream && s.stream.on);
+    if (host) placeButtons();
     if (host && ss('gc_stream_next') && s.phase === 'lobby') {
       ss('gc_stream_next', null);
       if (!(s.stream && s.stream.on) && H.hostDo) H.hostDo('stream', { on: true });
