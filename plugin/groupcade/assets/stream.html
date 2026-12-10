@@ -54,6 +54,8 @@ body.gcs-host #gcs-btn{display:inline-flex}
 #gcs-panel .pr b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gcs-panel .pr input{flex:1;min-width:0;font:700 16px "Nunito",sans-serif;border:2px solid #1B1F3B;border-radius:10px;padding:6px 8px}
 #gcs-panel a{color:#4A3AFF;font-weight:800}
+#gcs-panel .lk{all:unset;cursor:pointer;color:#4A3AFF;font-weight:800;text-decoration:underline}
+#gcs-panel .lk:focus-visible{outline:3px solid #4A3AFF;outline-offset:2px;border-radius:4px}
 </style>
 <div id="gcs-corner" aria-hidden="true"><div class="q" id="gcs-qr"></div><div class="l">Join the next game at</div><div class="u" id="gcs-url"></div><div class="c" id="gcs-code"></div></div>
 <div id="gcs-idle"><div class="box"><h1>Games starting soon</h1><p id="gcs-idle-msg">Get your phone ready. The code shows up here.</p><p style="margin-top:2.4vh"><span class="dot"></span><span class="dot"></span><span class="dot"></span></p></div></div>
@@ -150,8 +152,8 @@ function draw(){
     '<div class="box"><div class="lab">OBS link</div><div class="link" id="gcs-link">' + esc(link) + '</div>' +
       '<button class="b main" type="button" data-g="copy">' + (copied ? 'Copied' : 'Copy link') + '</button>' +
       '<div class="sm">' + (isStreamer ? 'This is your link. It never changes and always shows the game you’re hosting, so set it up in OBS once.'
-        : signedIn ? 'This link is for this room only. <button class="b" type="button" data-g="optin" style="min-height:36px;margin-top:4px">Streamer? Click here to get your OBS link</button>'
-        : 'This link is for this room only. <a href="' + esc(C.account) + '" target="_blank" rel="noopener">Sign in</a> to get a link that never changes.') + '</div>' +
+        : signedIn ? 'This link is only for this room. <button class="lk" type="button" data-g="optin">Get a permanent link</button>'
+        : 'This link is only for this room. <a href="' + esc(C.account) + '" target="_blank" rel="noopener">Sign in</a> to get a permanent link.') + '</div>' +
       '<div class="sm">In OBS: Sources, +, Browser. Paste the link and set the size to 1920 × 1080.</div></div>' +
     '<div class="lab">Look</div><div class="seg"><button type="button" class="b' + (s.look !== 'clear' ? ' sel' : '') + '" data-g="full">Full scene</button><button type="button" class="b' + (s.look === 'clear' ? ' sel' : '') + '" data-g="clear">Transparent</button></div>' +
     '<label class="tg"><span><b>Stream-safe</b><br><span class="sm">Stars out swears on the stream. Phones still show what people typed. Slurs are always blocked.</span></span><input type="checkbox" data-g="safe"' + (s.safe ? ' checked' : '') + '></label>' +
@@ -218,7 +220,7 @@ window.GCStream = {
       if (!(s.stream && s.stream.on) && H.hostDo) H.hostDo('stream', { on: true });
       open = true;
     }
-    else if (open) { open = false; }
+    else if (open && !host) { open = false; draw(); }
     if (open && !editing) draw();
   }
 };
