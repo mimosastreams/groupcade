@@ -214,7 +214,7 @@ function vHome(){
   var backLink = next && /^\/[^\/]/.test(next) ? '<a class="btn go wide" href="' + esc(next) + '">Back to your game</a>' : '';
   var h = (S.note ? '<div class="banner good">' + esc(S.note) + '</div>' : '') + backLink +
     '<div class="card stack"><div class="row"><h1 style="flex:1">Hi, ' + esc(u.name) + '</h1>' + (u.founding ? '<span class="tag" title="You signed up before paid plans. Thanks for being early.">Founding member</span>' : '') + '</div>' +
-      '<p class="muted small">' + (u.email && !u.relay ? esc(u.email) + ' · ' : '') + 'Signed in with ' + esc(viaTxt(u.via)) + '</p>' +
+      '<p class="muted small">' + (u.email && !u.relay ? esc(u.email) + ' · ' : '') + 'Signed in with ' + esc((u.via && u.via.length) ? viaTxt(u.via) : 'WordPress') + '</p>' +
       '<form id="namef" class="row"><input id="nm" class="field" style="flex:1;min-width:180px" maxlength="40" value="' + esc(u.name) + '" aria-label="Your name"><button class="btn sm">Save name</button></form>' +
       '<label class="check"><input type="checkbox" id="news"' + (u.news ? ' checked' : '') + (u.email ? '' : ' disabled') + '> <span>Email me when a new game comes out' + (u.email ? '' : ' <span class="muted small">(needs an email on your account)</span>') + '</span></label>' +
       '<div class="err" role="alert">' + esc(S.err) + '</div></div>';

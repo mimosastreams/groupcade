@@ -67,6 +67,11 @@ class GC_Account_Page {
 		if ( function_exists( 'batcache_cancel' ) ) {
 			batcache_cancel();
 		}
+		// Keep the top bar's "My Account" hint in step for hosts who signed in before it existed.
+		$in = (bool) GC_Accounts::current();
+		if ( $in !== ! empty( $_COOKIE[ GC_Accounts::HINT ] ) ) { // phpcs:ignore
+			GC_Accounts::set_hint( $in );
+		}
 		status_header( 200 );
 		header( 'Content-Type: text/html; charset=utf-8' );
 		header( 'Cache-Control: no-store, max-age=0, private' );

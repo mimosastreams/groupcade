@@ -352,6 +352,7 @@ class GC_Home {
 			'{{SITE}}'         => esc_url( $site ),
 			'{{TV_URL}}'       => esc_url( $tv ),
 			'{{HOST_URL}}'     => esc_url( $host ),
+			'{{ACCOUNT_URL}}'  => esc_url( home_url( '/account/' ) ),
 			'{{JOIN_ACTION}}'  => esc_url( home_url( '/join/' ) ),
 			'{{NAV_GAMES}}'    => self::t( 'nav_games' ),
 			'{{NAV_HOW}}'      => self::t( 'nav_how' ),
