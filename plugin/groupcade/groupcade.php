@@ -3,7 +3,7 @@
  * Plugin Name: Groupcade
  * Plugin URI:  https://groupcade.com/
  * Description: Party games for the big screen. A host makes a room and gets a code, link and QR; players join on their phones and play there, and the TV shows the big screen. Games: Trivia (/trivia/), Phony Baloney (/baloney/) and Scribble Squad (/scribble/). TV view: /tv/. Also serves the site's home page.
- * Version:     1.14.5
+ * Version:     1.15.0
  * Author:      Groupcade
  * Requires PHP: 7.4
  * Text Domain: groupcade
@@ -13,8 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GC_VERSION', '1.14.5' );
-define( 'GC_DB_VERSION', '8' ); // Bump to re-run dbDelta and re-flush rewrite rules.
+define( 'GC_VERSION', '1.15.0' );
+define( 'GC_DB_VERSION', '9' ); // Bump to re-run dbDelta and re-flush rewrite rules.
 define( 'GC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GC_FILE', __FILE__ );
 
@@ -33,6 +33,7 @@ require_once GC_DIR . 'includes/class-gc-accounts.php';
 require_once GC_DIR . 'includes/class-gc-auth.php';
 require_once GC_DIR . 'includes/class-gc-mail.php';
 require_once GC_DIR . 'includes/class-gc-packs.php';
+require_once GC_DIR . 'includes/class-gc-results.php';
 require_once GC_DIR . 'includes/class-gc-account-rest.php';
 require_once GC_DIR . 'includes/class-gc-account-page.php';
 require_once GC_DIR . 'includes/class-gc-page.php';

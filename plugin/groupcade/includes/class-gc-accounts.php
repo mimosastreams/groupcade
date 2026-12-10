@@ -552,6 +552,8 @@ class GC_Accounts {
 		$wpdb->delete( self::sessions(), array( 'user_id' => $uid ) ); // phpcs:ignore
 		$wpdb->delete( self::entitlements(), array( 'user_id' => $uid ) ); // phpcs:ignore
 		GC_Packs::delete_all( $uid );
+		GC_Results::clear( $uid );       // Their results as a player.
+		GC_Results::forget_host( $uid ); // Their players keep their own stats.
 		$wpdb->update( GC_DB::matches(), array( 'owner_id' => 0, 'standings' => null, 'winner_names' => '' ), array( 'owner_id' => $uid ) ); // phpcs:ignore
 		$wpdb->update( GC_DB::rooms(), array( 'owner_id' => 0 ), array( 'owner_id' => $uid ) ); // phpcs:ignore
 		require_once ABSPATH . 'wp-admin/includes/user.php';

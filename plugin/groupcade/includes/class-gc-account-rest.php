@@ -53,6 +53,9 @@ class GC_Account_Rest {
 		$r( '/me/prefs', 'GET', 'prefs', $me );
 		$r( '/me/prefs', 'POST', 'save_prefs', $mep );
 		$r( '/me/history', 'GET', 'history', $me );
+		$r( '/me/stats', 'GET', 'stats', $me );
+		$r( '/me/stats/clear', 'POST', 'stats_clear', $mep );
+		$r( '/me/stream/players', 'GET', 'stream_players', $me );
 		$r( '/me/packs', 'GET', 'packs', $me );
 		$r( '/me/packs', 'POST', 'pack_create', $mep );
 		$r( '/me/packs/(?P<id>\d+)', 'GET', 'pack', $me );
@@ -206,6 +209,50 @@ class GC_Account_Rest {
 		return self::reply( GC_Accounts::history( GC_Accounts::current_id() ) );
 	}
 
+	/** Your stats as a player (games you joined signed in). */
+	public static function stats() {
+		return self::reply( GC_Results::mine( GC_Accounts::current_id() ) );
+	}
+
+	public static function stats_clear() {
+		return self::reply( array( 'ok' => true, 'cleared' => GC_Results::clear( GC_Accounts::current_id() ) ) );
+	}
+
+	/**
+	 * A streamer's players: ?period=stream|month|all &game=slug. Only games in their own rooms
+	 * with streamer mode on count (Dylan, 2026-12-10).
+	 */
+	public static function stream_players( WP_REST_Request $req ) {
+		$uid = GC_Accounts::current_id();
+		if ( ! GC_Stream::is_streamer( $uid ) ) {
+			return new WP_Error( 'notstreamer', 'Turn on streamer first, in My Account.', array( 'status' => 403 ) );
+		}
+		$period = (string) $req->get_param( 'period' );
+		if ( ! in_array( $period, GC_Results::PERIODS, true ) ) {
+			$period = 'month';
+		}
+		$game = sanitize_key( (string) $req->get_param( 'game' ) );
+		if ( '' !== $game && ! GC_Games::get( $game ) ) {
+			$game = '';
+		}
+		$since = GC_Results::since( $period, $uid );
+		return self::reply(
+			array(
+				'period'  => $period,
+				'game'    => $game,
+				'since'   => $since > time() ? 0 : $since,
+				'live'    => 'stream' !== $period || $since <= time(),
+				'players' => GC_Results::board( $uid, $period, $game ),
+				'games'   => array_map(
+					function ( $g ) {
+						return array( 'slug' => $g->slug(), 'name' => $g->name() );
+					},
+					array_values( GC_Games::all() )
+				),
+			)
+		);
+	}
+
 	public static function packs() {
 		return self::reply( array( 'packs' => GC_Packs::list_for( GC_Accounts::current_id() ), 'max' => GC_Packs::MAX_PACKS, 'maxQuestions' => GC_Packs::MAX_QUESTIONS ) );
 	}
@@ -259,7 +306,7 @@ class GC_Account_Rest {
 			$room['owner_id'] = $uid;
 			$st               = GC_Room::game( $room )->standings( $room );
 			if ( $st ) {
-				$wpdb->update( GC_DB::matches(), array( 'standings' => wp_json_encode( $st ) ), array( 'id' => (int) $room['s']['gid'], 'owner_id' => $uid ) ); // phpcs:ignore
+				$wpdb->update( GC_DB::matches(), array( 'standings' => wp_json_encode( GC_DB::history_standings( $st ) ) ), array( 'id' => (int) $room['s']['gid'], 'owner_id' => $uid ) ); // phpcs:ignore
 			}
 		}
 		return self::reply( array( 'ok' => true, 'games' => (int) $n ) );

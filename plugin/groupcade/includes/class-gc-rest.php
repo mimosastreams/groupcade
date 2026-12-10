@@ -7,7 +7,9 @@
  * POST /rooms                       Make a room. Body: game (slug) plus that game's settings.
  * GET  /rooms/CODE                  Room state. Headers: X-Party-Token (player) or X-Party-Host.
  *                                   ?ov=1 = the streamer overlay asking (Stream-safe stars swears for it).
- * POST /rooms/CODE/join             Body: name. Returns token.
+ * POST /rooms/CODE/join             Body: name, account (1 = join as the signed-in account, under its
+ *                                   username, so the player's games are saved). Returns token.
+ * POST /rooms/CODE/me/account       A guest player signed in: play on as the account (end screen).
  * POST /rooms/CODE/action           Player action. Body: type plus the game's params (Trivia: answer, round, choice).
  * POST /rooms/CODE/host             Host action. Body: action plus params. action=stream: on, look, safe.
  * POST /rooms/CODE/chat             Body: msg.
@@ -36,6 +38,7 @@ class GC_Rest {
 		register_rest_route( self::NS, $c . '/host', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'host' ), 'permission_callback' => $post ) );
 		register_rest_route( self::NS, $c . '/chat', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'chat' ), 'permission_callback' => $post ) );
 		register_rest_route( self::NS, $c . '/moved', array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'moved' ), 'permission_callback' => $open ) );
+		register_rest_route( self::NS, $c . '/me/account', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'attach_account' ), 'permission_callback' => $post ) );
 		register_rest_route( self::NS, $c . '/leave', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'leave' ), 'permission_callback' => $post ) );
 	}
 
@@ -192,18 +195,39 @@ class GC_Rest {
 		$tok = (string) $req->get_header( 'x_party_token' );
 		if ( $tok ) {
 			$me = GC_Room::player_by_token( $room, $tok );
+			if ( $me && empty( $me['uid'] ) && filter_var( $req->get_param( 'account' ), FILTER_VALIDATE_BOOLEAN ) && GC_Accounts::current_id() ) {
+				// Was a guest in this room, back signed in: play on as the account.
+				$res = GC_Room::attach_account( $room, $me, GC_Accounts::current_id() );
+				if ( ! is_wp_error( $res ) ) {
+					return self::reply( array( 'token' => $tok, 'name' => $res['name'], 'acct' => true ) );
+				}
+			}
 			if ( $me ) {
-				return self::reply( array( 'token' => $tok, 'name' => $me['name'] ) );
+				return self::reply( array( 'token' => $tok, 'name' => $me['name'], 'acct' => ! empty( $me['uid'] ) ) );
 			}
 		}
-		$name = GC_Limits::name( $req->get_param( 'name' ) );
+		// Signed in and asked to play as the account: the account is read here, once per join,
+		// never on the room checks that follow.
+		$uid = 0;
+		if ( filter_var( $req->get_param( 'account' ), FILTER_VALIDATE_BOOLEAN ) ) {
+			$uid = GC_Accounts::current_id();
+			if ( ! $uid ) {
+				return new WP_Error( 'signedout', 'You were signed out. Sign in again, or join as a guest.', array( 'status' => 401 ) );
+			}
+			$name = GC_Accounts::username( $uid );
+			if ( '' === $name ) {
+				return new WP_Error( 'username', 'Pick a username on your account page first.', array( 'status' => 409 ) );
+			}
+		} else {
+			$name = GC_Limits::name( $req->get_param( 'name' ) );
+		}
 		if ( '' === $name ) {
 			return new WP_Error( 'name', 'Pick a different name.', array( 'status' => 400 ) );
 		}
 		if ( ! GC_Limits::hit( 'join', GC_Limits::JOINS_PER_10MIN, 600 ) ) {
 			return new WP_Error( 'slow', 'Too many joins from this network. Wait a few minutes.', array( 'status' => 429 ) );
 		}
-		$res = GC_Room::join( $room, $name );
+		$res = GC_Room::join( $room, $name, $uid );
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
@@ -266,6 +290,28 @@ class GC_Rest {
 	public static function moved( WP_REST_Request $req ) {
 		self::nocache();
 		return self::reply( array( 'code' => GC_Room::moved_to( $req['code'] ) ) );
+	}
+
+	/** A guest player signed in (end screen): play on as the account, and save the game that just ended. */
+	public static function attach_account( WP_REST_Request $req ) {
+		self::nocache();
+		$room = self::room_or_error( $req );
+		if ( is_wp_error( $room ) ) {
+			return $room;
+		}
+		$me = GC_Room::player_by_token( $room, (string) $req->get_header( 'x_party_token' ) );
+		if ( ! $me ) {
+			return new WP_Error( 'gone', 'You are not in this game.', array( 'status' => 403 ) );
+		}
+		$uid = GC_Accounts::current_id();
+		if ( ! $uid ) {
+			return new WP_Error( 'signedout', 'Sign in first.', array( 'status' => 401 ) );
+		}
+		$res = GC_Room::attach_account( $room, $me, $uid );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		return self::reply( $res );
 	}
 
 	public static function leave( WP_REST_Request $req ) {

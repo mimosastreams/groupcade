@@ -221,10 +221,31 @@ class GC_Room {
 		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $p WHERE room_id = %d ORDER BY id", (int) $room['id'] ), ARRAY_A ); // phpcs:ignore
 	}
 
-	public static function join( $room, $name ) {
+	/**
+	 * @param int $uid A signed-in player's account (0 = a guest). Their name is their username, so
+	 *                 a guest holding that name in this room is renamed instead of them.
+	 */
+	public static function join( $room, $name, $uid = 0 ) {
 		global $wpdb;
 		$game  = self::game( $room );
 		$p     = GC_DB::players();
+		$uid   = (int) $uid;
+		if ( $uid ) {
+			// The same account again (another phone, or the browser lost its token): move the
+			// player to this phone instead of adding a second one.
+			$mine = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $p WHERE room_id = %d AND uid = %d", (int) $room['id'], $uid ), ARRAY_A ); // phpcs:ignore
+			if ( $mine ) {
+				$token = self::token();
+				$wpdb->update( $p, array( 'tok_hash' => self::hash( $token ) ), array( 'id' => (int) $mine['id'] ) ); // phpcs:ignore
+				self::touch( $room );
+				return array(
+					'token' => $token,
+					'name'  => $mine['name'],
+					'late'  => ! (int) $mine['alive'],
+					'acct'  => true,
+				);
+			}
+		}
 		$count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $p WHERE room_id = %d", (int) $room['id'] ) ); // phpcs:ignore
 		$max   = self::max_players( $room );
 		if ( $count >= $max ) {
@@ -232,11 +253,16 @@ class GC_Room {
 		}
 		$names = $wpdb->get_col( $wpdb->prepare( "SELECT name FROM $p WHERE room_id = %d", (int) $room['id'] ) ); // phpcs:ignore
 		$lower = array_map( 'mb_strtolower', $names );
-		$base  = $name;
-		$n     = 2;
-		while ( in_array( mb_strtolower( $name ), $lower, true ) ) {
-			$name = mb_substr( $base, 0, 13 ) . ' ' . $n;
-			$n++;
+		if ( $uid ) {
+			// A guest typed this username: they become "name 2", the account keeps its name.
+			$guest = $wpdb->get_row( $wpdb->prepare( "SELECT id, name FROM $p WHERE room_id = %d AND uid = 0 AND LOWER(name) = %s", (int) $room['id'], mb_strtolower( $name ) ), ARRAY_A ); // phpcs:ignore
+			if ( $guest ) {
+				$new = self::free_name( $guest['name'], $lower );
+				$wpdb->update( $p, array( 'name' => $new ), array( 'id' => (int) $guest['id'] ) ); // phpcs:ignore
+				$lower[] = mb_strtolower( $new );
+			}
+		} else {
+			$name = self::free_name( $name, $lower );
 		}
 		$token = self::token();
 		$alive = $game->join_alive( $room['s'] ) ? 1 : 0; // Joining mid-game: watch this one, play the next.
@@ -247,6 +273,7 @@ class GC_Room {
 				'tok_hash' => self::hash( $token ),
 				'name'     => $name,
 				'alive'    => $alive,
+				'uid'      => $uid,
 				'joined'   => time(),
 			)
 		);
@@ -258,7 +285,54 @@ class GC_Room {
 			'token' => $token,
 			'name'  => $name,
 			'late'  => ! $alive,
+			'acct'  => (bool) $uid,
 		);
+	}
+
+	/** $name, or "$name 2", "$name 3"... so it isn't one of $lower (lowercase names in the room). */
+	private static function free_name( $name, $lower ) {
+		$base = $name;
+		$n    = 2;
+		while ( in_array( mb_strtolower( $name ), $lower, true ) ) {
+			$name = mb_substr( $base, 0, 13 ) . ' ' . $n;
+			$n++;
+		}
+		return $name;
+	}
+
+	/**
+	 * A guest player signed in on the end screen: they play the rest of the room as their
+	 * account, under their username, and the game that just ended is saved for them.
+	 *
+	 * @return array|WP_Error name, saved (whether the last game was saved).
+	 */
+	public static function attach_account( $room, $me, $uid ) {
+		global $wpdb;
+		$p     = GC_DB::players();
+		$uname = GC_Accounts::username( $uid );
+		if ( '' === $uname ) {
+			return new WP_Error( 'username', 'Pick a username on your account page first.', array( 'status' => 409 ) );
+		}
+		if ( (int) $me['uid'] === (int) $uid ) {
+			return array( 'name' => $me['name'], 'saved' => false );
+		}
+		$other = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $p WHERE room_id = %d AND uid = %d", (int) $room['id'], (int) $uid ) ); // phpcs:ignore
+		if ( $other ) {
+			return new WP_Error( 'twice', 'You\'re already in this room on another phone.', array( 'status' => 409 ) );
+		}
+		$saved = GC_Results::claim_last( $room, $me, $uid ); // Before the rename: winners are matched by name.
+		$names = $wpdb->get_col( $wpdb->prepare( "SELECT name FROM $p WHERE room_id = %d AND id <> %d", (int) $room['id'], (int) $me['id'] ) ); // phpcs:ignore
+		$lower = array_map( 'mb_strtolower', $names );
+		$guest = $wpdb->get_row( $wpdb->prepare( "SELECT id, name FROM $p WHERE room_id = %d AND uid = 0 AND id <> %d AND LOWER(name) = %s", (int) $room['id'], (int) $me['id'], mb_strtolower( $uname ) ), ARRAY_A ); // phpcs:ignore
+		if ( $guest ) {
+			$wpdb->update( $p, array( 'name' => self::free_name( $guest['name'], $lower ) ), array( 'id' => (int) $guest['id'] ) ); // phpcs:ignore
+		}
+		$wpdb->update( $p, array( 'uid' => (int) $uid, 'name' => $uname ), array( 'id' => (int) $me['id'] ) ); // phpcs:ignore
+		$fresh = self::load( $room['code'] );
+		if ( $fresh ) {
+			self::save( $fresh ); // So everyone's screen picks up the new name.
+		}
+		return array( 'name' => $uname, 'saved' => (bool) $saved );
 	}
 
 	// ------------------------------------------------------------------ streamer mode
@@ -275,6 +349,8 @@ class GC_Room {
 			'look' => ( isset( $st['look'] ) && 'clear' === $st['look'] ) ? 'clear' : 'full',
 			'safe' => ! isset( $st['safe'] ) || ! empty( $st['safe'] ),
 			'fresh' => ! empty( $st['fresh'] ), // New code and an empty room for each game, to cycle players.
+			// Overlay leaderboard of signed-in players between games: stream, month, all or off.
+			'lb'    => ( isset( $st['lb'] ) && in_array( $st['lb'], array( 'stream', 'month', 'all', 'off' ), true ) ) ? $st['lb'] : 'stream',
 		);
 	}
 
@@ -308,7 +384,11 @@ class GC_Room {
 		if ( isset( $args['safe'] ) ) {
 			$st['safe'] = (bool) filter_var( $args['safe'], FILTER_VALIDATE_BOOLEAN );
 		}
+		if ( isset( $args['lb'] ) && in_array( $args['lb'], array( 'stream', 'month', 'all', 'off' ), true ) ) {
+			$st['lb'] = $args['lb'];
+		}
 		$room['s']['stream'] = $st;
+		$room['s']['lb']     = GC_Results::board_for_room( $room ); // Worked out here and at each game's end, never on a poll.
 		self::save( $room );
 		self::unlock( $room['id'] );
 		return true;
@@ -373,7 +453,8 @@ class GC_Room {
 		if ( '' === $name ) {
 			return new WP_Error( 'name', 'Pick a different name.', array( 'status' => 400 ) );
 		}
-		$wpdb->update( GC_DB::players(), array( 'name' => $name ), array( 'id' => (int) $player_id, 'room_id' => (int) $room['id'] ) ); // phpcs:ignore
+		// A signed-in player the host renames plays the rest of this room as a guest (not saved).
+		$wpdb->update( GC_DB::players(), array( 'name' => $name, 'uid' => 0 ), array( 'id' => (int) $player_id, 'room_id' => (int) $room['id'] ) ); // phpcs:ignore
 		self::save( $room );
 		return true;
 	}
@@ -426,6 +507,8 @@ class GC_Room {
 				'host' => (bool) $host,
 				'max'  => self::max_players( $room ),
 				'stream' => self::stream( $room ),
+				'lb'     => isset( $room['s']['lb'] ) && self::stream( $room )['on'] ? $room['s']['lb'] : null,
+				'acct'   => $me && ! empty( $me['uid'] ), // The caller plays signed in (their games are saved).
 			),
 			$out
 		);

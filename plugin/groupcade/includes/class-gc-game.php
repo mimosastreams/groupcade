@@ -109,11 +109,38 @@ abstract class GC_Game {
 	abstract public function view( $room, $rows, $me, $host );
 
 	/**
-	 * Final places for a signed-in host's game history, best first:
-	 * [ [ 'n' => name, 's' => score, 'w' => 1 for a winner ], ... ]. Empty = not tracked.
+	 * Final places, best first, for every player in the room:
+	 * [ [ 'n' => name, 's' => score, 'w' => 1 for a winner, 'k' => sort key (equal = a tie),
+	 *     'p' => player id, 'u' => account id (0 = guest), 'j' => joined ], ... ]. Empty = not tracked.
+	 * GC_DB::match_end() keeps n, s and w of the top 50 for a signed-in host's game history;
+	 * GC_Results saves the signed-in players' places.
 	 */
 	public function standings( $room ) {
 		return array();
+	}
+
+	/** Standings row for a player row (see standings()). */
+	protected static function standing_row( $r, $score, $key, $win ) {
+		return array(
+			'n' => (string) $r['name'],
+			's' => (int) $score,
+			'w' => isset( $win[ mb_strtolower( (string) $r['name'] ) ] ) ? 1 : 0,
+			'k' => (string) $key,
+			'p' => (int) $r['id'],
+			'u' => (int) ( $r['uid'] ?? 0 ),
+			'j' => (int) ( $r['joined'] ?? 0 ),
+		);
+	}
+
+	/**
+	 * A game ended: close its stats row and save the signed-in players' results.
+	 * Status 1 = played to the end, 2 = the host ended it.
+	 */
+	protected function close_match( &$room, $status ) {
+		$s  = $room['s'];
+		$st = $this->standings( $room );
+		GC_DB::match_end( $s, $status, (int) ( $s['round'] ?? 0 ), $s['winners'] ?? array(), ! empty( $room['owner_id'] ) ? $st : array() );
+		GC_Results::record( $room, $st, (int) ( $s['round'] ?? 0 ) );
 	}
 
 	/** Short label for the stats table, e.g. a mode name. */

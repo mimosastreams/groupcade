@@ -7,6 +7,7 @@
  * - Apple and Google keys come from wp-content/gc-test-jwks.json (the test writes it), and the
  *   test client IDs are set.
  * - GET /wp-json/gctest/v1/code?email=... returns the last code sent to that address.
+ * - POST /wp-json/gctest/v1/score {code, name, score} sets a player's score (player-stats-smoke.mjs).
  */
 
 add_filter( 'pre_wp_mail', '__return_true' );
@@ -28,6 +29,15 @@ add_action( 'rest_api_init', function () {
 		'permission_callback' => '__return_true',
 		'callback'            => function ( $r ) {
 			return array( 'code' => get_option( 'gctest_code_' . md5( strtolower( (string) $r['email'] ) ) ) );
+		},
+	) );
+	register_rest_route( 'gctest/v1', '/score', array(
+		'methods'             => 'POST',
+		'permission_callback' => '__return_true',
+		'callback'            => function ( $r ) {
+			global $wpdb;
+			$room = GC_Room::load( (string) $r['code'] );
+			return array( 'ok' => (bool) $wpdb->update( GC_DB::players(), array( 'score' => (int) $r['score'] ), array( 'room_id' => (int) $room['id'], 'name' => (string) $r['name'] ) ) ); // phpcs:ignore
 		},
 	) );
 } );
