@@ -256,7 +256,8 @@ function vPickName(){
 function vHome(){
   var u = S.user, next = Q.get('next');
   var backLink = next && /^\/[^\/]/.test(next) ? '<a class="btn go wide" href="' + esc(next) + '">Back to your game</a>' : '';
-  var tabs = '<nav class="tabs" role="tablist">' + TABS.map(function(t){ return '<a role="tab" href="#' + (t[0] === 'account' ? '' : t[0]) + '" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</nav>';
+  if (S.tab === 'streamer' && S.streamer === false) S.tab = 'account';
+  var tabs = '<nav class="tabs" role="tablist">' + TABS.filter(function(t){ return t[0] !== 'streamer' || S.streamer || S.tab === 'streamer'; }).map(function(t){ return '<a role="tab" href="#' + (t[0] === 'account' ? '' : t[0]) + '" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</nav>';
   var top = (S.note ? '<div class="banner good">' + esc(S.note) + '</div>' : '') + backLink + tabs;
   if (S.tab === 'stats') return top + (vStats() || '<div class="card center muted">Loading\u2026</div>');
   if (S.tab === 'streamer') return top + (vStream() || '<div class="card center muted">Loading\u2026</div>');
@@ -268,6 +269,7 @@ function vHome(){
       '<div class="err" role="alert">' + esc(S.err) + '</div></div>';
   h += vHistory() + vPacks();
   h += '<div class="card flat stack"><h3>Account</h3><div class="row"><button class="btn sm" data-act="logout">Sign out</button><button class="btn sm ghost" data-act="logoutall">Sign out everywhere</button><span class="sp"></span><button class="btn sm danger" data-act="del">Delete account</button></div></div>';
+  if (S.streamer === false) h += vStream();
   return h;
 }
 
@@ -474,7 +476,7 @@ function act(a){
   }
   if (a === 'optin' || a === 'optout') {
     if (a === 'optout' && !confirm('Turn off streamer? Your OBS link stops working until you turn it back on.')) return;
-    return api('POST', '/me/streamer', { on: a === 'optin' }).then(function(r){ S.streamer = r.streamer; S.obs = r.url; S.note = r.streamer ? 'You\u2019re set up as a streamer. Here\u2019s your OBS link.' : ''; draw(); if (r.streamer) loadPlayers(); }).catch(fail);
+    return api('POST', '/me/streamer', { on: a === 'optin' }).then(function(r){ S.streamer = r.streamer; S.obs = r.url; S.note = r.streamer ? 'You\u2019re set up as a streamer. Here\u2019s your OBS link.' : ''; S.tab = r.streamer ? 'streamer' : 'account'; try { history.replaceState(null, '', location.pathname + location.search + (r.streamer ? '#streamer' : '')); } catch (e) {} draw(); window.scrollTo(0, 0); if (r.streamer) loadPlayers(); }).catch(fail);
   }
   if (a === 'resetobs') {
     if (!confirm('Make a new OBS link? The old one stops working, so you\u2019ll need to paste the new one into OBS.')) return;
