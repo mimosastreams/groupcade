@@ -77,19 +77,34 @@ label{display:block;font-weight:800;margin:0 0 6px}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:700}
 .check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent)}
 details summary{cursor:pointer;font-weight:800}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg button{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:5px 12px;font-weight:800;font-size:14px;min-height:38px}
+.seg button.on{background:var(--ink);color:#fff}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:15px}
+.tbl th{text-align:left;font-size:13px;color:var(--mist);font-weight:800;padding:6px;border-bottom:2px solid var(--ink);white-space:nowrap}
+.tbl td{padding:7px 6px;border-bottom:1px solid var(--soft);white-space:nowrap}
+.tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tiles div{border:2px solid var(--ink);border-radius:16px;padding:10px;text-align:center;background:var(--gold-t)}
+.tiles b{display:block;font-family:var(--display);font-size:30px;line-height:1}
+.tiles span{font-size:13px;font-weight:800;color:var(--mist)}
 </style>
 </head>
 <body>
 <header class="top"><a class="home" id="home" href="/"><span class="logo">{{LOGO}}</span><b>Groupcade</b></a><span class="sp"></span><span id="who" class="small muted"></span></header>
 <main id="app" aria-live="polite"><div class="card center muted">Loading…</div></main>
-<footer class="foot">Accounts are for hosts. Players always join with just a code. <span id="privacy"></span></footer>
+<footer class="foot">Accounts are optional. Anyone can host or join with just a code. <span id="privacy"></span></footer>
 <script>
 (function(){
 "use strict";
 var CFG = {{CONFIG}};
 var app = document.getElementById('app');
 var Q = new URLSearchParams(location.search);
-var S = { user: null, view: 'home', err: '', note: '', busy: false, email: '', codeSent: false, history: null, packs: null, pack: null, dirty: false };
+var S = { user: null, view: 'home', err: '', note: '', busy: false, email: '', codeSent: false, history: null, packs: null, pack: null, dirty: false, stats: null, sp: null, spPeriod: 'stream', spGame: '', spFind: '' };
+// A player who tapped "Sign in" on a game's join or end screen: send them back once they're in.
+var NEXT = /^\/[^\/]/.test(Q.get('next') || '') ? Q.get('next') : '';
+var PLAYER = Q.get('for') === 'player' && NEXT;
 document.getElementById('home').href = CFG.site;
 if (CFG.privacy) document.getElementById('privacy').innerHTML = '<a href="' + esc(CFG.privacy) + '">Privacy</a>';
 
@@ -119,6 +134,7 @@ function signedIn(r){
   afterSignIn();
 }
 function afterSignIn(){
+  if (PLAYER && S.user && S.user.username) { location.replace(NEXT); return; }
   var claim = (Q.get('claim') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   var host = claim ? sget('gc_host_' + claim) : null;
   if (claim && host) {
@@ -136,7 +152,11 @@ function loadAll(){
   draw();
   api('GET', '/me/history').then(function(r){ S.history = r; draw(); }).catch(function(){});
   api('GET', '/me/packs').then(function(r){ S.packs = r.packs; draw(); }).catch(function(){});
-  api('GET', '/me/stream').then(function(r){ S.streamer = r.streamer; S.obs = r.url; draw(); }).catch(function(){});
+  api('GET', '/me/stream').then(function(r){ S.streamer = r.streamer; S.obs = r.url; draw(); if (r.streamer) loadPlayers(); }).catch(function(){});
+  api('GET', '/me/stats').then(function(r){ S.stats = r; draw(); }).catch(function(){});
+}
+function loadPlayers(){
+  api('GET', '/me/stream/players?period=' + S.spPeriod + '&game=' + encodeURIComponent(S.spGame)).then(function(r){ S.sp = r; draw(); }).catch(function(){});
 }
 function apple(){
   if (!window.AppleID) { S.err = 'Apple sign-in is still loading. Try again in a second.'; draw(); return; }
@@ -193,7 +213,9 @@ function vSignIn(){
   var claim = Q.get('claim');
   var head = CFG.del
     ? '<div class="card coral"><h1>Delete your account</h1><p class="muted" style="margin-top:8px">Sign in the way you usually do, and you can delete your Groupcade account and everything in it right away: your saved settings, game history and question packs.</p></div>'
-    : '<div class="card mint"><h1>Sign in</h1><p class="muted" style="margin-top:8px">For hosts. Save your setup, keep your game history, and write your own question packs. Players never need an account.</p></div>';
+    : PLAYER
+    ? '<div class="card mint"><h1>Save your stats</h1><p class="muted" style="margin-top:8px">Play under your own username, and your places and wins are saved to your account. The host of each room can see them, and a streamer can show your username and wins on stream. It\u2019s optional: guests play exactly the same.</p></div>'
+    : '<div class="card mint"><h1>Sign in</h1><p class="muted" style="margin-top:8px">Optional. Hosts save their setup, game history and question packs. Players save their stats under their own username. Anyone can still join with just a code.</p></div>';
   var buttons = '';
   if (CFG.auth.apple.web) buttons += '<button class="btn apple wide" data-act="apple"' + (S.busy ? ' disabled' : '') + '>&#63743; Sign in with Apple</button>';
   if (CFG.auth.google.web) buttons += '<div id="gbtn"></div>';
@@ -207,7 +229,8 @@ function vSignIn(){
   return head +
     (claim ? '<div class="banner">Sign in to save room ' + esc(claim.toUpperCase()) + ' and its games to your history.</div>' : '') +
     '<div class="card stack">' + buttons + (buttons ? '<div class="or">or</div>' : '') + email + '<div class="err" role="alert">' + esc(S.err) + '</div></div>' +
-    '<p class="small muted center">By signing in you agree that we keep your name, email and what you save here, so we can show it back to you. You can delete it all at any time.</p>';
+    '<p class="small muted center">By signing in you agree that we keep your name, email and what you save here, so we can show it back to you. You can delete it all at any time.</p>' +
+    (PLAYER ? '<p class="center"><a href="' + esc(NEXT) + '" style="font-weight:800">Not now, back to the game</a></p>' : '');
 }
 
 // Accounts must have a unique username before anything else (Dylan, 2026-12-09).
@@ -229,7 +252,7 @@ function vHome(){
       '<form id="namef" class="stack" style="gap:6px"><label for="nm" style="margin:0">Username</label><div class="row"><input id="nm" class="field" style="flex:1;min-width:180px" maxlength="20" autocapitalize="off" autocomplete="username" spellcheck="false" value="' + esc(u.username) + '"><button class="btn sm">Save</button></div><p id="unote" class="small muted">Only you have this name. Letters, numbers or _.</p></form>' +
       '<label class="check"><input type="checkbox" id="news"' + (u.news ? ' checked' : '') + (u.email ? '' : ' disabled') + '> <span>Email me when a new game comes out' + (u.email ? '' : ' <span class="muted small">(needs an email on your account)</span>') + '</span></label>' +
       '<div class="err" role="alert">' + esc(S.err) + '</div></div>';
-  h += vStream() + vHistory() + vPacks();
+  h += vStream() + vStats() + vHistory() + vPacks();
   h += '<div class="card flat stack"><h3>Account</h3><div class="row"><button class="btn sm" data-act="logout">Sign out</button><button class="btn sm ghost" data-act="logoutall">Sign out everywhere</button><span class="sp"></span><button class="btn sm danger" data-act="del">Delete account</button></div></div>';
   return h;
 }
@@ -247,10 +270,52 @@ function vStream(){
     '<div class="row"><button class="btn sm dark" data-act="copyobs"' + (link ? '' : ' disabled') + '>' + (S.obsCopied ? 'Copied' : 'Copy OBS link') + '</button><span class="muted small">In OBS: Sources, +, Browser. Paste it and set the size to 1920 \u00d7 1080.</span></div>' +
     '<a class="btn go wide" href="' + esc(CFG.site + 'host/?stream=1') + '">Host a stream game now</a>' +
     '<p class="muted small">Streamer mode lets up to 200 people in, stars out swears on stream, and can give each game a fresh room. Change it any time from the Stream button while you host.</p>' +
+    '</div>' + vStreamPlayers() + '<div class="card gold stack">' +
     '<button class="btn sm ghost" data-act="resetobs" style="align-self:flex-start">Make a new OBS link</button><p class="muted small" style="margin-top:-4px">Only if your link got out. The old one stops working.</p>' +
     '<button class="btn sm ghost" data-act="optout" style="align-self:flex-start">I\u2019m not a streamer</button>' +
     '</div>';
 }
+
+// Your stream players: signed-in players' results in this streamer's stream rooms (GC_Results).
+var PERIODS = [['stream', 'This stream'], ['month', 'This month'], ['all', 'All time']];
+function vStreamPlayers(){
+  var r = S.sp;
+  var tabs = '<div class="seg" role="tablist">' + PERIODS.map(function(p){ return '<button type="button" data-sp="' + p[0] + '" class="' + (S.spPeriod === p[0] ? 'on' : '') + '">' + p[1] + '</button>'; }).join('') +
+    (r && r.games && r.games.length > 1 ? '<select class="field" id="spg" style="width:auto;min-height:38px;padding:4px 10px;font-size:14px"><option value="">All games</option>' + r.games.map(function(g){ return '<option value="' + esc(g.slug) + '"' + (S.spGame === g.slug ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select>' : '') + '</div>';
+  var body;
+  if (!r) body = '<p class="muted">Loading\u2026</p>';
+  else {
+    var find = S.spFind.toLowerCase();
+    var rows = r.players.filter(function(p){ return !find || p.name.toLowerCase().indexOf(find) >= 0; });
+    if (!r.players.length) body = '<p class="muted">' + (S.spPeriod === 'stream' && !r.live ? 'No stream going right now. Players show up here as soon as a stream game ends.' : 'Nobody yet. When people join your stream games signed in, they show up here with their wins.') + '</p>';
+    else body = '<input id="spf" class="field" placeholder="Find a player" value="' + esc(S.spFind) + '" autocomplete="off" style="min-height:42px;font-size:16px">' +
+      '<div class="tbl"><table><thead><tr><th class="n">#</th><th>Player</th><th class="n">Games</th><th class="n">Wins</th><th class="n">Top 3</th><th>Last played</th></tr></thead><tbody>' +
+      rows.map(function(p){ return '<tr><td class="n">' + (r.players.indexOf(p) + 1) + '</td><td><b>' + esc(p.name) + '</b></td><td class="n">' + p.games + '</td><td class="n">' + p.wins + '</td><td class="n">' + p.top3 + '</td><td>' + esc(day(p.last)) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>' +
+      '<div class="row"><button class="btn sm" data-act="copycsv">' + (S.csvCopied ? 'Copied' : 'Copy as CSV') + '</button><span class="muted small">Ranked by wins, then top-3 finishes.</span></div>';
+  }
+  return '<div class="card stack" id="streamplayers"><h2>Your stream players</h2>' +
+    '<p class="muted small">People who join your stream games signed in, under their username. Only games in your stream rooms count. Guests aren\u2019t listed, since anyone can type any name.' + (S.spPeriod === 'stream' && r && r.since ? ' This stream started ' + esc(when(r.since)) + '.' : '') + '</p>' + tabs + body + '</div>';
+}
+function day(t){ var d = new Date(t * 1000), n = new Date(); if (d.toDateString() === n.toDateString()) return 'Today'; return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' }); }
+function csv(){
+  var r = S.sp, q = function(v){ v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  return [['Rank', 'Player', 'Games', 'Wins', 'Top 3', 'Best place', 'Last played']].concat(r.players.map(function(p, i){ return [i + 1, p.name, p.games, p.wins, p.top3, p.best, new Date(p.last * 1000).toISOString().slice(0, 10)]; })).map(function(row){ return row.map(q).join(','); }).join('\n');
+}
+
+// Your stats: games played signed in, in anyone's room.
+function vStats(){
+  var r = S.stats;
+  if (!r) return '';
+  if (!r.all.games) return '<div class="card stack"><h2>Your stats</h2><p class="muted">When you join a game, tap \u201cPlaying as ' + esc(S.user.username) + '\u201d and your places and wins are saved here. Games you host don\u2019t count, only ones you play.</p></div>';
+  var tiles = '<div class="tiles"><div><b>' + r.all.games + '</b><span>games</span></div><div><b>' + r.all.wins + '</b><span>wins</span></div><div><b>' + r.all.top3 + '</b><span>top 3</span></div></div>';
+  var games = '<div class="tbl"><table><thead><tr><th>Game</th><th class="n">Played</th><th class="n">Wins</th><th class="n">Top 3</th><th class="n">Best</th></tr></thead><tbody>' +
+    r.games.map(function(g){ return '<tr><td><b>' + esc(g.title) + '</b></td><td class="n">' + g.games + '</td><td class="n">' + g.wins + '</td><td class="n">' + g.top3 + '</td><td class="n">' + ord(g.best) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  var streams = r.streams.length ? '<h3>Streams you\u2019ve played</h3><ul class="list">' + r.streams.map(function(s){ return '<li class="item row"><span class="t" style="flex:1">' + esc(s.name) + '</span><span class="small muted">' + s.games + ' game' + (s.games === 1 ? '' : 's') + ' \u00b7 ' + s.wins + ' win' + (s.wins === 1 ? '' : 's') + '</span></li>'; }).join('') + '</ul>' : '';
+  return '<div class="card stack" id="stats"><h2>Your stats</h2>' + tiles + games + streams +
+    '<div class="row"><span class="muted small" style="flex:1">Games you play signed in, in anyone\u2019s room.</span><button class="btn sm ghost" data-act="clearstats">Clear my stats</button></div></div>';
+}
+function ord(n){ var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 
 function vHistory(){
   var r = S.history;
@@ -349,7 +414,7 @@ function wire(){
   };
   if ((f = document.getElementById('namef'))) f.onsubmit = function(e){
     e.preventDefault(); var first = !S.user.username;
-    api('POST', '/me', { username: val('nm') }).then(function(r){ S.user = r.user; S.err = ''; S.note = first ? 'Welcome, ' + r.user.username + '!' : 'Username saved.'; draw(); }).catch(fail);
+    api('POST', '/me', { username: val('nm') }).then(function(r){ S.user = r.user; S.err = ''; if (first && PLAYER) { location.replace(NEXT); return; } S.note = first ? 'Welcome, ' + r.user.username + '!' : 'Username saved.'; draw(); }).catch(fail);
   };
   if ((f = document.getElementById('nm'))) f.oninput = function(){
     var v = this.value.trim(), note = document.getElementById('unote');
@@ -373,6 +438,12 @@ function wire(){
   app.querySelectorAll('[data-open]').forEach(function(b){ b.onclick = function(){ openPack(b.getAttribute('data-open')); }; });
   app.querySelectorAll('[data-delq]').forEach(function(b){ b.onclick = function(){ S.pack.questions.splice(+b.getAttribute('data-delq'), 1); S.dirty = true; draw(); }; });
   app.querySelectorAll('[data-act]').forEach(function(b){ b.onclick = function(){ act(b.getAttribute('data-act')); }; });
+  app.querySelectorAll('[data-sp]').forEach(function(b){ b.onclick = function(){ S.spPeriod = b.getAttribute('data-sp'); S.sp = null; draw(); loadPlayers(); }; });
+  if ((f = document.getElementById('spg'))) f.onchange = function(){ S.spGame = this.value; loadPlayers(); };
+  if ((f = document.getElementById('spf'))) f.oninput = function(){
+    S.spFind = this.value; var at = this.selectionStart; draw();
+    var e = document.getElementById('spf'); if (e) { e.focus(); try { e.setSelectionRange(at, at); } catch(x){} }
+  };
 }
 function act(a){
   if (a === 'apple') return apple();
@@ -389,6 +460,15 @@ function act(a){
   if (a === 'resetobs') {
     if (!confirm('Make a new OBS link? The old one stops working, so you\u2019ll need to paste the new one into OBS.')) return;
     return api('POST', '/me/stream/reset', {}).then(function(r){ S.obs = r.url; S.note = 'New OBS link made. Paste it into OBS.'; draw(); }).catch(fail);
+  }
+  if (a === 'copycsv') {
+    var ok = function(){ S.csvCopied = true; draw(); setTimeout(function(){ S.csvCopied = false; draw(); }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(csv()).then(ok, function(){ showErr('Couldn\u2019t copy. Your browser blocked it.'); });
+    return;
+  }
+  if (a === 'clearstats') {
+    if (!confirm('Clear your stats? Your saved games, wins and places are deleted, including from streamers\u2019 tables. This can\u2019t be undone.')) return;
+    return api('POST', '/me/stats/clear', {}).then(function(){ S.note = 'Your stats are cleared.'; return api('GET', '/me/stats'); }).then(function(r){ S.stats = r; draw(); }).catch(fail);
   }
   if (a === 'again') { S.codeSent = false; S.err = ''; return draw(); }
   if (a === 'logout' || a === 'logoutall') return api('POST', '/auth/logout', { all: a === 'logoutall' }).then(function(){ S.user = null; S.history = S.packs = null; S.note = ''; draw(); setupProviders(); }).catch(fail);
