@@ -16,7 +16,8 @@ export function TvCard({ code, compact }: { code: string; compact?: boolean }) {
   const cast = useCast();
   const [diag, setDiag] = useState<TvDiagnostics | null>(null);
   useEffect(() => {
-    // Refresh the TV check every few seconds, so it shows a screen attaching or leaving.
+    // Debug only: refresh the TV check every few seconds in dev builds. Customers never see it.
+    if (!__DEV__) return;
     const read = () => setDiag(tvDiagnostics());
     read();
     const t = setInterval(read, 3000);
@@ -73,12 +74,12 @@ export function TvCard({ code, compact }: { code: string; compact?: boolean }) {
           </P>
         </View>
       ) : null}
-      {screen.supported && ios && !compact && diag ? <DiagLine d={diag} /> : null}
+      {__DEV__ && screen.supported && ios && !compact && diag ? <DiagLine d={diag} /> : null}
     </Card>
   );
 }
 
-/** One small line that says what iOS sees, so a "it still mirrors" report shows why. */
+/** Dev builds only: one small line that says what iOS sees, so a "it still mirrors" report shows why. */
 function DiagLine({ d }: { d: TvDiagnostics }) {
   const ok = (b?: boolean) => (b ? '✓' : '✗');
   const tvScenes = (d.scenes || []).filter((r) => r.includes('External')).length;
