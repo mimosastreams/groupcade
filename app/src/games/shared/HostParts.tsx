@@ -8,7 +8,7 @@ import QRCode from 'react-native-qrcode-svg';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { links } from '../../lib/api';
+import { links, shownName } from '../../lib/api';
 import { Buddy } from '../../ui/Buddy';
 import { dialog } from '../../ui/Dialog';
 import { Banner, Button, C, Card, F, H2, P, Screen, Tag, TopBar, buddyFor, shadow } from '../../ui/kit';
@@ -123,7 +123,7 @@ export function PlayersGrid({ st, myName, onKick }: { st: { players: { id?: numb
           >
             <Buddy index={i} size={50} />
             <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.ink }} numberOfLines={1}>
-              {x.name === myName ? `${x.name} (you)` : x.name}
+              {x.name === myName ? `${shownName(x)} (you)` : shownName(x)}
             </Text>
           </Pressable>
         ))}
@@ -251,7 +251,7 @@ export function PointsStandings({ players, winners = [], myName, buddyOf, showGa
             <Text style={{ width: 28, textAlign: 'center', fontFamily: F.display, fontSize: 22, color: C.ink }}>{rank}</Text>
             <Buddy index={buddyOf(x.name)} size={38} cheer={won} />
             <Text style={{ flex: 1, fontFamily: F.heavy, fontSize: 17, color: C.ink }} numberOfLines={1}>
-              {x.name === myName ? `${x.name} (you)` : x.name}
+              {x.name === myName ? `${shownName(x)} (you)` : shownName(x)}
             </Text>
             <Text style={{ fontFamily: F.bold, fontSize: 14, color: C.mist }}>
               {showGain && x.gain ? `+${x.gain.toLocaleString('en-US')} · ` : ''}

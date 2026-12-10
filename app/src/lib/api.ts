@@ -36,6 +36,11 @@ let session: string | null = null;
 export const setSession = (s: string | null) => {
   session = s;
 };
+/** The signed-in session, for the web pages the app shows (players join as their account). */
+export const getSession = () => session;
+
+/** A player's name with a check mark when they joined signed in. */
+export const shownName = (x: { name: string; a?: 1 }) => (x.a ? `${x.name} \u2713` : x.name);
 
 async function call<T>(method: 'GET' | 'POST', path: string, body?: object, headers: Headers = {}): Promise<T> {
   const h: Headers = { 'X-Groupcade': '1', Accept: 'application/json', ...headers };
@@ -77,6 +82,8 @@ export type TriviaConfig = {
 export type Player = {
   id?: number;
   name: string;
+  /** 1 = joined signed in (their games are saved); shown with a check mark. Plugin 1.15.0. */
+  a?: 1;
   alive: boolean;
   ko: number;
   best: number;
@@ -155,7 +162,7 @@ export type BaseState = {
   stopped?: boolean;
 };
 
-export type PointsPlayer = { id?: number; name: string; in: boolean; score: number; gain: number };
+export type PointsPlayer = { id?: number; name: string; a?: 1; in: boolean; score: number; gain: number };
 
 export type BaloneyConfig = { cats: { id: string; name: string }[]; rounds: number[]; secs: number[]; maxLen: number };
 

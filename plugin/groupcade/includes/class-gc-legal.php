@@ -18,7 +18,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 class GC_Legal {
 
 	/** Bump to run install() again (it never overwrites a page someone has edited). */
-	const VERSION = '1';
+	const VERSION = '2';
+
+	/**
+	 * The built-in Privacy text before 1.15.0 (player sign-in), as plain words. A live Privacy page
+	 * that still says exactly this gets the new text; one somebody edited is left alone.
+	 */
+	const PRIVACY_V1 = 'a0a451901148d8be38ef8603576c3566';
 
 	/** slug => array( title, option holding the page ID ). */
 	public static function pages() {
@@ -105,6 +111,7 @@ class GC_Legal {
 		}
 		self::install();
 		self::trash_samples();
+		self::update_privacy();
 		update_option( 'gc_legal_version', self::VERSION, false );
 	}
 
@@ -167,6 +174,23 @@ class GC_Legal {
 			if ( false !== strpos( $c, 'This is an example page' ) || false !== strpos( $c, 'Welcome to WordPress. This is your first post' ) ) {
 				wp_trash_post( $p->ID );
 			}
+		}
+	}
+
+	/** Plain words of a page, for comparing texts whatever the markup or spacing. */
+	public static function words( $html ) {
+		return md5( trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( (string) $html ), ENT_QUOTES, 'UTF-8' ) ) ) );
+	}
+
+	/** Bring an unedited Privacy page up to the current built-in text. */
+	public static function update_privacy() {
+		$id = self::page_id( 'privacy' );
+		if ( ! $id ) {
+			return;
+		}
+		$post = get_post( $id );
+		if ( $post && self::PRIVACY_V1 === self::words( $post->post_content ) ) {
+			wp_update_post( array( 'ID' => $id, 'post_content' => self::default_text( 'privacy' ) ) );
 		}
 	}
 
