@@ -51,7 +51,8 @@ export function NewRoomScreen<S extends object, Cfg>(p: {
     setErr('');
     try {
       const s = p.clean(settings, cfg);
-      const r = await api.createRoom(p.slug, s);
+      const last = await store.lastClosed();
+      const r = await api.createRoom(p.slug, last ? { ...s, from: last.code, from_host: last.host } : s);
       if (user) accountApi.savePrefs(p.slug, settings).catch(() => {});
       await store.saveRoom({ code: r.code, host: r.host, game: p.slug, path: p.slug, made: Date.now() });
       router.replace({ pathname: '/room/[code]', params: { code: r.code } });

@@ -401,6 +401,14 @@ body.tv .sticker b{font-size:3.8vh}
 .ck{display:inline-grid;place-items:center;width:1.05em;height:1.05em;border-radius:50%;background:var(--accent);color:#fff;font-size:.62em;font-weight:800;line-height:1;margin-left:.3em;vertical-align:.18em;flex:none;font-family:var(--body,system-ui)}
 .whoami{display:flex;align-items:center;gap:10px;border:3px solid var(--ink);border-radius:16px;padding:8px 12px;background:var(--mint-t,#DDF8EA);color:#1B1F3B}
 .whoami .av{width:34px;height:34px;border-radius:50%;background:var(--gold);border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;flex:none}
+.nextroom{text-align:center;border-color:var(--ink)}
+.nextroom .nk{margin:0 0 8px;font-family:var(--display);font-size:24px;line-height:1.1}
+.nextroom.ready{background:var(--gold-t);box-shadow:5px 5px 0 var(--ink)}
+.nextroom .nbig{font-size:26px;padding:18px 16px}
+.nextroom .nrow{display:flex;gap:8px;align-items:stretch}
+.nextroom .nrow .field{flex:1;min-width:0;text-align:center;font-size:22px;letter-spacing:.18em}
+.nextroom .nrow .field::placeholder{letter-spacing:.06em}
+.nextroom .nrow .btn{flex:0 0 auto}
 .savebox{border:3px dashed var(--accent);border-radius:16px;padding:10px 14px;background:#F1EFFF;color:#1B1F3B;font-size:15px;line-height:1.4}
 .savebox a{font-weight:800}
 .linkbtn{background:none;border:0;padding:4px;color:var(--accent);font-weight:800;font-size:14px;text-decoration:underline;cursor:pointer}
@@ -459,7 +467,7 @@ function api(method, path, body){
   var url = CFG.api + path + (method === 'GET' ? (path.indexOf('?') < 0 ? '?' : '&') + '_=' + Date.now() : '');
   return fetch(url, o).then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(j){
-      if (!r.ok) { var e = new Error(j.message || ('Error ' + r.status)); e.status = r.status; e.code = j.code; throw e; }
+      if (!r.ok) { var e = new Error(j.message || ('Error ' + r.status)); e.status = r.status; e.code = j.code; e.data = j.data || {}; throw e; }
       return j;
     });
   });
@@ -514,6 +522,37 @@ function playerReady(){
 }
 function loadMe(){ api('GET', '/me').then(function(r){ S.user = r.user; if (S.user) playerReady(); }).catch(function(){}); }
 
+// ---------------------------------------------------------------- next room
+// After a game, a big way into the next room. When the host makes a new room, it pops up here with a
+// one-tap Join (GC_Room::link_next); until then, a code box with the player's name already filled in.
+// (Dylan, 2026-12-12: players found it hard to get into the next room.)
+function nextName(st){
+  if (st && st.me) return st.acct ? (joinAs() || st.me.name) : st.me.name;
+  return joinAs() || S.name;
+}
+function nextHtml(st){
+  if (CFG.tv || CFG.cast || S.mode !== 'play' || !st) return '';
+  var n = st.next, nm = nextName(st);
+  if (n && n.code) return '<div class="card nextroom ready pop"><p class="nk">The host made a new room!</p>' +
+    '<button class="btn go wide nbig" data-act="follow">Join ' + esc(n.code) + '</button>' +
+    (nm ? '<p class="small" style="margin:10px 0 0">You\'ll join as <b>' + esc(nm) + '</b></p>' : '') + '</div>';
+  return '<div class="card nextroom"><p class="nk">Playing again?</p><p class="muted small" style="margin:0 0 12px">Waiting for the host. If they make a new room, a Join button pops up right here. Got a new code? Type it in.</p>' +
+    '<form id="nextf" class="nrow"><input id="nc" class="field code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" value="' + esc(S.nc || '') + '"><button class="btn go">Join</button></form>' +
+    (nm ? '<p class="small muted" style="margin:8px 0 0">You\'ll join as <b>' + esc(nm) + '</b></p>' : '') +
+    (S.nerr ? '<div class="err" role="alert">' + esc(S.nerr) + '</div>' : '') + '</div>';
+}
+function follow(code){
+  code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+  if (code.length !== 6 && code.length !== 4) { S.nerr = 'The code is 6 letters and numbers.'; S.sig = ''; render(true); return; }
+  if (code === S.code) { S.nerr = 'That\'s this room. Ask the host for the new code.'; S.sig = ''; render(true); return; }
+  var st = S.st, nm = nextName(st);
+  if (st && st.me && !st.acct && joinAs()) S.asGuest = true; // Same as last game: they played as a guest.
+  stopPoll(); S.nerr = ''; S.nc = ''; S.note = ''; S.mode = 'join'; S.st = null; S.token = null;
+  if (!nm) { S.code = code; setUrl(code); S.sig = ''; render(true); peek(); return; } // No name yet: the join form asks.
+  joinRoom(code, nm); // Another game's room: the poll after joining loads that game's page.
+}
+function noteHtml(){ return S.note ? '<div class="banner info pop">' + esc(S.note) + '</div>' : ''; }
+
 // ---------------------------------------------------------------- navigation
 function setUrl(code){
   if (!onPath(CFG.party)) return; // REST fallback page or TV page: leave the URL alone
@@ -522,7 +561,7 @@ function setUrl(code){
 }
 
 function goHome(){
-  stopPoll(); S.mode = 'home'; S.code = ''; S.st = null; S.token = null; S.host = null; S.err = '';
+  stopPoll(); S.note = ''; S.nerr = ''; S.mode = 'home'; S.code = ''; S.st = null; S.token = null; S.host = null; S.err = '';
   if (CFG.tv || CFG.cast) { S.mode = 'tv'; if (onPath(CFG.tvLink)) { try { history.replaceState(null, '', pathOf(CFG.tvLink)); } catch(e){} } render(true); return; }
   document.body.classList.remove('hostview'); setUrl(''); render(true);
 }
@@ -587,6 +626,8 @@ function poll(){
     S.offset = st.now - Date.now();
     // The room belongs to another game: load that game's page (the server picks it from the code).
     if (st.game && st.game !== CFG.game) { if (CFG.stream) { location.reload(); return; } location.replace(S.mode === 'tv' ? CFG.tvLink + S.code + '/' : CFG.site + 'join/' + S.code + '/'); return; }
+    // The host moved on to a new room: a TV showing this one follows by itself.
+    if (st.next && st.next.code && S.mode === 'tv' && !CFG.cast && !CFG.stream) { enterTv(st.next.code); return; }
     if (st.gone && S.mode === 'play') {
       sset('gc_tok_' + S.code, null); S.token = null; S.mode = 'join';
       S.err = st.cleared ? 'That game is over and the room was cleared so new people get a turn. Join again to get in the next one.' : 'You were removed from this game. You can join again with a new name.'; S.st = st; render(true); return;
@@ -597,6 +638,8 @@ function poll(){
     if (my === pollSeq) S.timer = setTimeout(poll, delay());
   }).catch(function(e){
     if (my < pollApplied) return;
+    // Streamer mode gave the room a new code for the next game: straight to its join screen, name filled in.
+    if (e.code === 'moved' && e.data && e.data.next && S.mode === 'play') { sset('gc_tok_' + S.code, null); stopPoll(); S.mode = 'join'; S.code = e.data.next; S.token = null; S.st = null; S.err = ''; S.note = 'New game, new room! Tap Join to get in.'; setUrl(S.code); S.sig = ''; render(true); peek(); return; }
     if (e.status === 404) { S.err = e.message; S.st = null; stopPoll(); if (S.mode === 'tv') { S.code = ''; } render(true); return; }
     S.net = false; render(false);
     if (my === pollSeq) S.timer = setTimeout(poll, 3000);
@@ -611,13 +654,19 @@ function saveCard(st){
   return '<div class="card center" style="background:var(--mint-t)"><h2 style="font-size:20px">Keep this game?</h2><p class="muted small" style="margin:6px 0 12px">Sign in to save who won and keep your setup for next time. It\'s optional and takes a few seconds.</p><a class="btn" href="' + esc(to) + '">Save my games</a></div>';
 }
 
+// The room this browser hosted last, so its players get a Join button for the new one.
+function withPrev(b){
+  var p = (sget('gc_last') || '').split(' ');
+  if (p.length === 2 && p[0] && p[1]) { b.from = p[0]; b.from_host = p[1]; }
+  return b;
+}
 function joinRoom(code, name){
   code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
   name = (name || '').trim();
   var acct = !!joinAs();
   if (code.length !== 6 && code.length !== 4) { S.err = 'The code is 6 letters and numbers.'; render(true); return; }
   if (!name && !acct) { S.err = 'Type a name so people know who you are.'; render(true); return; }
-  S.busy = true; S.err = ''; S.code = code; render(true);
+  S.busy = true; S.err = ''; S.note = ''; S.code = code; render(true);
   if (!acct) { sset('gc_name', name); S.name = name; }
   S.token = sget('gc_tok_' + code);
   api('POST', '/rooms/' + code + '/join', { name: name, account: acct ? 1 : 0 }).then(function(r){
@@ -713,7 +762,7 @@ function render(force){
   else if (S.mode === 'host') h = st ? vHost(st) : vLoading();
   else if (S.mode === 'tv') h = (st && S.code) ? vHost(st, true) : (S.code && !S.err ? vLoading() : vTvHome());
   else if (S.mode === 'cast') h = vCastWait();
-  else h = st ? vPlay(st) : vLoading();
+  else h = st ? (st.next && st.phase !== 'end' ? nextHtml(st) : '') + vPlay(st) : vLoading();
   app.innerHTML = h;
   strip.innerHTML = (S.mirror && st) ? vStrip(st, true) : ((S.mode === 'play' && S.host && st) ? vStrip(st) : '');
   var sh = (st && (S.mode === 'host' || S.mode === 'tv' || S.mode === 'play')) ? stillHtml(st) : '';
@@ -740,7 +789,7 @@ function vJoin(){
   var st = S.st, who = '';
   if (st && st.players && st.players.length) who = '<p class="muted small" style="margin:10px 0 0">' + st.players.length + ' in: ' + st.players.slice(0, 12).map(function(p){ return pn(p); }).join(', ') + (st.players.length > 12 ? '…' : '') + '</p>';
   var playing = st && st.phase !== 'lobby' && st.phase !== 'end' ? '<div class="banner info">' + JOINMID + '</div>' : '';
-  return '<div class="card"><h1>Join game</h1><p class="muted" style="margin:6px 0 14px">Room <b class="stat" style="color:var(--text);letter-spacing:.12em">' + esc(S.code) + '</b></p>' +
+  return noteHtml() + '<div class="card"><h1>Join game</h1><p class="muted" style="margin:6px 0 14px">Room <b class="stat" style="color:var(--text);letter-spacing:.12em">' + esc(S.code) + '</b></p>' +
     '<form id="joinf"><input type="hidden" id="jc" value="' + esc(S.code) + '">' + joinNameHtml(true) +
     '<div style="height:12px"></div><button class="btn go wide" ' + (S.busy || (S.err && !st) ? 'disabled' : '') + '>Join</button></form>' + who + '</div>' + joinSaveHtml(S.code) + playing +
     '<div class="err" role="alert">' + esc(S.err) + '</div>' +
@@ -968,7 +1017,7 @@ function homeSel(){
 function createRoom(){
   var o = homeSet();
   S.busy = true; S.err = ''; render(true);
-  api('POST', '/rooms', { game: CFG.game, rounds: o.rounds, secs: o.secs, cats: o.cats }).then(function(r){
+  api('POST', '/rooms', withPrev({ game: CFG.game, rounds: o.rounds, secs: o.secs, cats: o.cats })).then(function(r){ sset('gc_last', r.code + ' ' + r.host);
     if (S.user) savePrefs(o);
     sset('gc_host_' + r.code, r.host); S.busy = false; enterRoom(r.code, true);
   }).catch(function(e){ S.busy = false; S.err = e.message; render(true); });
@@ -1201,7 +1250,7 @@ function endHost(st){
   var w = st.winners || [];
   return '<div class="card center pop" style="padding:32px 18px"><p class="muted" style="margin:0 0 8px;font-weight:800;letter-spacing:.14em;text-transform:uppercase">' + (w.length > 1 ? 'Winners' : (w.length ? 'Winner' : '')) + '</p><div class="win">' + winnersTxt(st) + '</div>' +
     '<p class="muted" style="margin:12px 0 0">' + (st.round ? 'After ' + st.round + ' round' + (st.round === 1 ? '' : 's') : '') + '</p></div>' + stickersHtml(st) +
-    '<div class="row" style="justify-content:center"><button class="btn go" data-act="again">Play again, same players</button><button class="btn" data-act="newroom">New room</button></div>' + saveCard(st) +
+    '<div class="row" style="justify-content:center"><button class="btn go" data-act="again">Play again, same players</button><button class="btn" data-act="newroom">New room</button></div><p class="muted small center" style="margin:0">Make a new room and everyone here gets a button to jump in.</p>' + saveCard(st) +
     '<div class="card"><h2 style="font-size:17px;margin-bottom:10px">Final scores</h2>' + scoreboard(st, 50) + '</div>';
 }
 function catCard(st){
@@ -1324,7 +1373,7 @@ function vPlay(st){
   return '<div class="card center pop" style="padding:28px 16px">' + (won ? '<p style="margin:0 0 6px;font-weight:800;color:var(--accent);letter-spacing:.14em;text-transform:uppercase">You won!</p>' : '<p class="muted" style="margin:0 0 6px;font-weight:800;letter-spacing:.14em;text-transform:uppercase">' + ((st.winners || []).length > 1 ? 'Winners' : ((st.winners || []).length ? 'Winner' : '')) + '</p>') +
     '<div class="win" style="font-size:clamp(30px,9vw,48px)">' + winnersTxt(st) + '</div>' +
     '<p class="muted" style="margin:12px 0 0">You finished ' + ord(rankOf(st, me.name) || 1) + ' with ' + num(me.score) + ' points.</p></div>' + mineSt + stickersHtml(st) +
-    '<p class="muted center small" style="margin:0">Waiting for the host to start the next game…</p>' + playerSaveCard(st) +
+    nextHtml(st) + playerSaveCard(st) +
     '<div class="card">' + scoreboard(st, 50, me.name) + '</div><button class="btn ghost wide sm" data-act="leave">Leave room</button>';
 }
 function lolHtml(st, me){
@@ -1358,6 +1407,14 @@ function wire(){
   if (jb) jb.addEventListener('toggle', function(){ S.joinOpen = jb.open; if (jb.open) { var c = document.getElementById('jc'); if (c) c.focus(); } });
   var f = document.getElementById('joinf');
   if (f) f.addEventListener('submit', function(e){ e.preventDefault(); var jn = document.getElementById('jn'); joinRoom(document.getElementById('jc').value, jn ? jn.value : ''); });
+  var nf = document.getElementById('nextf');
+  if (nf) {
+    var nc = document.getElementById('nc');
+    nc.addEventListener('input', function(){ nc.value = nc.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6); S.nc = nc.value; });
+    nc.addEventListener('focus', function(){ S.ncFocus = true; }); nc.addEventListener('blur', function(){ S.ncFocus = false; });
+    if (S.ncFocus) { nc.focus(); try { nc.setSelectionRange(nc.value.length, nc.value.length); } catch(e){} }
+    nf.addEventListener('submit', function(e){ e.preventDefault(); follow(nc.value); });
+  }
   var tf = document.getElementById('tvf');
   if (tf) {
     var tc = document.getElementById('tc');
@@ -1402,6 +1459,7 @@ function wire(){
       else if (a === 'asguest') { S.asGuest = true; render(true); }
       else if (a === 'asacct') { S.asGuest = false; render(true); }
       else if (a === 'psave') { attachAccount(); }
+      else if (a === 'follow') { follow(S.st && S.st.next && S.st.next.code); }
       else if (a === 'leave') { api('POST', '/rooms/' + S.code + '/leave').catch(function(){}); sset('gc_tok_' + S.code, null); goHome(); }
       else if (a === 'hostscreen') { if (APP && APP.nativeHost) appPost({ type: 'hostscreen', code: S.code }); else enterRoom(S.code, true); }
       else if (a === 'tvsheet') tvSheet();

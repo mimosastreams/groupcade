@@ -39,6 +39,16 @@ export const store = {
   saveRoom: (r: SavedRoom) => setJson(ROOM, r),
   clearRoom: () => setJson(ROOM, null),
 
+  /**
+   * The room the host just closed, so the next room made here can point its players at the new
+   * code (the site shows them a one-tap Join button).
+   */
+  async lastClosed(): Promise<{ code: string; host: string } | null> {
+    const r = await getJson<{ code: string; host: string; at: number }>('gc:last');
+    return r && Date.now() - r.at < 2 * 60 * 60 * 1000 ? r : null;
+  },
+  saveLastClosed: (code: string, host: string) => setJson('gc:last', { code, host, at: Date.now() }),
+
   /** Player token when the host joins their own game to play. */
   playerToken: (code: string) => getJson<string>(`gc:tok:${code}`),
   savePlayerToken: (code: string, token: string | null) => setJson(`gc:tok:${code}`, token),

@@ -440,7 +440,34 @@ class GC_Room {
 		return '';
 	}
 
-	/** The code a streamer's room moved to, for the overlay (only the overlay asks). */
+	/**
+	 * The host left this room for a new one ("New room" on the end screen, in the app or on the
+	 * site). Every phone still in the old room sees the new code with a one-tap Join button, and a
+	 * TV showing the old room follows by itself. Only the old room's host can do this.
+	 * (Dylan, 2026-12-12: players found it hard to get into the next room.)
+	 */
+	public static function link_next( $old_code, $host_tok, $new_code, $game ) {
+		$room = self::load( $old_code );
+		if ( ! $room || ! self::is_host( $room, (string) $host_tok ) || $room['code'] === $new_code ) {
+			return false;
+		}
+		if ( ! self::lock( $room['id'] ) ) {
+			return false;
+		}
+		$id   = $room['id'];
+		$room = self::load( $room['code'] );
+		if ( $room ) {
+			$room['s']['next'] = array(
+				'code' => (string) $new_code,
+				'game' => (string) $game,
+			);
+			self::save( $room );
+		}
+		self::unlock( $id );
+		return (bool) $room;
+	}
+
+	/** The code a streamer's room moved to, for the overlay and for players' phones. */
 	public static function moved_to( $code ) {
 		$code = self::norm_code( $code );
 		return self::valid_code( $code ) ? (string) get_transient( 'gc_moved_' . $code ) : '';
@@ -509,6 +536,7 @@ class GC_Room {
 				'stream' => self::stream( $room ),
 				'lb'     => isset( $room['s']['lb'] ) && self::stream( $room )['on'] ? $room['s']['lb'] : null,
 				'acct'   => $me && ! empty( $me['uid'] ), // The caller plays signed in (their games are saved).
+				'next'   => isset( $room['s']['next'] ) ? $room['s']['next'] : null, // The host's new room, see link_next().
 			),
 			$out
 		);
