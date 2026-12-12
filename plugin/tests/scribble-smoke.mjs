@@ -52,6 +52,13 @@ const empty = await call('POST', `/rooms/${code}/action`, { type: 'draw', round:
 ok(empty.status === 400, 'an empty sketch is refused');
 const big = await call('POST', `/rooms/${code}/action`, { type: 'draw', round: 1, strokes: [{ c: '#123456', w: 999, p: Array.from({ length: 4000 }, (_, i) => i % 999).join(',') }] }, P[0]);
 ok(big.status === 200, 'an oversized sketch is trimmed, not refused');
+// Autosaves don't count as finished: one player tapping Done mustn't end the round for the rest.
+for (let i = 1; i < 3; i++) await call('POST', `/rooms/${code}/action`, { type: 'draw', round: 1, strokes: square, done: false }, P[i]);
+await call('POST', `/rooms/${code}/action`, { type: 'draw', round: 1, strokes: square, done: true }, P[0]);
+await sleep(3500);
+st = await state(code, P[1]);
+ok(st.phase === 'draw' && !st.me.done, 'one Done plus autosaves from the rest: still drawing');
+ok((await state(code, P[0])).me.done, 'the player who tapped Done shows as done');
 for (let i = 0; i < 3; i++) {
   const r = await call('POST', `/rooms/${code}/action`, { type: 'draw', round: 1, strokes: square, done: true }, P[i]);
   ok(r.status === 200, `${names[i]} sent a sketch`);
