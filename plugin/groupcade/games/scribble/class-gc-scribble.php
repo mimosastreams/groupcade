@@ -601,6 +601,8 @@ class GC_Scribble extends GC_Game {
 			$first = (int) ( $d['dr'] ?? 0 ) !== (int) $s['round'];
 			$d['dr']   = (int) $s['round'];
 			$d['drew'] = (int) ( $d['drew'] ?? 0 ) + ( $first ? 1 : 0 );
+			// Only a tap on Done marks them finished; autosaves (and a redraw after Done) don't.
+			$d['dn'] = ! empty( $params['done'] ) ? (int) $s['round'] : 0;
 			self::set_data( $id, $d );
 			if ( ! empty( $params['done'] ) ) {
 				$this->maybe_all_drawn( $room );
@@ -698,7 +700,7 @@ class GC_Scribble extends GC_Game {
 	private function maybe_all_drawn( $room ) {
 		$r = (int) $room['s']['round'];
 		foreach ( $this->alive_rows( $room ) as $row ) {
-			if ( isset( $room['s']['asg'][ (int) $row['id'] ] ) && (int) ( self::data( $row )['dr'] ?? 0 ) !== $r ) {
+			if ( isset( $room['s']['asg'][ (int) $row['id'] ] ) && (int) ( self::data( $row )['dn'] ?? 0 ) !== $r ) {
 				return;
 			}
 		}
@@ -807,7 +809,7 @@ class GC_Scribble extends GC_Game {
 			$id = (int) $row['id'];
 			$d  = self::data( $row );
 			if ( 'draw' === $phase ) {
-				$done = isset( $s['asg'][ $id ] ) && (int) ( $d['dr'] ?? 0 ) === $r;
+				$done = isset( $s['asg'][ $id ] ) && (int) ( $d['dn'] ?? 0 ) === $r;
 			} elseif ( 'show' === $phase ) {
 				$done = isset( $got[ $id ] ) || ( $cur && (int) $cur['id'] === $id );
 			} elseif ( 'best' === $phase ) {
@@ -903,7 +905,7 @@ class GC_Scribble extends GC_Game {
 			);
 			if ( 'draw' === $phase ) {
 				$mine['word'] = isset( $s['asg'][ $id ] ) ? (string) $s['asg'][ $id ][0] : '';
-				$mine['done'] = (int) ( $d['dr'] ?? 0 ) === $r;
+				$mine['done'] = (int) ( $d['dn'] ?? 0 ) === $r;
 			}
 			if ( $cur ) {
 				$mine['artist'] = (int) $cur['id'] === $id;
