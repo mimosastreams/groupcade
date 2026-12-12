@@ -67,7 +67,7 @@ class GC_Scribble_Prompts {
 			echo '<div class="notice notice-success is-dismissible"><p>Saved.</p></div>';
 		}
 		echo '<p>What Scribble Squad players are asked to draw. One prompt a line. To let other answers count as right guesses, add them after a <code>|</code>, separated by <code>;</code>. For example: <code>a rocket ship | rocket;spaceship</code></p>';
-		echo '<p>Guesses ignore capital letters, punctuation and a leading "a", "an" or "the", so <code>a giraffe</code> also matches "Giraffe". Each player gets a different prompt, and a room doesn\'t repeat prompts until it has used them all.</p>';
+		echo '<p>Guesses ignore capital letters, punctuation, a plural "s" and a leading "a", "an" or "the", so <code>a giraffe</code> also matches "Giraffe". Small spelling slips count too ("giraff", "toliet", "elefant"), but a different word doesn\'t ("horse" for "house"). Each player gets a different prompt, and a room doesn\'t repeat prompts until it has used them all.</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'gc_scribble_prompts' );
 		echo '<input type="hidden" name="action" value="gc_scribble_prompts">';

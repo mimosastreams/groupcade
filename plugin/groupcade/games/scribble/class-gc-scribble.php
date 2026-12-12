@@ -171,7 +171,11 @@ class GC_Scribble extends GC_Game {
 		return str_replace( ' ', '', $t );
 	}
 
-	/** 'right', 'close' or 'wrong'. */
+	/**
+	 * 'right', 'close' or 'wrong'. Spelling slips count as right when the guess sounds the same as the
+	 * answer and is only a letter or two off ("toylet", "elefant", "giraff"), or swaps two letters
+	 * ("toliet"). Real other words stay wrong or close ("horse" for "house", "plant" for "plane").
+	 */
 	public static function judge( $guess, $answers ) {
 		$g = self::norm( $guess );
 		if ( '' === $g ) {
@@ -186,13 +190,18 @@ class GC_Scribble extends GC_Game {
 			if ( $a === $g ) {
 				return 'right';
 			}
-			$len = max( strlen( $a ), strlen( $g ) );
-			if ( $len <= 255 && strlen( $a ) >= 4 ) {
-				$d = levenshtein( $a, $g );
-				if ( $d <= 1 && strlen( $a ) >= 6 ) {
-					return 'right'; // One typo in a longer word still counts.
+			$len = strlen( $a );
+			if ( $len <= 64 && strlen( $g ) <= 64 && $len >= 4 ) {
+				$d     = self::typos( $a, $g );
+				$sound = self::sound( $a ) === self::sound( $g );
+				$start = substr( $a, 0, 2 ) === substr( $g, 0, 2 ); // "racket" isn't a slip for "rocket".
+				if ( $sound && ( ( $d <= 1 && $len >= 5 && $start ) || ( $d <= 2 && $len >= 8 ) ) ) {
+					return 'right'; // Sounds the same, a letter or two off.
 				}
-				if ( $d <= max( 2, (int) floor( strlen( $a ) / 4 ) ) ) {
+				if ( 1 === $d && ( $len >= 9 || ( $len >= 5 && self::swapped( $a, $g ) ) ) ) {
+					return 'right'; // Two letters swapped, or one slip in a long word.
+				}
+				if ( $d <= max( 2, (int) floor( $len / 4 ) ) ) {
 					$close = true;
 				}
 			}
@@ -201,6 +210,47 @@ class GC_Scribble extends GC_Game {
 			}
 		}
 		return $close ? 'close' : 'wrong';
+	}
+
+	/** How a word sounds, with doubled letters and a trailing s not mattering ("brocoli", "octopuss"). */
+	private static function sound( $w ) {
+		return metaphone( rtrim( preg_replace( '/(.)\1+/', '$1', $w ), 's' ) );
+	}
+
+	/** Edits between two strings, where swapping two side-by-side letters counts as one. */
+	private static function typos( $a, $b ) {
+		$n = strlen( $a );
+		$m = strlen( $b );
+		$d = array();
+		for ( $i = 0; $i <= $n; $i++ ) {
+			$d[ $i ][0] = $i;
+		}
+		for ( $j = 0; $j <= $m; $j++ ) {
+			$d[0][ $j ] = $j;
+		}
+		for ( $i = 1; $i <= $n; $i++ ) {
+			for ( $j = 1; $j <= $m; $j++ ) {
+				$cost        = $a[ $i - 1 ] === $b[ $j - 1 ] ? 0 : 1;
+				$d[ $i ][ $j ] = min( $d[ $i - 1 ][ $j ] + 1, $d[ $i ][ $j - 1 ] + 1, $d[ $i - 1 ][ $j - 1 ] + $cost );
+				if ( $i > 1 && $j > 1 && $a[ $i - 1 ] === $b[ $j - 2 ] && $a[ $i - 2 ] === $b[ $j - 1 ] ) {
+					$d[ $i ][ $j ] = min( $d[ $i ][ $j ], $d[ $i - 2 ][ $j - 2 ] + 1 );
+				}
+			}
+		}
+		return $d[ $n ][ $m ];
+	}
+
+	/** True when $b is $a with two side-by-side letters swapped. */
+	private static function swapped( $a, $b ) {
+		if ( strlen( $a ) !== strlen( $b ) ) {
+			return false;
+		}
+		for ( $i = 0; $i < strlen( $a ) - 1; $i++ ) {
+			if ( $a[ $i ] !== $b[ $i ] ) {
+				return $a[ $i ] === $b[ $i + 1 ] && $a[ $i + 1 ] === $b[ $i ] && substr( $a, $i + 2 ) === substr( $b, $i + 2 );
+			}
+		}
+		return false;
 	}
 
 	/**
