@@ -283,10 +283,24 @@ body.tv .card{border-color:var(--text)}
 body.tv .tag{font-size:2.6vh;padding:.3vh 1.6vh}
 body.tv .waiting{color:var(--mist)}
 body.tv input.field{border-color:var(--text)}
+/* End screen and lobby fit every screen size (TVs, Chromecast, OBS at any canvas size). tvFit() keeps
+   the join link on one line, and drops score rows past the 3rd or zooms the end screen out if it still doesn't fit. */
+.tvwin{min-height:0}
+.tvwin .hero{width:auto;flex:0 1 44vw;min-width:0}
+.tvwin .win{font-size:min(11vh,6vw);max-width:100%;word-break:normal;overflow-wrap:normal}
+.tvwin .stand li>span:not(.r):not(.s){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tvwin .stand{grid-template-columns:minmax(0,1fr)}
+.tvwin .stand .s{flex:none;white-space:nowrap}
+.tvh{gap:2vh}
+.tvh h1{min-width:0}
+.count{flex:none;white-space:nowrap}
+.joincard .url{white-space:nowrap;overflow-wrap:normal;overflow:hidden}
 @media (orientation:portrait){
   body.tv{font-size:1.6vw}
   .tvl,.tvwin{flex-direction:column}
   .tvl .left,.tvwin .hero{width:auto}
+  .tvwin .hero{flex:none}
+  .tvwin .win{font-size:min(11vh,9vw)}
   .tvans{grid-template-columns:1fr}
 }
 .sheet{position:fixed;inset:0;background:rgba(27,31,59,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px}
@@ -764,6 +778,7 @@ function render(force){
   if (bar) bar.style.bottom = sH + 'px';
   document.body.style.paddingBottom = (sH + (bar ? bar.offsetHeight : 0)) + 'px';
   document.documentElement.style.setProperty('--bb', document.body.style.paddingBottom);
+  tvFit();
   talkBtn();
   wire();
   qLock(S.mode === 'play' && !S.mirror && coarse && st && st.phase === 'q' && st.me && st.me.alive && !st.me.ans);
@@ -772,6 +787,34 @@ function render(force){
   if ((S.mode === 'host' || S.mode === 'tv') && st && st.phase === 'lobby') drawQr();
   if (st && st.phase === 'cat') spinReel(st);
 }
+
+// TV screens come in every size (TVs, Chromecast, an OBS canvas at any size). Keep the join link on one
+// line, and keep the end screen on the screen: drop score rows past the 3rd, then zoom out if it still
+// doesn't fit. (Dylan, 2026-12-12: the link wrapped by one letter and the OBS end screen ran off the bottom.)
+function tvFit(){
+  if (!document.body.classList.contains('tv')) return;
+  app.querySelectorAll('.joincard .url').forEach(function(u){
+    u.style.fontSize = '';
+    if (u.clientWidth > 0 && u.scrollWidth > u.clientWidth + 1) u.style.fontSize = (parseFloat(getComputedStyle(u).fontSize) * u.clientWidth / u.scrollWidth * 0.97) + 'px';
+  });
+  var tw = app.querySelector('.tvwin'); if (!tw) return;
+  tw.style.zoom = '';
+  // The winner's name goes under the disc in one piece: a long name gets smaller instead of breaking mid-word.
+  var win = tw.querySelector('.hero .win');
+  if (win) { win.style.fontSize = ''; win.style.overflowWrap = ''; var fw = parseFloat(getComputedStyle(win).fontSize), lim = innerHeight * .045;
+    if (win.clientWidth > 0 && win.scrollWidth > win.clientWidth + 1) { fw = Math.max(lim, fw * win.clientWidth / win.scrollWidth * .97); win.style.fontSize = fw + 'px'; }
+    if (win.scrollWidth > win.clientWidth + 1) win.style.overflowWrap = 'anywhere'; }
+  var rows = tw.querySelectorAll('.stand li'), board = tw.querySelector('.board');
+  for (var k = 0; k < rows.length; k++) rows[k].style.display = '';
+  var bottom = innerHeight - (parseFloat(getComputedStyle(app).paddingBottom) || 0) - (parseFloat(document.body.style.paddingBottom) || 0);
+  var top = tw.getBoundingClientRect().top, avail = bottom - top;
+  var need = function(){ var lo = top, hi = top; for (var c = tw.firstElementChild; c; c = c.nextElementSibling) { var r = c.getBoundingClientRect(); lo = Math.min(lo, r.top); hi = Math.max(hi, r.bottom); } return hi - lo; };
+  for (var i = rows.length - 1; i >= 3 && need() > avail; i--) rows[i].style.display = 'none';
+  var n = need();
+  if (avail > 0 && n > avail) tw.style.zoom = Math.max(.5, avail / n).toFixed(3);
+}
+addEventListener('resize', function(){ tvFit(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ tvFit(); });
 
 function vLoading(){
   if (S.err) return '<div class="card center"><h2>Hmm.</h2><p class="muted">' + esc(S.err) + '</p><button class="btn go" data-act="home">Back</button></div>';

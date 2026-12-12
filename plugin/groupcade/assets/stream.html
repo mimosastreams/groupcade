@@ -4,9 +4,17 @@
 body.stream{overflow:hidden}
 body.stream .foot,body.stream .top{display:none}
 html.gc-clear,body.stream.clear,body.stream.clear main,body.stream.clear #app{background:transparent!important}
-body.stream.clear #app{text-shadow:0 2px 8px rgba(0,0,0,.55)}
+/* OBS adds its own CSS after ours (body{background-color:rgba(0,0,0,0)}), which wiped the navy on Full scene
+   and left white text on the page's cream. Keep the navy unless the streamer picked Transparent. */
+body.stream{background-color:var(--paper)}
+/* Transparent: a dark edge on light text, so it reads over any scene behind it. */
+body.stream.clear #app,body.stream.clear #gcs-lb .h{text-shadow:0 0 .35vh #1B1F3B,0 0 .35vh #1B1F3B,0 .3vh 1vh rgba(0,0,0,.6)}
 body.stream.clear #app .card,body.stream.clear #app .pcard,body.stream.clear #app button,body.stream.clear #app .tiles span{text-shadow:none}
 body.stream.ingame main{padding-right:calc(4.4vw + 18vw)!important}
+/* End screen next to the join corner: a narrower winner column so the scores have room. */
+body.stream.ingame .tvwin{gap:3vw}
+body.stream.ingame .tvwin .hero{flex-basis:30vw}
+body.stream.ingame .tvbest{width:24vh}
 #gcs-corner{position:fixed;right:2.4vw;bottom:3vh;width:17vw;display:none;flex-direction:column;align-items:center;gap:1vh;background:#CFEBFF;color:#1B1F3B;border:.35vh solid #fff;border-radius:2.4vh;box-shadow:.7vh .8vh 0 #4A3AFF;padding:1.6vh 1.2vw;font-family:"Nunito",system-ui,sans-serif;text-align:center;z-index:50}
 body.stream.ingame #gcs-corner{display:flex}
 #gcs-corner .q{width:11vw;background:#fff;border-radius:1.2vh;padding:.8vh;box-sizing:border-box}
