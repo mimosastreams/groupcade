@@ -278,6 +278,9 @@ class GC_Rest {
 			$res = GC_Room::kick( $room, (int) $req->get_param( 'player' ) );
 		} elseif ( 'rename' === $action ) {
 			$res = GC_Room::rename( $room, (int) $req->get_param( 'player' ), $req->get_param( 'name' ) );
+		} elseif ( 'switch' === $action ) {
+			$params = $req->get_json_params();
+			$res    = GC_Room::switch_game( $room, (string) $req->get_param( 'game' ), is_array( $params ) ? $params : $req->get_params() );
 		} elseif ( 'stream' === $action ) {
 			$res = GC_Room::set_stream( $room, $req->get_params() );
 		} else {

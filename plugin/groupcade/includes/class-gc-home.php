@@ -286,7 +286,14 @@ class GC_Home {
 			// where the room starts in streamer mode (assets/stream.html).
 			. '<script>(function(){if(!/[?&]stream=1(&|$)/.test(location.search))return;'
 			. 'var h=document.querySelector(".pickpage h1");if(h)h.textContent="Pick a game to stream";'
-			. 'document.querySelectorAll(".shelf a[href]").forEach(function(a){if(a.host===location.host&&a.href.indexOf("stream=1")<0)a.href+=(a.href.indexOf("?")<0?"?":"&")+"stream=1";});})();</script>';
+			. 'document.querySelectorAll(".shelf a[href]").forEach(function(a){if(a.host===location.host&&a.href.indexOf("stream=1")<0)a.href+=(a.href.indexOf("?")<0?"?":"&")+"stream=1";});})();</script>'
+			// "Switch game" on a host's end screen opens /host/?switch=CODE: carry it to the game page,
+			// which switches that room to the picked game instead of making a new room.
+			. '<script>(function(){var m=/[?&]switch=([A-Za-z0-9]{6})(&|$)/.exec(location.search);if(!m)return;var c=m[1].toUpperCase();'
+			. 'var h=document.querySelector(".pickpage h1");if(h)h.textContent="Pick the next game";'
+			. 'var p=document.querySelector(".pickpage .pickintro");if(p)p.textContent="Everyone in room "+c+" stays in with the same code.";'
+			. 'document.querySelectorAll(".pickpage .pickapps,.pickpage .pickjoin").forEach(function(e){e.style.display="none";});'
+			. 'document.querySelectorAll(".shelf a[href]").forEach(function(a){if(a.host===location.host)a.href+=(a.href.indexOf("?")<0?"?":"&")+"switch="+c;});})();</script>';
 		return self::shell_html( (string) self::get( 'pick_title' ), $main, '', self::host_url(), true );
 	}
 

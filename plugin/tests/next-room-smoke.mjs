@@ -1,6 +1,6 @@
 // "Join the next room" smoke test against a running site.
 //   node plugin/tests/next-room-smoke.mjs http://127.0.0.1:8899
-// The host leaves a room for a new one: the old room's phones see the new code (state.next),
+// The host switches the room to another game (same code, everyone stays in), or leaves a room for a new one: the old room's phones see the new code (state.next),
 // only the real host can link rooms, and streamer mode's "New room each game" tells old phones
 // the new code (error data.next).
 const site = (process.argv[2] || 'http://127.0.0.1:8899').replace(/\/$/, '');
@@ -53,6 +53,27 @@ const again = (await call('POST', `/rooms/${c.code}/host`, { action: 'again' }, 
 ok(again.code && again.code !== c.code, `stream room recoded ${c.code} -> ${again.code}`);
 const moved = await call('GET', `/rooms/${c.code}`, null, { 'X-Party-Token': cp.token });
 ok(moved.status === 404 && moved.j.code === 'moved' && moved.j.data && moved.j.data.next === again.code, 'old code answers moved with data.next = new code');
+
+// Switch game: same room, same players, another game.
+const d = (await call('POST', '/rooms', { game: 'trivia', mode: 'points', rounds: 5, secs: 15 })).j;
+const DH = { 'X-Party-Host': d.host };
+const dp = (await call('POST', `/rooms/${d.code}/join`, { name: 'Dee' })).j;
+await call('POST', `/rooms/${d.code}/join`, { name: 'Eli' });
+await call('POST', `/rooms/${d.code}/host`, { action: 'start' }, DH);
+const mid = await call('POST', `/rooms/${d.code}/host`, { action: 'switch', game: 'scribble' }, DH);
+ok(mid.status === 409, 'no switching in the middle of a game');
+await call('POST', `/rooms/${d.code}/host`, { action: 'end' }, DH);
+const notHost = await call('POST', `/rooms/${d.code}/host`, { action: 'switch', game: 'scribble' });
+ok(notHost.status === 403, 'only the host can switch games');
+const sw = await call('POST', `/rooms/${d.code}/host`, { action: 'switch', game: 'scribble', rounds: 2, secs: 60 }, DH);
+ok(sw.status === 200 && sw.j.game === 'scribble' && sw.j.phase === 'lobby' && sw.j.code === d.code, 'switched to Scribble Squad, same code, lobby');
+const ds = (await call('GET', `/rooms/${d.code}`, null, { 'X-Party-Token': dp.token })).j;
+ok(ds.game === 'scribble' && ds.me && ds.me.name === 'Dee' && ds.players.length === 2, 'players are still in, as the new game');
+const go = await call('POST', `/rooms/${d.code}/host`, { action: 'start' }, DH);
+ok(go.status === 200 && go.j.phase !== 'lobby', `the new game starts (${go.j.phase})`);
+await call('POST', `/rooms/${d.code}/host`, { action: 'end' }, DH);
+const back = await call('POST', `/rooms/${d.code}/host`, { action: 'switch', game: 'trivia', mode: 'survive', rounds: 0, secs: 15 }, DH);
+ok(back.status === 200 && back.j.game === 'trivia' && back.j.players.every((p) => p.alive !== false), 'and back to Trivia, everyone in');
 
 console.log(failures ? `\n${failures} failed` : '\nall passed');
 process.exit(failures ? 1 : 0);

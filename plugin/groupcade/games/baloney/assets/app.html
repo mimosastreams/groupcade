@@ -405,10 +405,6 @@ body.tv .sticker b{font-size:3.8vh}
 .nextroom .nk{margin:0 0 8px;font-family:var(--display);font-size:24px;line-height:1.1}
 .nextroom.ready{background:var(--gold-t);box-shadow:5px 5px 0 var(--ink)}
 .nextroom .nbig{font-size:26px;padding:18px 16px}
-.nextroom .nrow{display:flex;gap:8px;align-items:stretch}
-.nextroom .nrow .field{flex:1;min-width:0;text-align:center;font-size:22px;letter-spacing:.18em}
-.nextroom .nrow .field::placeholder{letter-spacing:.06em}
-.nextroom .nrow .btn{flex:0 0 auto}
 .savebox{border:3px dashed var(--accent);border-radius:16px;padding:10px 14px;background:#F1EFFF;color:#1B1F3B;font-size:15px;line-height:1.4}
 .savebox a{font-weight:800}
 .linkbtn{background:none;border:0;padding:4px;color:var(--accent);font-weight:800;font-size:14px;text-decoration:underline;cursor:pointer}
@@ -523,33 +519,45 @@ function playerReady(){
 function loadMe(){ api('GET', '/me').then(function(r){ S.user = r.user; if (S.user) playerReady(); }).catch(function(){}); }
 
 // ---------------------------------------------------------------- next room
-// After a game, a big way into the next room. When the host makes a new room, it pops up here with a
-// one-tap Join (GC_Room::link_next); until then, a code box with the player's name already filled in.
+// If the host leaves for a new room ("New room"), phones in the old one get a big one-tap Join with
+// the player's name (GC_Room::link_next). Switching games keeps the same room, so nothing to do there.
 // (Dylan, 2026-12-12: players found it hard to get into the next room.)
 function nextName(st){
   if (st && st.me) return st.acct ? (joinAs() || st.me.name) : st.me.name;
   return joinAs() || S.name;
 }
 function nextHtml(st){
-  if (CFG.tv || CFG.cast || S.mode !== 'play' || !st) return '';
-  var n = st.next, nm = nextName(st);
-  if (n && n.code) return '<div class="card nextroom ready pop"><p class="nk">The host made a new room!</p>' +
-    '<button class="btn go wide nbig" data-act="follow">Join ' + esc(n.code) + '</button>' +
+  if (CFG.tv || CFG.cast || S.mode !== 'play' || !st || !st.next || !st.next.code) return '';
+  var nm = nextName(st);
+  return '<div class="card nextroom ready pop"><p class="nk">The host made a new room!</p>' +
+    '<button class="btn go wide nbig" data-act="follow">Join ' + esc(st.next.code) + '</button>' +
     (nm ? '<p class="small" style="margin:10px 0 0">You\'ll join as <b>' + esc(nm) + '</b></p>' : '') + '</div>';
-  return '<div class="card nextroom"><p class="nk">Playing again?</p><p class="muted small" style="margin:0 0 12px">Waiting for the host. If they make a new room, a Join button pops up right here. Got a new code? Type it in.</p>' +
-    '<form id="nextf" class="nrow"><input id="nc" class="field code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" value="' + esc(S.nc || '') + '"><button class="btn go">Join</button></form>' +
-    (nm ? '<p class="small muted" style="margin:8px 0 0">You\'ll join as <b>' + esc(nm) + '</b></p>' : '') +
-    (S.nerr ? '<div class="err" role="alert">' + esc(S.nerr) + '</div>' : '') + '</div>';
 }
 function follow(code){
   code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
-  if (code.length !== 6 && code.length !== 4) { S.nerr = 'The code is 6 letters and numbers.'; S.sig = ''; render(true); return; }
-  if (code === S.code) { S.nerr = 'That\'s this room. Ask the host for the new code.'; S.sig = ''; render(true); return; }
+  if ((code.length !== 6 && code.length !== 4) || code === S.code) return;
   var st = S.st, nm = nextName(st);
   if (st && st.me && !st.acct && joinAs()) S.asGuest = true; // Same as last game: they played as a guest.
-  stopPoll(); S.nerr = ''; S.nc = ''; S.note = ''; S.mode = 'join'; S.st = null; S.token = null;
+  stopPoll(); S.note = ''; S.mode = 'join'; S.st = null; S.token = null;
   if (!nm) { S.code = code; setUrl(code); S.sig = ''; render(true); peek(); return; } // No name yet: the join form asks.
   joinRoom(code, nm); // Another game's room: the poll after joining loads that game's page.
+}
+// Switch game: the host picks the next game on /host/?switch=CODE, sets it up on that game's page
+// as usual, and "Start in room CODE" switches the room instead of making a new one.
+function switchCode(){
+  var c = (new URLSearchParams(location.search).get('switch') || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+  return c.length === 6 && sget('gc_host_' + c) ? c : '';
+}
+function switchBanner(){
+  var c = switchCode();
+  return c ? '<div class="banner info">Next game for room <b>' + esc(c) + '</b>. Everyone stays in, same code.</div>' : '';
+}
+function roomCall(b){
+  var sw = switchCode();
+  if (!sw) return api('POST', '/rooms', b);
+  delete b.from; delete b.from_host; b.action = 'switch'; b.game = CFG.game;
+  S.host = sget('gc_host_' + sw);
+  return api('POST', '/rooms/' + sw + '/host', b).then(function(){ return { code: sw, host: S.host }; });
 }
 function noteHtml(){ return S.note ? '<div class="banner info pop">' + esc(S.note) + '</div>' : ''; }
 
@@ -561,7 +569,7 @@ function setUrl(code){
 }
 
 function goHome(){
-  stopPoll(); S.note = ''; S.nerr = ''; S.mode = 'home'; S.code = ''; S.st = null; S.token = null; S.host = null; S.err = '';
+  stopPoll(); S.note = ''; S.mode = 'home'; S.code = ''; S.st = null; S.token = null; S.host = null; S.err = '';
   if (CFG.tv || CFG.cast) { S.mode = 'tv'; if (onPath(CFG.tvLink)) { try { history.replaceState(null, '', pathOf(CFG.tvLink)); } catch(e){} } render(true); return; }
   document.body.classList.remove('hostview'); setUrl(''); render(true);
 }
@@ -625,7 +633,7 @@ function poll(){
     S.net = true;
     S.offset = st.now - Date.now();
     // The room belongs to another game: load that game's page (the server picks it from the code).
-    if (st.game && st.game !== CFG.game) { if (CFG.stream) { location.reload(); return; } location.replace(S.mode === 'tv' ? CFG.tvLink + S.code + '/' : CFG.site + 'join/' + S.code + '/'); return; }
+    if (st.game && st.game !== CFG.game) { if (CFG.stream) { location.reload(); return; } if (CFG.cast) { var cu = new URL(location.href); cu.searchParams.set('code', S.code); cu.searchParams.delete('game'); location.replace(cu.toString()); return; } location.replace(S.mode === 'tv' ? CFG.tvLink + S.code + '/' : CFG.site + 'join/' + S.code + '/'); return; }
     // The host moved on to a new room: a TV showing this one follows by itself.
     if (st.next && st.next.code && S.mode === 'tv' && !CFG.cast && !CFG.stream) { enterTv(st.next.code); return; }
     if (st.gone && S.mode === 'play') {
@@ -1017,7 +1025,7 @@ function homeSel(){
 function createRoom(){
   var o = homeSet();
   S.busy = true; S.err = ''; render(true);
-  api('POST', '/rooms', withPrev({ game: CFG.game, rounds: o.rounds, secs: o.secs, cats: o.cats })).then(function(r){ sset('gc_last', r.code + ' ' + r.host);
+  roomCall(withPrev({ game: CFG.game, rounds: o.rounds, secs: o.secs, cats: o.cats })).then(function(r){ sset('gc_last', r.code + ' ' + r.host);
     if (S.user) savePrefs(o);
     sset('gc_host_' + r.code, r.host); S.busy = false; enterRoom(r.code, true);
   }).catch(function(e){ S.busy = false; S.err = e.message; render(true); });
@@ -1174,15 +1182,15 @@ function countFake(fk){
 // Link back to the "Pick a game" page at the top of the home view, so a host can change games.
 function gamePick(){
   if (!CFG.pickLink || (typeof APP !== 'undefined' && APP)) return '';
-  return '<a class="pickback" href="' + esc(CFG.pickLink) + '">&larr; Pick a different game</a>';
+  return '<a class="pickback" href="' + esc(CFG.pickLink + (switchCode() ? '?switch=' + switchCode() : '')) + '">&larr; Pick a different game</a>';
 }
 function vHome(){
   var o = homeSet();
   return '' +
-  '<div class="card">' + gamePick() + '<h1>Phony Baloney</h1><p class="muted" style="margin:8px 0 0">Weird words, strange laws, odd facts and real people. Everyone makes up a fake answer that sounds real, then tries to spot the true one.</p></div>' +
+  switchBanner() + '<div class="card">' + gamePick() + '<h1>Phony Baloney</h1><p class="muted" style="margin:8px 0 0">Weird words, strange laws, odd facts and real people. Everyone makes up a fake answer that sounds real, then tries to spot the true one.</p></div>' +
   '<div class="card"><h2>Host a game</h2><p class="muted small" style="margin:4px 0 12px">No app needed. Make a room here, and everyone plays on their own phone. A TV is optional. Best with 3 or more players.</p>' +
     settingsHtml(o, 'home') + signInNote() +
-    '<div style="height:14px"></div><button class="btn wide" data-act="create" ' + (S.busy ? 'disabled' : '') + '>Make a room</button></div>' +
+    '<div style="height:14px"></div><button class="btn wide" data-act="create" ' + (S.busy ? 'disabled' : '') + '>' + (switchCode() ? 'Start in room ' + switchCode() : 'Make a room') + '</button></div>' +
   '<div class="err" role="alert">' + esc(S.err) + '</div>' +
   '<details class="card codebox" id="codebox"' + (S.joinOpen ? ' open' : '') + '><summary>Got a code from the host? <b>Join their game</b></summary><div style="height:12px"></div>' +
     '<form id="joinf"><label for="jc">Room code</label><input id="jc" class="field code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M4QX" value="' + esc(S.code) + '">' +
@@ -1250,7 +1258,7 @@ function endHost(st){
   var w = st.winners || [];
   return '<div class="card center pop" style="padding:32px 18px"><p class="muted" style="margin:0 0 8px;font-weight:800;letter-spacing:.14em;text-transform:uppercase">' + (w.length > 1 ? 'Winners' : (w.length ? 'Winner' : '')) + '</p><div class="win">' + winnersTxt(st) + '</div>' +
     '<p class="muted" style="margin:12px 0 0">' + (st.round ? 'After ' + st.round + ' round' + (st.round === 1 ? '' : 's') : '') + '</p></div>' + stickersHtml(st) +
-    '<div class="row" style="justify-content:center"><button class="btn go" data-act="again">Play again, same players</button><button class="btn" data-act="newroom">New room</button></div><p class="muted small center" style="margin:0">Make a new room and everyone here gets a button to jump in.</p>' + saveCard(st) +
+    '<div class="row" style="justify-content:center"><button class="btn go" data-act="again">Play again, same players</button>' + (CFG.pickLink && !APP ? '<button class="btn" data-act="switchgame">Switch game</button>' : '') + '<button class="btn" data-act="newroom">New room</button></div>' + (CFG.pickLink && !APP ? '<p class="muted small center" style="margin:0">Switch game keeps everyone in this room with the same code.</p>' : '') + saveCard(st) +
     '<div class="card"><h2 style="font-size:17px;margin-bottom:10px">Final scores</h2>' + scoreboard(st, 50) + '</div>';
 }
 function catCard(st){
@@ -1373,7 +1381,7 @@ function vPlay(st){
   return '<div class="card center pop" style="padding:28px 16px">' + (won ? '<p style="margin:0 0 6px;font-weight:800;color:var(--accent);letter-spacing:.14em;text-transform:uppercase">You won!</p>' : '<p class="muted" style="margin:0 0 6px;font-weight:800;letter-spacing:.14em;text-transform:uppercase">' + ((st.winners || []).length > 1 ? 'Winners' : ((st.winners || []).length ? 'Winner' : '')) + '</p>') +
     '<div class="win" style="font-size:clamp(30px,9vw,48px)">' + winnersTxt(st) + '</div>' +
     '<p class="muted" style="margin:12px 0 0">You finished ' + ord(rankOf(st, me.name) || 1) + ' with ' + num(me.score) + ' points.</p></div>' + mineSt + stickersHtml(st) +
-    nextHtml(st) + playerSaveCard(st) +
+    (st.next && st.next.code ? nextHtml(st) : '<p class="muted center small" style="margin:0">Waiting for the host to start the next game…</p>') + playerSaveCard(st) +
     '<div class="card">' + scoreboard(st, 50, me.name) + '</div><button class="btn ghost wide sm" data-act="leave">Leave room</button>';
 }
 function lolHtml(st, me){
@@ -1407,14 +1415,6 @@ function wire(){
   if (jb) jb.addEventListener('toggle', function(){ S.joinOpen = jb.open; if (jb.open) { var c = document.getElementById('jc'); if (c) c.focus(); } });
   var f = document.getElementById('joinf');
   if (f) f.addEventListener('submit', function(e){ e.preventDefault(); var jn = document.getElementById('jn'); joinRoom(document.getElementById('jc').value, jn ? jn.value : ''); });
-  var nf = document.getElementById('nextf');
-  if (nf) {
-    var nc = document.getElementById('nc');
-    nc.addEventListener('input', function(){ nc.value = nc.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6); S.nc = nc.value; });
-    nc.addEventListener('focus', function(){ S.ncFocus = true; }); nc.addEventListener('blur', function(){ S.ncFocus = false; });
-    if (S.ncFocus) { nc.focus(); try { nc.setSelectionRange(nc.value.length, nc.value.length); } catch(e){} }
-    nf.addEventListener('submit', function(e){ e.preventDefault(); follow(nc.value); });
-  }
   var tf = document.getElementById('tvf');
   if (tf) {
     var tc = document.getElementById('tc');
@@ -1459,6 +1459,7 @@ function wire(){
       else if (a === 'asguest') { S.asGuest = true; render(true); }
       else if (a === 'asacct') { S.asGuest = false; render(true); }
       else if (a === 'psave') { attachAccount(); }
+      else if (a === 'switchgame') { location.href = CFG.pickLink + '?switch=' + S.code; }
       else if (a === 'follow') { follow(S.st && S.st.next && S.st.next.code); }
       else if (a === 'leave') { api('POST', '/rooms/' + S.code + '/leave').catch(function(){}); sset('gc_tok_' + S.code, null); goHome(); }
       else if (a === 'hostscreen') { if (APP && APP.nativeHost) appPost({ type: 'hostscreen', code: S.code }); else enterRoom(S.code, true); }
@@ -1499,7 +1500,7 @@ function copy(t, b){
 // ---------------------------------------------------------------- start
 var qs = new URLSearchParams(location.search);
 var startCode = (S.code || qs.get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
-if (CFG.cast) { startReceiver(); }
+if (CFG.cast) { startReceiver(); if (startCode.length === 6 || startCode.length === 4) enterTv(startCode); } // A code here: the room switched games, keep showing it.
 else if (CFG.tv) { S.mode = 'tv'; document.body.classList.add('hostview', 'tv'); if (startCode.length === 6 || startCode.length === 4) enterTv(startCode); else render(true); }
 else if (startCode.length === 6 || startCode.length === 4) {
   // A host returning to their own room link gets the host screen, unless they came to play.

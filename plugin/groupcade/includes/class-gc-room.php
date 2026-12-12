@@ -467,6 +467,58 @@ class GC_Room {
 		return (bool) $room;
 	}
 
+	/**
+	 * Host switches the room to another game (or the same game with new settings) between games.
+	 * Everyone stays in with the same code; each phone sees the new game and loads its page.
+	 * (Dylan, 2026-12-12: changing the game shouldn't need a new room.)
+	 *
+	 * @param array $params The new game's settings, as for create.
+	 * @return true|WP_Error
+	 */
+	public static function switch_game( &$room, $slug, $params ) {
+		global $wpdb;
+		$game = GC_Games::get( (string) $slug );
+		if ( ! $game ) {
+			return new WP_Error( 'nogame', 'That game is not available.', array( 'status' => 400 ) );
+		}
+		if ( ! in_array( $room['s']['phase'] ?? '', array( 'lobby', 'end' ), true ) ) {
+			return new WP_Error( 'playing', 'Switch games between games.', array( 'status' => 409 ) );
+		}
+		$params           = (array) $params;
+		$params['_owner'] = (int) $room['owner_id'];
+		$s                = $game->new_state( $params );
+		if ( is_wp_error( $s ) ) {
+			return $s;
+		}
+		if ( ! self::lock( $room['id'] ) ) {
+			return new WP_Error( 'busy', 'Try that again.', array( 'status' => 409 ) );
+		}
+		$fresh = self::load( $room['code'] );
+		if ( $fresh ) {
+			$room = $fresh;
+		}
+		// Room-wide things carry over: streamer settings, the overlay leaderboard, games played.
+		foreach ( array( 'stream', 'lb', 'played' ) as $k ) {
+			if ( isset( $room['s'][ $k ] ) ) {
+				$s[ $k ] = $room['s'][ $k ];
+			}
+		}
+		$s['phase'] = 'lobby';
+		$s['t0']    = self::now_ms();
+		$s['t1']    = 0;
+		$wpdb->insert( GC_DB::room_log(), array( 'game' => $game->slug(), 'room_code' => $room['code'], 'ip_hash' => GC_Limits::ip_hash(), 'created' => time() ) ); // phpcs:ignore
+		if ( $wpdb->insert_id ) {
+			$s['lid'] = (int) $wpdb->insert_id;
+		}
+		$wpdb->query( $wpdb->prepare( 'UPDATE ' . GC_DB::players() . ' SET alive = 1, ans_round = 0, ans = 0, ans_ms = 0, ko_round = 0, best = 0, score = 0, gain = 0, data = NULL WHERE room_id = %d', (int) $room['id'] ) ); // phpcs:ignore
+		$wpdb->update( GC_DB::rooms(), array( 'game' => $game->slug() ), array( 'id' => (int) $room['id'] ) ); // phpcs:ignore
+		$room['game'] = $game->slug();
+		$room['s']    = $s;
+		self::save( $room );
+		self::unlock( $room['id'] );
+		return true;
+	}
+
 	/** The code a streamer's room moved to, for the overlay and for players' phones. */
 	public static function moved_to( $code ) {
 		$code = self::norm_code( $code );
