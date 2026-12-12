@@ -1,0 +1,199 @@
+<!-- Groupcade sounds: timer ticks, question hits, drum roll reveals, fanfares. Added to every game page by GC_Page::html(). -->
+<style>
+#gcfx-btn{position:fixed;z-index:90;width:44px;height:44px;border-radius:50%;border:2px solid #1B1F3B;background:#fff;color:#1B1F3B;display:none;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:2px 3px 0 #1B1F3B}
+#gcfx-btn svg{width:22px;height:22px;display:block}
+#gcfx-btn.off{background:#FFE3DA}
+body.gcfx-host #gcfx-btn{display:flex;position:static;flex:none;box-shadow:none}
+body.gcfx-tv #gcfx-btn{display:flex;left:2.4vw;bottom:2.4vh;width:6vh;height:6vh;opacity:.0;transition:opacity .3s;border-width:.3vh;box-shadow:.4vh .5vh 0 #4A3AFF}
+body.gcfx-tv #gcfx-btn svg{width:3vh;height:3vh}
+body.gcfx-tv.gcfx-show #gcfx-btn,body.gcfx-tv #gcfx-btn:focus,body.gcfx-tv #gcfx-btn.locked{opacity:1}
+#gcfx-tip{position:fixed;left:calc(2.4vw + 7.5vh);bottom:3vh;z-index:90;display:none;background:#1B1F3B;color:#fff;border:.3vh solid #fff;border-radius:1.6vh;padding:1vh 1.4vw;font:700 2.2vh/1.2 "Nunito",system-ui,sans-serif}
+body.gcfx-tv.gcfx-locked #gcfx-tip{display:block}
+body.stream #gcfx-btn,body.stream #gcfx-tip{display:none!important}
+</style>
+<button type="button" id="gcfx-btn" aria-label="Sound on" title="Sound on (M)"></button>
+<div id="gcfx-tip">Click anywhere to turn on sound</div>
+<script>{{SFXENGINE}}</script>
+<script>
+(function(){
+"use strict";
+var H = window.GCHooks || {}, S = H.S;
+if (!S || !window.GCSfx) return;
+var X = GCSfx, body = document.body, btn = document.getElementById('gcfx-btn');
+var CFG = H.cfg || {};
+function sget(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function sset(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+var muted = sget('gc_sound') === 'off';
+function srv(){ return H.now ? H.now() : Date.now() + (S.offset || 0); }
+
+// Which screen makes the noise: the big screen (TV page, AirPlay, Chromecast, OBS overlay, a mirrored
+// host screen), or the host's own screen when no TV is hooked up. Players' phones stay quiet.
+function bigScreen(){ return !!(CFG.stream || CFG.tv || CFG.cast || S.mode === 'tv' || S.mirror); }
+function tvElsewhere(){
+  var app = window.GROUPCADE_APP;
+  return !!((app && app.tvOn) || (H.cast && H.cast.on));
+}
+function role(){
+  if (bigScreen()) return 'tv';
+  if (S.mode === 'host') return 'host';
+  return '';
+}
+function live(){ var r = role(); return !muted && !document.hidden && (r === 'tv' || (r === 'host' && !tvElsewhere())); }
+
+// ---------------------------------------------------------------- mute button
+var ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+var ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function drawBtn(){
+  var off = muted || (role() === 'host' && tvElsewhere());
+  btn.innerHTML = off ? ICON_OFF : ICON_ON;
+  btn.classList.toggle('off', off);
+  var l = muted ? 'Sound off. Tap to turn on' : (role() === 'host' && tvElsewhere() ? 'Sound plays on the TV' : 'Sound on. Tap to mute');
+  btn.setAttribute('aria-label', l); btn.title = l + ' (M)';
+}
+function toggle(){
+  muted = !muted; sset('gc_sound', muted ? 'off' : 'on');
+  if (muted) X.rollKill(); else { X.unlock(); setTimeout(function(){ X.play('lock'); }, 60); }
+  drawBtn();
+}
+btn.addEventListener('click', function(e){ e.stopPropagation(); X.unlock(); toggle(); });
+document.addEventListener('keydown', function(e){
+  if ((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '') && role()) toggle();
+});
+// Browsers start sound only after a tap or key press on the page.
+['pointerdown', 'touchend', 'keydown'].forEach(function(ev){ document.addEventListener(ev, function(){ if (!muted && role()) X.unlock(); }, { capture: true, passive: true }); });
+var showT = null;
+document.addEventListener('mousemove', function(){ body.classList.add('gcfx-show'); clearTimeout(showT); showT = setTimeout(function(){ body.classList.remove('gcfx-show'); }, 2500); }, { passive: true });
+
+// Put the button where it fits: in the host's top bar, or the TV's corner.
+var lastRole = null;
+function place(){
+  var r = role();
+  if (r === lastRole) return;
+  lastRole = r;
+  body.classList.toggle('gcfx-tv', r === 'tv');
+  body.classList.toggle('gcfx-host', r === 'host');
+  var top = document.querySelector('.top');
+  if (r === 'host' && top) top.appendChild(btn); else if (btn.parentNode !== body) body.appendChild(btn);
+  if (r && !muted && (CFG.stream || CFG.tv || CFG.cast)) X.unlock(); // Allowed without a tap in OBS, Chromecast and the app's TV screen.
+  drawBtn();
+}
+
+// ---------------------------------------------------------------- what to play, and when
+var TIMED = { q: 1, write: 1, vote: 1, draw: 1, show: 1, best: 1 };
+var P = { key: '', phase: '', players: -1, locked: -1, got: -1, step: -99, sec: -1, beat: 0, up: false, revealed: false, reel: 0, ended: '' };
+
+function phaseIn(st, prev){
+  var g = st.game || CFG.game, ph = st.phase;
+  if (prev === 'lobby' && ph !== 'lobby' && ph !== 'end') { X.play('start'); if (ph === 'cat' && g === 'trivia') P.reel = srv() + 900; return; }
+  if (ph === 'cat') { X.play('whoosh'); if (g === 'trivia') P.reel = srv(); else X.play('land', 0.3); return; }
+  if (ph === 'q') { X.play('question'); return; }
+  if (ph === 'write' || ph === 'draw') { X.play('go'); return; }
+  if (ph === 'vote' || ph === 'best') { X.play('question'); return; }
+  if (ph === 'show') { X.play('whoosh'); X.play('land', 0.3); return; }
+  if (ph === 'srev') { X.play('reveal'); return; }
+  if (ph === 'board') { X.play('tally'); return; }
+  if (ph === 'rev' && g === 'baloney') { X.rollStart(); X.rollStop(X.now() + 1.3); return; }
+  if (ph === 'end') { X.rollKill(); if (prev && prev !== 'lobby' && prev !== 'end') X.play('win'); return; }
+}
+
+// Trivia: drum roll from the buzzer until the answer shows (the game holds the answer back for H.holdMs).
+function triviaReveal(st){
+  var at = st.t0 + (H.holdMs || 0), left = at - srv();
+  if (left > 150) { if (!X.rolling()) X.rollStart(); X.rollStop(X.now() + left / 1000); return false; }
+  X.rollKill();
+  if (left < -1500) return true; // Saw it late: stay quiet.
+  X.play('reveal');
+  var x = st.last || {};
+  if (st.mode === 'points') X.play('tally', 0.7);
+  else if (x.revived) X.play('phew', 0.6);
+  else if (x.outN) X.play('out', 0.55);
+  else X.play('phew', 0.6);
+  return true;
+}
+
+// Phony Baloney: the answers flip over one at a time (the game's revStep).
+function baloneyStep(st){
+  var k = S.revStep; if (k === undefined || k === P.step) return;
+  var shown = st.res && st.res.rev ? st.res.rev.filter(function(o){ return o.truth || (o.votes && o.votes.length); }) : [];
+  if (k >= 0 && shown[k]) {
+    X.rollKill();
+    if (shown[k].truth) X.play('truth'); else X.play('fooled');
+  }
+  P.step = k;
+}
+
+function tick(){
+  place();
+  var st = S.st;
+  if (!st || !S.code || !live()) { if (!live()) X.rollKill(); if (st) remember(st, true); return; }
+  if (!X.ready()) { remember(st, true); return; }
+  var key = (st.code || '') + '|' + st.round + '|' + st.phase + '|' + (st.cur ? st.cur.k : '') + '|' + st.t0;
+  var prev = P.phase;
+  if (key !== P.key) {
+    var fresh = P.key !== '';
+    P.key = key; P.sec = -1; P.beat = 0; P.up = false; P.revealed = false; P.step = -99;
+    if (fresh && st.phase !== prev) phaseIn(st, prev);
+    else if (fresh && st.phase === prev && TIMED[st.phase]) phaseIn(st, prev);
+    P.phase = st.phase;
+  }
+  var t = srv();
+
+  // Lobby: a pop for each new player.
+  if (st.phase === 'lobby' && P.players >= 0 && st.players.length > P.players) X.play('join');
+  // Someone locked in.
+  if (TIMED[st.phase] && st.locked > P.locked && P.locked >= 0 && P.phase === st.phase) X.play('lock');
+  // Scribble: someone guessed it.
+  var got = st.cur && st.cur.got ? st.cur.got.length : 0;
+  if (st.phase === 'show' && got > P.got && P.got >= 0) X.play('bling');
+  remember(st);
+
+  // Trivia category reel: clicks that slow down, then the landing.
+  if (st.phase === 'cat' && P.reel) {
+    var stopAt = st.t0 + Math.min(2200, (st.t1 - st.t0) * 0.6);
+    if (t >= stopAt) { X.play('land'); P.reel = 0; }
+    else if (t >= P.reel) { X.play('click'); P.reel = t + 70 + 160 * Math.max(0, 1 - (stopAt - t) / 2200); }
+  }
+
+  // The clock: heartbeat under the last 20 s, ticks for the last 10, beeps for 3-2-1, buzzer at 0.
+  if (TIMED[st.phase] && st.t1 && t >= st.t0) {
+    var left = st.t1 - t, s = Math.ceil(left / 1000), total = st.t1 - st.t0;
+    if (left > 0) {
+      if (s !== P.sec) {
+        if (s <= 3) X.play('count', 0, s);
+        else if (s <= 10) X.play('tick', 0, s % 2, s <= 5);
+        P.sec = s;
+      }
+      if (left <= 20000 && total >= 12000 && t >= P.beat) {
+        X.play('heart', 0, left < 6000 ? 1 : 0.75);
+        P.beat = t + (left < 6000 ? 560 : left < 11000 ? 780 : 1050);
+      }
+    } else if (!P.up && left > -1500) {
+      P.up = true;
+      X.play('timeup');
+      if (st.phase === 'q' && H.holdMs) { X.rollStart(); X.rollStop(X.now() + 6); }
+    }
+  }
+  if (st.phase === 'rev' && (st.game || CFG.game) === 'trivia' && !P.revealed) P.revealed = triviaReveal(st);
+  if (st.phase === 'rev' && (st.game || CFG.game) === 'baloney') baloneyStep(st);
+}
+// Keep up with the game while quiet, so turning sound on doesn't replay what already happened.
+function remember(st, all){
+  P.players = st.players ? st.players.length : 0;
+  P.locked = st.locked || 0;
+  P.got = st.cur && st.cur.got ? st.cur.got.length : 0;
+  if (!P.key || all) {
+    var k = (st.code || '') + '|' + st.round + '|' + st.phase + '|' + (st.cur ? st.cur.k : '') + '|' + st.t0;
+    if (k !== P.key) { P.key = k; P.phase = st.phase; P.sec = -1; P.up = true; P.revealed = true; P.reel = 0; P.step = S.revStep; }
+  }
+}
+document.addEventListener('visibilitychange', function(){ if (document.hidden) X.rollKill(); });
+// Locked: the TV page can't make sound until someone clicks it once.
+setInterval(function(){
+  var lock = role() === 'tv' && !muted && !CFG.stream && !X.ready() && !!X.ctx();
+  body.classList.toggle('gcfx-locked', lock && S.st && S.st.phase === 'lobby');
+  btn.classList.toggle('locked', lock);
+}, 1000);
+setInterval(tick, 50);
+window.GCSound = { toggle: toggle, muted: function(){ return muted; } };
+})();
+</script>

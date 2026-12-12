@@ -296,8 +296,20 @@ body.tv input.field{border-color:var(--text)}
 .waiting{font-weight:800;color:var(--mist);font-size:19px}
 @media (min-width:821px){.sheet{align-items:center}}
 @keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+/* The reveal: "And the answer is…" then the right answer slams in. */
+.hold,.tvhold{text-align:center;font-family:var(--display);font-weight:800}
+.hold{font-size:24px;padding:18px}
+.tvhold{flex:1;background:#fff;color:var(--ink);border-radius:3.6vh;padding:2.2vh 3.3vh;font-size:5vh;animation:pulse .9s ease-in-out infinite}
+.dots i{font-style:normal;animation:dot 1s infinite;opacity:.2}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{40%{opacity:1}}
+@keyframes pulse{50%{transform:scale(1.03)}}
+.ans.good.slam{animation:slam .55s cubic-bezier(.2,1.6,.4,1)}
+.tva.good.slam{animation:slamtv .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes slam{0%{transform:scale(1.35);opacity:.2}100%{transform:none;opacity:1}}
+@keyframes slamtv{0%{transform:scale(1.4) rotate(-3deg);opacity:.2}100%{transform:scale(1.03) rotate(-.6deg);opacity:1}}
 .pop{animation:pop .25s ease-out}
-@media (prefers-reduced-motion:reduce){.pop,.tva,button.ans.nudge{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.pop,.tva,button.ans.nudge,.slam,.tvhold,.dots i{animation:none!important;transition:none}}
 
 /* Players who join signed in (1.15.0) */
 .ck{display:inline-grid;place-items:center;width:1.05em;height:1.05em;border-radius:50%;background:var(--accent);color:#fff;font-size:.62em;font-weight:800;line-height:1;margin-left:.3em;vertical-align:.18em;flex:none;font-family:var(--body,system-ui)}
@@ -764,10 +776,18 @@ function timerHtml(st){
   return '<div class="row" style="flex-wrap:nowrap"><div class="timer" style="flex:1" id="tbar"><i></i></div><span class="secs" id="tsec"></span></div>';
 }
 function reading(st){ return !!(st && st.phase === 'q' && nowS() < st.t0); }
+// Drama: when the clock runs out, every screen holds the answer back for a moment ("And the answer is…")
+// while the TV plays a drum roll (assets/sfx.html), then the right answer slams in.
+var HOLD_MS = 1800;
+function held(st){ return !!(st && st.phase === 'rev' && st.last && st.last.round === st.round && nowS() < st.t0 + HOLD_MS); }
+function slam(st){ return st && st.phase === 'rev' && nowS() < st.t0 + HOLD_MS + 1200 ? ' slam' : ''; }
+function holdHtml(tv){ return '<div class="' + (tv ? 'tvhold' : 'card hold') + '">And the answer is<span class="dots"><i>.</i><i>.</i><i>.</i></span></div>'; }
 function tickTimer(){
   var st = S.st, bar = document.getElementById('tbar'), sec = document.getElementById('tsec');
   var rd = reading(st);
   if (rd !== !!S.wasRead) { S.wasRead = rd; if (st && st.phase === 'q' && !S.drag) { render(true); return; } }
+  var hd = held(st);
+  if (hd !== !!S.wasHeld) { S.wasHeld = hd; if (!S.drag) { render(true); return; } }
   if (!st || !bar || st.phase !== 'q') return;
   if (rd) {
     var r = Math.ceil((st.t0 - nowS()) / 1000);
@@ -823,10 +843,10 @@ function roundTxt(st){ return 'Round ' + st.round + (st.rounds ? ' of ' + st.rou
 
 function answersHtml(st, opts){
   var out = (reading(st) ? '<div class="readbar">Clock starts in <b id="readn">' + Math.ceil((st.t0 - nowS()) / 1000) + '</b>' + (opts.buttons ? ' · lock in early for max points' : '') + '</div>' : '') + '<div class="answers">';
-  var rev = (st.phase === 'rev' || st.phase === 'end') && st.last && st.last.round === st.round;
+  var rev = (st.phase === 'rev' || st.phase === 'end') && st.last && st.last.round === st.round && !held(st);
   (st.choices || []).forEach(function(c, i){
     var cls = 'ans', mine = st.me && st.me.ans === i + 1;
-    if (rev) { cls += i === st.last.right ? ' good' : (mine ? ' bad' : ' dim'); }
+    if (rev) { cls += i === st.last.right ? ' good' + slam(st) : (mine ? ' bad' : ' dim'); }
     else if (st.me && st.me.ans) { cls += mine ? ' pick' : ' dim'; }
     var n = rev && opts.counts ? '<span class="n">' + st.last.counts[i] + '</span>' : (mine && !rev ? '<span class="n" style="color:var(--accent)">Locked in</span>' : '');
     var tag = opts.buttons ? 'button' : 'div';
@@ -899,6 +919,7 @@ function vHost(st, tv){
       answersHtml(st, { counts: false }) +
       '<div class="meta"><span><span class="stat" style="color:var(--text)">' + st.locked + '</span> of ' + st.alive + ' locked in</span></div>';
   }
+  if (st.phase === 'rev' && held(st)) return head + '<div class="card"><div class="cat">' + esc(st.cat) + '</div><div style="height:8px"></div><div class="q">' + esc(st.q) + '</div></div>' + answersHtml(st, { counts: false }) + holdHtml();
   if (st.phase === 'rev') {
     return head + '<div class="card"><div class="cat">' + esc(st.cat) + '</div><div style="height:8px"></div><div class="q">' + esc(st.q) + '</div></div>' +
       answersHtml(st, { counts: true }) + '<div class="card">' + verdictHtml(st) + (isPts(st) ? '<div style="height:10px"></div>' + scoreboard(st, 5) : '') + '</div>' +
@@ -956,15 +977,17 @@ function vTv(st){
     return bar + '<div class="tvcat"><div class="lab">Next category</div><div class="reel" id="reel"></div><div class="tvwait">' + st.alive + ' ' + (pts ? 'playing' : 'still standing') + '</div></div>';
   }
   if (st.phase === 'q' || st.phase === 'rev') {
-    var rev = st.phase === 'rev' && st.last && st.last.round === st.round;
+    var rev = st.phase === 'rev' && st.last && st.last.round === st.round && !held(st);
     var cols4 = ['var(--coral)','var(--gold)','var(--mint)','var(--blue)'];
     var ans = '<div class="tvans">' + (st.choices || []).map(function(c, i){
-      var cls = 'tva' + (rev ? (i === st.last.right ? ' good' : ' dim') : '');
+      var cls = 'tva' + (rev ? (i === st.last.right ? ' good' + slam(st) : ' dim') : '');
       return '<div class="' + cls + '" style="--col:' + cols4[i] + '"><span class="k">' + L[i] + '</span><span class="t">' + esc(c) + '</span>' + (rev ? '<span class="n">' + st.last.counts[i] + '</span>' : '') + '</div>';
     }).join('') + '</div>';
     var q = '<div class="tvq' + ((st.q || '').length > 90 ? ' long' : '') + '"><h1>' + esc(st.q) + '</h1></div>';
     var foot;
-    if (rev) {
+    if (held(st)) {
+      foot = '<div class="tvfoot2">' + holdHtml(true) + '</div>';
+    } else if (rev) {
       foot = '<div class="tvfoot2"><div class="verdictbig">' + verdictHtml(st).replace(/^<div class="verdict">|<\/div>$/g, '').replace(/class="muted small"/g, 'class="x"').replace(/<div class="x"[^>]*>/, '<small>').replace(/<\/div>$/, '</small>') + '</div></div>';
     } else {
       var alive = ps.map(function(p, i){ return { p: p, i: i }; }).filter(function(x){ return x.p.alive; });
@@ -1031,6 +1054,7 @@ function vPlay(st){
       status + (me.alive && !me.ans ? '<p class="swipehint">' + (coarse ? 'Swipe an answer right to lock it in →' : 'Click an answer to lock it in') + '</p>' : '') + answersHtml(st, { buttons: true, canAnswer: me.alive }) + lockNote +
       '<p class="muted small center" style="margin:0">' + st.locked + ' of ' + st.alive + ' locked in</p>';
   }
+  if (st.phase === 'rev' && held(st)) return head + '<div class="card"><div class="q" style="font-size:18px">' + esc(st.q) + '</div></div>' + answersHtml(st, { buttons: false, counts: false }) + holdHtml();
   if (st.phase === 'rev') {
     var x = st.last || {}, ban = '';
     var rightTxt = L[x.right] + ': ' + esc((st.choices || [])[x.right]);
@@ -1314,7 +1338,7 @@ else if (startCode.length === 6 || startCode.length === 4) {
   enterRoom(startCode, !!sget('gc_host_' + startCode) && !sget('gc_tok_' + startCode) && qs.get('play') !== '1');
 } else { render(true); }
 if (!APP) loadAccount(); else if (SESSION) loadMe();
-window.GCHooks = { S: S, hostDo: hostDo, enterTv: enterTv }; // For the streamer-mode snippet (assets/stream.html).
+window.GCHooks = { S: S, hostDo: hostDo, enterTv: enterTv, cfg: CFG, cast: Cast, now: nowS, holdMs: HOLD_MS }; // For the streamer-mode and sound snippets (assets/stream.html, assets/sfx.html).
 })();
 </script>
 </body>
