@@ -203,8 +203,12 @@ class GC_Scribble extends GC_Game {
 		return $close ? 'close' : 'wrong';
 	}
 
-	/** "a rocket ship" -> "_ ______ ____" style mask; with $hint, each word's first letter shows. */
+	/**
+	 * "a rocket ship" -> "______ ____" style mask; with $hint, each word's first letter shows. A leading
+	 * a/an/the is left off, since guesses don't need it and a blank for it makes players type it.
+	 */
 	public static function mask( $w, $hint ) {
+		$w     = preg_replace( '/^\s*(a|an|the)\s+(?=\S)/i', '', (string) $w );
 		$out   = '';
 		$start = true;
 		foreach ( preg_split( '//u', (string) $w, -1, PREG_SPLIT_NO_EMPTY ) as $ch ) {
