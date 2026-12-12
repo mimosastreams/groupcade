@@ -1,6 +1,6 @@
 // Pick a game: the screen the home screen's Host button opens. Each game opens its own
 // "new room" screen (or the game's web host screen when the app has no native one).
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -14,6 +14,8 @@ const TINTS = [C.coralTint, C.goldTint, C.mintTint];
 
 export default function PickGame() {
   const [games, setGames] = useState<AppGame[]>(Object.values(NATIVE_GAMES));
+  // Switch game (from a room's end screen): the picked game's setup screen switches that room.
+  const { switch: sw } = useLocalSearchParams<{ switch?: string }>();
 
   useEffect(() => {
     api
@@ -33,14 +35,14 @@ export default function PickGame() {
   }, []);
 
   const pick = (g: AppGame) => {
-    if (g.newRoute) router.push(g.newRoute as never);
+    if (g.newRoute) router.push((sw ? { pathname: g.newRoute, params: { switch: sw } } : g.newRoute) as never);
     else router.push({ pathname: '/play/[code]', params: { code: 'new', path: g.path } });
   };
 
   return (
-    <Screen top={<TopBar title="Pick a game" onBack={() => router.back()} />}>
+    <Screen top={<TopBar title={sw ? 'Pick the next game' : 'Pick a game'} onBack={() => router.back()} />}>
       <View style={{ gap: 14 }}>
-        {games.map((g, i) => (
+        {games.filter((g) => !sw || g.newRoute).map((g, i) => (
           <Pressable
             key={g.slug}
             onPress={() => pick(g)}

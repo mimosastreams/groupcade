@@ -24,6 +24,7 @@ type Props = {
   onLeave: () => void;
   onClose: () => void;
   onNewRoom: () => void;
+  onSwitchGame: () => void; // Same room, another game.
 };
 
 const L = 'ABCDEFGHIJ';
@@ -108,6 +109,7 @@ export function BaloneyHost(p: Props) {
           footer={
             <>
               <Button kind="go" title="Play again, same players" busy={busy === 'again'} onPress={() => run('again')} />
+              <Button small title="Switch game" onPress={p.onSwitchGame} />
               <Button small title="New room" onPress={p.onNewRoom} />
             </>
           }

@@ -1,5 +1,5 @@
 // New Trivia room: pick settings, make the room, go to the host screen.
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,9 +7,11 @@ import { DEFAULT_SETTINGS, noCats, TriviaSettingsForm, type TriviaSettings } fro
 import { useAccount } from '../../lib/account';
 import { accountApi, api, type PackSummary, type TriviaConfig } from '../../lib/api';
 import { store } from '../../lib/store';
+import { makeRoom } from '../../lib/switchRoom';
 import { Banner, Button, C, Card, Chip, F, P, Screen, TopBar } from '../../ui/kit';
 
 export default function NewTrivia() {
+  const { switch: sw } = useLocalSearchParams<{ switch?: string }>();
   const insets = useSafeAreaInsets();
   const [cfg, setCfg] = useState<TriviaConfig | null>(null);
   const [settings, setSettings] = useState<TriviaSettings>(DEFAULT_SETTINGS);
@@ -64,10 +66,8 @@ export default function NewTrivia() {
       const known = cfg ? [...cfg.cats, ...cfg.specCats] : [];
       const cats = settings.cats.filter((c) => known.includes(c));
       const usePack = packs.some((k) => k.id === pack) ? pack : 0;
-      const r = await api.createRoom('trivia', { mode: settings.mode, rounds: settings.rounds, secs: settings.secs, cats: cats.length ? cats : undefined, pack: usePack || undefined });
       if (user) accountApi.savePrefs('trivia', { mode: settings.mode, rounds: settings.rounds, secs: settings.secs, cats, pack: usePack }).catch(() => {});
-      await store.saveRoom({ code: r.code, host: r.host, game: 'trivia', path: 'trivia', made: Date.now() });
-      router.replace({ pathname: '/room/[code]', params: { code: r.code } });
+      await makeRoom('trivia', { mode: settings.mode, rounds: settings.rounds, secs: settings.secs, cats: cats.length ? cats : undefined, pack: usePack || undefined }, sw);
     } catch (e) {
       setErr((e as Error).message);
       setBusy(false);
@@ -77,6 +77,7 @@ export default function NewTrivia() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Screen top={<TopBar title="New Trivia room" onBack={() => router.back()} />}>
+        {sw ? <Banner>Next game for room {sw}. Everyone stays in, same code.</Banner> : null}
         {err ? <Banner tone="bad">{err}</Banner> : null}
         {cfg ? (
           <>
@@ -88,7 +89,7 @@ export default function NewTrivia() {
         ) : null}
       </Screen>
       <View style={{ borderTopWidth: 3, borderTopColor: C.ink, backgroundColor: C.sky, paddingHorizontal: 20, paddingTop: 16, paddingBottom: insets.bottom + 16 }}>
-        <Button kind="go" big title="Make a room" onPress={make} busy={busy} disabled={!cfg || noCats(settings)} />
+        <Button kind="go" big title={sw ? `Start in room ${sw}` : 'Make a room'} onPress={make} busy={busy} disabled={!cfg || noCats(settings)} />
       </View>
     </View>
   );

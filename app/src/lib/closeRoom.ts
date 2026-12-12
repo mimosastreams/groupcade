@@ -14,6 +14,7 @@ export async function closeRoom(room: SavedRoom) {
     // Offline or already gone: forgetting it here is what matters.
   }
   await store.savePlayerToken(room.code, null);
+  await store.saveLastClosed(room.code, room.host);
   await store.clearRoom();
   setTvRoomUrl(null);
   setCastRoom(null);

@@ -141,7 +141,9 @@ export default function Room() {
   }
 
   const game = st.game || saved?.game;
-  const common = { act, now, offline, myName, myToken: myTok, onAnswered: refresh, onPlayToo: playToo, onLeave: leave, onClose: closeAndHome, onNewRoom: newRoom };
+  // Switch game: same room and code, everyone stays in (the picker's setup screen switches it).
+  const switchGame = () => router.push({ pathname: '/host', params: { switch: code } });
+  const common = { act, now, offline, myName, myToken: myTok, onAnswered: refresh, onPlayToo: playToo, onLeave: leave, onClose: closeAndHome, onNewRoom: newRoom, onSwitchGame: switchGame };
   return (
     <>
       {game === 'baloney' ? (

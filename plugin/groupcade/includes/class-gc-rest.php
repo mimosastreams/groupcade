@@ -64,8 +64,10 @@ class GC_Rest {
 
 	private static function room_or_error( WP_REST_Request $req ) {
 		$room = GC_Room::load( $req['code'] );
-		if ( ! $room && '' !== GC_Room::moved_to( $req['code'] ) ) {
-			return new WP_Error( 'moved', 'That game is over and the streamer started a new room. Get the new code from the stream.', array( 'status' => 404 ) );
+		$moved = $room ? '' : GC_Room::moved_to( $req['code'] );
+		if ( '' !== $moved ) {
+			// 'next' lets a player's phone go straight to the join screen for the new code.
+			return new WP_Error( 'moved', 'That game is over and the streamer started a new room. Get the new code from the stream.', array( 'status' => 404, 'next' => $moved ) );
 		}
 		if ( ! $room ) {
 			return new WP_Error( 'noroom', 'No game with that code. Check the code, or the game may have ended.', array( 'status' => 404 ) );
@@ -96,6 +98,11 @@ class GC_Rest {
 		$res = GC_Room::create( (string) $req->get_param( 'game' ), $params, GC_Accounts::current_id() );
 		if ( is_wp_error( $res ) ) {
 			return $res;
+		}
+		// The host's last room (the one they just left with "New room"): point its players here.
+		$from = (string) $req->get_param( 'from' );
+		if ( '' !== $from ) {
+			GC_Room::link_next( $from, (string) $req->get_param( 'from_host' ), $res['code'], $res['game'] );
 		}
 		return self::reply( $res );
 	}
@@ -271,6 +278,9 @@ class GC_Rest {
 			$res = GC_Room::kick( $room, (int) $req->get_param( 'player' ) );
 		} elseif ( 'rename' === $action ) {
 			$res = GC_Room::rename( $room, (int) $req->get_param( 'player' ), $req->get_param( 'name' ) );
+		} elseif ( 'switch' === $action ) {
+			$params = $req->get_json_params();
+			$res    = GC_Room::switch_game( $room, (string) $req->get_param( 'game' ), is_array( $params ) ? $params : $req->get_params() );
 		} elseif ( 'stream' === $action ) {
 			$res = GC_Room::set_stream( $room, $req->get_params() );
 		} else {

@@ -1,6 +1,6 @@
 // The "new room" screen for games with simple settings (Phony Baloney, Scribble Squad): pick
 // settings, make the room, go to the host screen. Trivia has its own (modes, question packs).
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { useAccount } from '../../lib/account';
 import { accountApi, api } from '../../lib/api';
 import { useGameConfig } from '../../lib/gameConfig';
 import { store } from '../../lib/store';
+import { makeRoom } from '../../lib/switchRoom';
 import { Banner, Button, C, F, P, Screen, TopBar } from '../../ui/kit';
 
 export function NewRoomScreen<S extends object, Cfg>(p: {
@@ -26,6 +27,7 @@ export function NewRoomScreen<S extends object, Cfg>(p: {
   const [err, setErr] = useState('');
   const { user } = useAccount();
   const key = `${p.slug}-v1`;
+  const { switch: sw } = useLocalSearchParams<{ switch?: string }>();
 
   useEffect(() => {
     store.settings<S>(key).then((s) => s && setSettings({ ...p.defaults, ...s }));
@@ -51,10 +53,8 @@ export function NewRoomScreen<S extends object, Cfg>(p: {
     setErr('');
     try {
       const s = p.clean(settings, cfg);
-      const r = await api.createRoom(p.slug, s);
       if (user) accountApi.savePrefs(p.slug, settings).catch(() => {});
-      await store.saveRoom({ code: r.code, host: r.host, game: p.slug, path: p.slug, made: Date.now() });
-      router.replace({ pathname: '/room/[code]', params: { code: r.code } });
+      await makeRoom(p.slug, s, sw);
     } catch (e) {
       setErr((e as Error).message);
       setBusy(false);
@@ -65,6 +65,7 @@ export function NewRoomScreen<S extends object, Cfg>(p: {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Screen top={<TopBar title={p.title} onBack={() => router.back()} />}>
+        {sw ? <Banner>Next game for room {sw}. Everyone stays in, same code.</Banner> : null}
         {shownErr ? <Banner tone="bad">{shownErr}</Banner> : null}
         {p.intro ? <P muted>{p.intro}</P> : null}
         {cfg ? p.form(settings, change, cfg) : !shownErr ? <ActivityIndicator color={C.accent} style={{ marginTop: 40 }} /> : null}
@@ -77,7 +78,7 @@ export function NewRoomScreen<S extends object, Cfg>(p: {
         ) : null}
       </Screen>
       <View style={{ borderTopWidth: 3, borderTopColor: C.ink, backgroundColor: C.sky, paddingHorizontal: 20, paddingTop: 16, paddingBottom: insets.bottom + 16 }}>
-        <Button kind="go" big title="Make a room" onPress={make} busy={busy} disabled={!cfg} />
+        <Button kind="go" big title={sw ? `Start in room ${sw}` : 'Make a room'} onPress={make} busy={busy} disabled={!cfg} />
       </View>
     </View>
   );

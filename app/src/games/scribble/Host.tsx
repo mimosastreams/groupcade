@@ -25,6 +25,7 @@ type Props = {
   onLeave: () => void;
   onClose: () => void;
   onNewRoom: () => void;
+  onSwitchGame: () => void; // Same room, another game.
 };
 
 const FALLBACK: Pick<ScribbleConfig, 'colors' | 'widths' | 'maxPoints' | 'rounds' | 'secs'> = {
@@ -99,6 +100,7 @@ export function ScribbleHost(p: Props) {
           footer={
             <>
               <Button kind="go" title="Play again, same players" busy={busy === 'again'} onPress={() => run('again')} />
+              <Button small title="Switch game" onPress={p.onSwitchGame} />
               <Button small title="New room" onPress={p.onNewRoom} />
             </>
           }
