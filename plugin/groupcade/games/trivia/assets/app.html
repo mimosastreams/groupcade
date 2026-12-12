@@ -96,6 +96,10 @@ body.tv .card.qcard{border-color:var(--text);box-shadow:8px 8px 0 var(--accent)}
 .answers{display:grid;gap:10px}
 .ans.press{background:var(--gold)!important;box-shadow:3px 3px 0 var(--ink)}
 button.ans{touch-action:pan-y;transition:transform .18s ease;background:linear-gradient(90deg,rgba(255,201,60,calc(var(--p,0)*1)),rgba(255,201,60,calc(var(--p,0)*.5))),#fff}
+/* While a question waits for your swipe, the page holds still: no rubber-band scroll,
+   pull-to-refresh or browser swipe off the answers. */
+html.qlock,html.qlock body{overscroll-behavior:none}
+html.qlock button.ans{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html.coarse button.ans:not(:disabled)::after{content:"Slide right \203A";font-size:16px;white-space:nowrap;padding-left:8px;opacity:calc(.6 + var(--p,0)*.4)}
 button.ans:not(:disabled)::after{content:"\203A";margin-left:auto;font-family:var(--display);font-size:28px;line-height:1;color:var(--ink);opacity:calc(.35 + var(--p,0)*.65)}
 button.ans.nudge{animation:nudge .5s ease}
@@ -705,6 +709,7 @@ function render(force){
   document.documentElement.style.setProperty('--bb', document.body.style.paddingBottom);
   talkBtn();
   wire();
+  qLock(S.mode === 'play' && !S.mirror && coarse && st && st.phase === 'q' && st.me && st.me.alive && !st.me.ans);
   appTell();
   tickTimer();
   if ((S.mode === 'host' || S.mode === 'tv') && st && st.phase === 'lobby') drawQr();
@@ -1317,6 +1322,41 @@ function wire(){
     b.addEventListener('click', function(e){ if (touchy && e.detail !== 0) return; fire(); });
   });
 }
+// Lock the screen while a question waits for your swipe. Phone browsers otherwise turn the
+// slide into a page scroll, pull-to-refresh or back swipe (and cancel the slide).
+var qlock = { on: false, guard: false, skip: false };
+function qLock(want){
+  want = !!want;
+  if (want === qlock.on) return;
+  qlock.on = want;
+  document.documentElement.classList.toggle('qlock', want);
+  // A browser back swipe (Safari's edge swipe, Android's back gesture) lands on a spare history
+  // entry instead of leaving the game. The app turns these gestures off itself.
+  if (window.GROUPCADE_APP || !window.history || !history.pushState) return;
+  if (want && !qlock.guard) { qlock.guard = true; try { history.pushState({ gcLock: 1 }, ''); } catch (e) { qlock.guard = false; } }
+  else if (!want && qlock.guard) {
+    qlock.guard = false;
+    // Still in the room: drop the spare entry so back works normally again.
+    if (S.mode === 'play' && S.code) { qlock.skip = true; history.back(); }
+  }
+}
+window.addEventListener('popstate', function(){
+  if (qlock.skip) { qlock.skip = false; return; }
+  if (!qlock.guard) return;
+  try { history.pushState({ gcLock: 1 }, ''); } catch (e) {}
+});
+// iOS Safari ignores touch-action for some of these gestures, so the touches themselves are
+// cancelled: always on the answers, and anywhere else when the screen has nothing to scroll.
+function qHold(e){
+  if (!qlock.on || !e.cancelable) return;
+  var onAns = e.target && e.target.closest && e.target.closest('button.ans');
+  var se = document.scrollingElement || document.documentElement;
+  if (onAns || se.scrollHeight <= window.innerHeight + 2) e.preventDefault();
+}
+document.addEventListener('touchmove', qHold, { passive: false });
+document.addEventListener('touchstart', function(e){
+  if (qlock.on && e.cancelable && e.target && e.target.closest && e.target.closest('button.ans')) e.preventDefault();
+}, { passive: false });
 // Two taps to end a game, no browser dialog.
 function confirmEnd(b){
   if (b.getAttribute('data-sure')) return true;
