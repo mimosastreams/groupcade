@@ -26,6 +26,8 @@ The overlay is display-only. The streamer runs the game from their phone, anothe
 - `assets/stream.html` (added to every game page by `GC_Stream::snippet()`) adds the overlay's join corner, the idle card, the transparent look and the host's Stream panel. Game pages hand it `window.GCHooks` and call `GCStream.state(st)` after each poll.
 - Players in a streamer-mode room poll half as often (200 phones instead of 50).
 - No stream delay setting: every phone shows the question, so viewers on a delay still answer in time.
+- OBS adds its own CSS to every Browser Source (`body { background-color: rgba(0,0,0,0); margin: 0px auto; overflow: hidden; }`), after ours. `body.stream{background-color:var(--paper)}` keeps the navy on Full scene; before 1.16.1 the page went cream and white text disappeared.
+- TV and overlay screens fit any size (1.16.1): each game's `tvFit()` keeps the lobby join link on one line (shrinks it), and on the end screen hides score rows past the 3rd, then zooms out, until it fits. On the overlay end screen the winner column is narrower so the scores clear the join corner. Check with `node plugin/tests/tv-layout-shots.mjs plugin/groupcade /tmp/shots`.
 - Test: `node plugin/tests/stream-smoke.mjs http://127.0.0.1:8899` (about 55 joins from one IP; the join limit is 80 per 10 min).
 
 ## Player stats and the overlay leaderboard (1.15.0)
