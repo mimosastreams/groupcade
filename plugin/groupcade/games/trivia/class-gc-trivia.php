@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class GC_Trivia extends GC_Game {
 
 	const CAT_MS      = 3500;
-	const REV_MS      = 7000;
+	const REV_MS      = 8800; // Includes the 1.8 s "And the answer is…" hold (HOLD_MS in app.html).
 	const GRACE_MS    = 1200; // Answers sent right as the clock hits 0 still count.
 	const READ_MS     = 5000; // Points mode: 5 s to read before the scoring clock starts; locking in early = full speed points.
 	const ROUND_SET   = array( 10, 15, 20, 0 ); // 0 = until one is left (capped at 50).

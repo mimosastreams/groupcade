@@ -103,6 +103,16 @@ class GC_Page {
 		return $g ? $g : GC_Games::get( GC_Games::default_slug() );
 	}
 
+	/** The sound kit (assets/sfx.html with assets/sfx-engine.js inside it). All sounds are made in the browser. */
+	public static function sfx() {
+		$file = GC_DIR . 'assets/sfx.html';
+		$eng  = GC_DIR . 'assets/sfx-engine.js';
+		if ( ! file_exists( $file ) || ! file_exists( $eng ) ) {
+			return '';
+		}
+		return str_replace( '{{SFXENGINE}}', (string) file_get_contents( $eng ), (string) file_get_contents( $file ) ); // phpcs:ignore
+	}
+
 	public static function logo() {
 		return (string) file_get_contents( GC_DIR . 'assets/groupcade-logo.svg' ); // phpcs:ignore
 	}
@@ -143,6 +153,11 @@ class GC_Page {
 					$tpl = substr_replace( $tpl, $extra . "\n", $at, 0 );
 				}
 			}
+		}
+		// Sounds (timer, reveals, fanfares) on the TV, the OBS overlay and the host's screen.
+		$at = strripos( $tpl, '</body>' );
+		if ( false !== $at ) {
+			$tpl = substr_replace( $tpl, self::sfx() . "\n", $at, 0 );
 		}
 		if ( ! $cast ) {
 			// Streamer overlay bits on the overlay, and the Stream panel on the host's screen.

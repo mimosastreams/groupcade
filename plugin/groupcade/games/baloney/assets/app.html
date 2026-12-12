@@ -1448,7 +1448,7 @@ else if (startCode.length === 6 || startCode.length === 4) {
   enterRoom(startCode, !!sget('gc_host_' + startCode) && !sget('gc_tok_' + startCode) && qs.get('play') !== '1');
 } else { render(true); }
 if (!APP) loadAccount(); else if (SESSION) loadMe();
-window.GCHooks = { S: S, hostDo: hostDo, enterTv: enterTv }; // For the streamer-mode snippet (assets/stream.html).
+window.GCHooks = { S: S, hostDo: hostDo, enterTv: enterTv, cfg: CFG, cast: Cast, now: nowS }; // For the streamer-mode and sound snippets (assets/stream.html, assets/sfx.html).
 })();
 </script>
 </body>
