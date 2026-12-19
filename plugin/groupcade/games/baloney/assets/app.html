@@ -402,6 +402,8 @@ body.tv .rcard .muted{font-size:3.2vh}
 body.tv .stickers{justify-content:flex-start;gap:2vh}
 body.tv .sticker{font-size:2.6vh;border-width:.45vh;border-radius:2.4vh;padding:1.2vh 2.4vh;box-shadow:.6vh .6vh 0 var(--accent)}
 body.tv .sticker b{font-size:3.8vh}
+.tvwin .sticker{max-width:100%}
+.tvwin .sticker b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tvboard{flex:1;display:flex;flex-direction:column;gap:2vh;max-width:110vh;width:100%;margin:0 auto}
 .tvboard h2{font-size:6vh}
 .tvboard .stand{gap:1.4vh}
@@ -762,6 +764,9 @@ function tvFit(){
   if (win) { win.style.fontSize = ''; win.style.overflowWrap = ''; var fw = parseFloat(getComputedStyle(win).fontSize), lim = innerHeight * .045;
     if (win.clientWidth > 0 && win.scrollWidth > win.clientWidth + 1) { fw = Math.max(lim, fw * win.clientWidth / win.scrollWidth * .97); win.style.fontSize = fw + 'px'; }
     if (win.scrollWidth > win.clientWidth + 1) win.style.overflowWrap = 'anywhere'; }
+  // Award stickers: a long name gets smaller instead of breaking mid-word (Dylan, 2026-12-19).
+  tw.querySelectorAll('.sticker b').forEach(function(b){ b.style.fontSize = '';
+    if (b.clientWidth > 0 && b.scrollWidth > b.clientWidth + 1) b.style.fontSize = Math.max(innerHeight * .022, parseFloat(getComputedStyle(b).fontSize) * b.clientWidth / b.scrollWidth * .97) + 'px'; });
   var rows = tw.querySelectorAll('.stand li'), board = tw.querySelector('.board');
   for (var k = 0; k < rows.length; k++) rows[k].style.display = '';
   var bottom = innerHeight - (parseFloat(getComputedStyle(app).paddingBottom) || 0) - (parseFloat(document.body.style.paddingBottom) || 0);
