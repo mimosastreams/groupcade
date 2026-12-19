@@ -740,6 +740,7 @@ function tvFit(){
     u.style.fontSize = '';
     if (u.clientWidth > 0 && u.scrollWidth > u.clientWidth + 1) u.style.fontSize = (parseFloat(getComputedStyle(u).fontSize) * u.clientWidth / u.scrollWidth * 0.97) + 'px';
   });
+  fitQuestion();
   var tw = app.querySelector('.tvwin'); if (!tw) return;
   tw.style.zoom = '';
   // The winner's name goes under the disc in one piece: a long name gets smaller instead of breaking mid-word.
@@ -755,6 +756,26 @@ function tvFit(){
   for (var i = rows.length - 1; i >= 3 && need() > avail; i--) rows[i].style.display = 'none';
   var n = need();
   if (avail > 0 && n > avail) tw.style.zoom = Math.max(.5, avail / n).toFixed(3);
+}
+// A long question (3+ lines) pushed the bottom row ("2 of 5 got it right", "Fastest right answer…",
+// the locked-in bar) off the TV/OBS screen. Shrink the question text until everything fits, then the
+// answer tiles if it still doesn't. (Dylan, 2026-12-19.)
+function fitQuestion(){
+  var h = app.querySelector('.tvq h1'); if (!h) return;
+  var tiles = app.querySelectorAll('.tva'), texts = app.querySelectorAll('.tva .t');
+  h.style.fontSize = ''; app.style.gap = '';
+  tiles.forEach(function(t){ t.style.minHeight = ''; }); texts.forEach(function(t){ t.style.fontSize = ''; });
+  var bottom = innerHeight - (parseFloat(getComputedStyle(app).paddingBottom) || 0) - (parseFloat(document.body.style.paddingBottom) || 0);
+  var over = function(){ var last = app.lastElementChild; return last ? last.getBoundingClientRect().bottom - bottom : 0; };
+  if (over() <= 1) return;
+  var vh = innerHeight / 100, fs = parseFloat(getComputedStyle(h).fontSize), min = 3.6 * vh;
+  while (over() > 1 && fs > min) { fs = Math.max(min, fs * .92); h.style.fontSize = fs + 'px'; }
+  if (over() <= 1) return;
+  // Still too tall (very long question and long answers on a short screen): tighten the answer tiles.
+  var tf = texts.length ? parseFloat(getComputedStyle(texts[0]).fontSize) : 0, tmin = 3.2 * vh;
+  tiles.forEach(function(t){ t.style.minHeight = '0'; });
+  while (over() > 1 && tf > tmin) { tf = Math.max(tmin, tf * .92); texts.forEach(function(t){ t.style.fontSize = tf + 'px'; }); }
+  if (over() > 1) app.style.gap = '1.5vh';
 }
 addEventListener('resize', function(){ tvFit(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ tvFit(); });

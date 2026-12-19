@@ -1,6 +1,7 @@
 // TV / OBS overlay layout check: renders each game's lobby and end screen with a fake room at many
 // screen sizes, flags anything cut off, under the join corner, or a wrapped join link, and saves screenshots.
 //   node plugin/tests/tv-layout-shots.mjs plugin/groupcade /tmp/shots
+// PHASES=q,rev with GAMES=trivia shows a question (QLEN=long|short).
 // Env: TMODE=survival (trivia last-one-standing), GAMES=scribble,trivia,baloney SIZES=1920x1080,1280x720 PHASES=end,lobby N=5 (players) LOOK=clear
 import fs from 'fs'; import path from 'path'; import { createRequire } from 'module'; import { execSync } from 'child_process';
 const req = createRequire(import.meta.url); let pw; try { pw = req('playwright'); } catch (e) { pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'); }
@@ -30,6 +31,15 @@ function state(game, n, lb, phase){
   if (game === 'scribble') { st.gallery = [{ artist: 'your mom', v: 2, sketch: sketch() }]; st.awards = [{ k: 'eye', name: 'your mom', n: 10 }]; }
   if (game === 'baloney') { st.awards = [{ k: 'fool', name: 'Mimosa', n: 6 }, { k: 'truth', name: 'your mom', n: 4 }]; }
   if (phase === 'lobby') { st.phase = 'lobby'; st.players = [{ id: 1, name: 'ArelySkywalker', score: 0 }]; st.winners = []; st.max = 50; st.stream.on = false; }
+  if (phase === 'q' || phase === 'rev') { // a trivia question on screen: QLEN=long|short (Dylan 2026-12-19: 3-line questions pushed "Fastest right answer" off the OBS screen)
+    const long = (process.env.QLEN || 'long') === 'long';
+    Object.assign(st, { phase, round: 4, rounds: 10, cat: 'Science & Nature', t0: Date.now() + (phase === 'q' ? -3000 : -60000), t1: Date.now() + 20000,
+      q: long ? 'Which planet in our solar system has the most moons confirmed by astronomers as of 2023, beating out its larger neighbor for the title of moon king?' : 'What is the largest planet in our solar system?',
+      choices: long ? ['Jupiter, the gas giant', 'Saturn, the ringed planet', 'Uranus, the ice giant', 'Neptune, the windy one'] : ['Jupiter', 'Saturn', 'Mars', 'Venus'],
+      locked: 2, alive: n });
+    players.forEach((p, i) => { p.alive = true; p.in = i < 2; });
+    if (phase === 'rev') st.last = { round: 4, right: 1, counts: [2, 2, 1, 0], nright: 2, left: n, fast: { name: 'Stephanie Longname', ms: 3400 }, out: [], outN: 0 };
+  }
   if (lb && phase !== 'lobby') st.lb = { period: 'stream', top: players.slice(0, 5).map((p, i) => ({ name: p.name, wins: 5 - i, games: 7 })) };
   return st;
 }
@@ -72,6 +82,11 @@ for (const phase of phases) for (const game of games) for (const mode of ['strea
       if (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1) out.push('offscreen ' + n);
     });
     const u = document.querySelector('.tvl .url'); if (u) { const lh = parseFloat(getComputedStyle(u).lineHeight) || parseFloat(getComputedStyle(u).fontSize) * 1.05; if (u.getBoundingClientRect().height > lh * 1.5) out.push('url wraps'); }
+    document.querySelectorAll('.tvq h1, .tva, .tvfoot2, .verdictbig, .tvfoot2 .prog').forEach((e) => {
+      if (!vis(e)) return; const r = e.getBoundingClientRect(), n = (e.className || e.tagName) + ':' + e.textContent.trim().slice(0, 18);
+      const still = document.querySelector('.still'); const sb = still && vis(still) ? still.getBoundingClientRect().top : vh;
+      if (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > Math.min(vh, sb) + 1) out.push('offscreen ' + n);
+    });
     const bg = getComputedStyle(document.body).backgroundColor; if (document.body.classList.contains('stream') && !document.body.classList.contains('clear') && /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) out.push('body bg transparent in Full scene');
     return out;
   });
