@@ -21,13 +21,13 @@ The overlay is display-only. The streamer runs the game from their phone, anothe
 
 ## How it works
 - Room settings live in the room state as `stream` (on, look, safe); `GC_Room::stream()`, host action `stream`. Views include `max` and `stream`.
-- The join corner (QR + code) shows only on the end screen, before the next game. Never during a game (the lobby has its own big code).
+- No join corner on the overlay (removed in 1.16.4, Dylan 2026-12-19): the next game's lobby shows the big code and QR, so the end screen uses the full width. Never any join info during a game.
 - The overlay is the game's TV view with `CFG.stream`; it polls with `?ov=1`, and when Stream-safe is on the server runs the view through `GC_Filter::star_view()`.
-- `assets/stream.html` (added to every game page by `GC_Stream::snippet()`) adds the overlay's join corner, the idle card, the transparent look and the host's Stream panel. Game pages hand it `window.GCHooks` and call `GCStream.state(st)` after each poll.
+- `assets/stream.html` (added to every game page by `GC_Stream::snippet()`) adds the overlay's stream leaderboard strip, the idle card, the transparent look and the host's Stream panel. Game pages hand it `window.GCHooks` and call `GCStream.state(st)` after each poll.
 - Players in a streamer-mode room poll half as often (200 phones instead of 50).
 - No stream delay setting: every phone shows the question, so viewers on a delay still answer in time.
 - OBS adds its own CSS to every Browser Source (`body { background-color: rgba(0,0,0,0); margin: 0px auto; overflow: hidden; }`), after ours. `body.stream{background-color:var(--paper)}` keeps the navy on Full scene; before 1.16.1 the page went cream and white text disappeared.
-- TV and overlay screens fit any size (1.16.1): each game's `tvFit()` keeps the lobby join link on one line (shrinks it), and on the end screen hides score rows past the 3rd, then zooms out, until it fits. On the overlay end screen the winner column is narrower so the scores clear the join corner. Check with `node plugin/tests/tv-layout-shots.mjs plugin/groupcade /tmp/shots`.
+- TV and overlay screens fit any size (1.16.1): each game's `tvFit()` keeps the lobby join link on one line (shrinks it), and on the end screen hides score rows past the 3rd, then zooms out, until it fits. Check with `node plugin/tests/tv-layout-shots.mjs plugin/groupcade /tmp/shots`.
 - Long trivia questions fit too (1.16.2): `fitQuestion()` in trivia shrinks the question text (down to 3.6vh), then the answer tiles, until the bottom row (locked-in bar, "Fastest right answer") is back on screen. Check with `GAMES=trivia PHASES=q,rev node plugin/tests/tv-layout-shots.mjs plugin/groupcade /tmp/shots`.
 - 1.16.3: Scribble Squad's Best in show voting picks the column count and sketch size that fit (`fitGallery()`; check with `GAMES=scribble PHASES=best N=7`). Long names shrink instead of being cut or broken on award stickers and the stream leaderboard strip (`fitBoard()` in stream.html); check with `LONGNAMES=1` (16 characters, the join limit). Trivia TV standings scores were white on white (inline `color:var(--text)`), now ink.
 - Test: `node plugin/tests/stream-smoke.mjs http://127.0.0.1:8899` (about 55 joins from one IP; the join limit is 80 per 10 min).

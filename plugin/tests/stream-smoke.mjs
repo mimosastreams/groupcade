@@ -63,7 +63,7 @@ ok(back.status === 200, 'people join the next game with the new code');
 const hv2 = await call('GET', `/rooms/${code2}`, null, H);
 ok(hv2.j.host === true, 'the host token still works on the new code');
 const page = await (await fetch(`${site}/stream/${code2}/`)).text();
-ok(page.includes('"stream":true') && page.includes('gcs-corner') && page.includes('"overlay":true'), '/stream/CODE serves the overlay');
+ok(page.includes('"stream":true') && page.includes('gcs-lb') && page.includes('"overlay":true'), '/stream/CODE serves the overlay');
 const tv = await (await fetch(`${site}/tv/${code2}/`)).text();
 ok(tv.includes('"stream":false') && tv.includes('"overlay":false'), '/tv/CODE is unchanged (no overlay)');
 const host = await (await fetch(`${site}/trivia/`)).text();
