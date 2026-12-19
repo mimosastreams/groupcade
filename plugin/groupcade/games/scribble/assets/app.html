@@ -374,7 +374,7 @@ button.gitem.own{opacity:.5}
 .tvgal{display:grid;grid-template-columns:repeat(var(--gc,4),minmax(0,1fr));gap:2.4vh;flex:1;align-content:start}
 .tvgal .gitem{border-width:.5vh;border-color:#fff;border-radius:2.6vh;padding:1.2vh;gap:.8vh}
 .tvgal .gitem b{font-size:3vh}
-.tvgal .gitem span{font-size:2.4vh}
+.tvgal .gitem span{font-size:2.4vh;overflow-wrap:anywhere}
 .tvgal .gitem .L{width:4.4vh;height:4.4vh;font-size:2.8vh;border-width:.35vh;border-radius:1.2vh}
 .tvboard{flex:1;display:flex;flex-direction:column;gap:2vh;max-width:110vh;width:100%;margin:0 auto}
 .tvboard h2{font-size:6vh}
@@ -386,7 +386,10 @@ button.gitem.own{opacity:.5}
 body.tv .stickers{justify-content:flex-start;gap:2vh}
 body.tv .sticker{font-size:2.6vh;border-width:.45vh;border-radius:2.4vh;padding:1.2vh 2.4vh;box-shadow:.6vh .6vh 0 var(--accent)}
 body.tv .sticker b{font-size:3.8vh}
-.tvbest{width:30vh;flex:none}
+.tvbest{width:30vh;flex:0 4 30vh;min-width:14vh}
+.tvwin .board .row .stickers{flex:1 1 26vh;min-width:0}
+.tvwin .sticker{max-width:100%}
+.tvwin .sticker b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tvbest .sk{border:.6vh solid #fff;border-radius:2.4vh}
 @media (orientation:portrait){.tvshow{flex-direction:column}.tvshow .canvasbox{height:auto;width:100%}.tvshow .canvasbox .sk{width:100%;height:auto}}
 
@@ -734,6 +737,7 @@ function tvFit(){
     u.style.fontSize = '';
     if (u.clientWidth > 0 && u.scrollWidth > u.clientWidth + 1) u.style.fontSize = (parseFloat(getComputedStyle(u).fontSize) * u.clientWidth / u.scrollWidth * 0.97) + 'px';
   });
+  fitGallery();
   var tw = app.querySelector('.tvwin'); if (!tw) return;
   tw.style.zoom = '';
   // The winner's name goes under the disc in one piece: a long name gets smaller instead of breaking mid-word.
@@ -741,6 +745,9 @@ function tvFit(){
   if (win) { win.style.fontSize = ''; win.style.overflowWrap = ''; var fw = parseFloat(getComputedStyle(win).fontSize), lim = innerHeight * .045;
     if (win.clientWidth > 0 && win.scrollWidth > win.clientWidth + 1) { fw = Math.max(lim, fw * win.clientWidth / win.scrollWidth * .97); win.style.fontSize = fw + 'px'; }
     if (win.scrollWidth > win.clientWidth + 1) win.style.overflowWrap = 'anywhere'; }
+  // Award stickers: a long name gets smaller instead of breaking mid-word (Dylan, 2026-12-19).
+  tw.querySelectorAll('.sticker b').forEach(function(b){ b.style.fontSize = '';
+    if (b.clientWidth > 0 && b.scrollWidth > b.clientWidth + 1) b.style.fontSize = Math.max(innerHeight * .022, parseFloat(getComputedStyle(b).fontSize) * b.clientWidth / b.scrollWidth * .97) + 'px'; });
   var rows = tw.querySelectorAll('.stand li'), board = tw.querySelector('.board');
   for (var k = 0; k < rows.length; k++) rows[k].style.display = '';
   var bottom = innerHeight - (parseFloat(getComputedStyle(app).paddingBottom) || 0) - (parseFloat(document.body.style.paddingBottom) || 0);
@@ -749,6 +756,28 @@ function tvFit(){
   for (var i = rows.length - 1; i >= 3 && need() > avail; i--) rows[i].style.display = 'none';
   var n = need();
   if (avail > 0 && n > avail) tw.style.zoom = Math.max(.5, avail / n).toFixed(3);
+}
+// Best in show voting: with 4+ drawings the second row of sketches ran off the bottom of the TV/OBS
+// screen (Dylan, 2026-12-19). Try each column count and keep the one with the biggest sketches that
+// still fit above the bottom edge.
+function fitGallery(){
+  var g = app.querySelector('.tvgal'); if (!g) return;
+  var items = g.children, n = items.length; if (!n) return;
+  g.style.maxWidth = ''; g.style.margin = ''; g.style.removeProperty('--gc');
+  var bottom = innerHeight - (parseFloat(getComputedStyle(app).paddingBottom) || 0) - (parseFloat(document.body.style.paddingBottom) || 0);
+  var over = function(){ return items[n - 1].getBoundingClientRect().bottom - bottom; };
+  var full = g.clientWidth, best = null;
+  for (var c = Math.min(n, n <= 3 ? n : 3); c <= n; c++) {
+    g.style.setProperty('--gc', c); var w = full;
+    g.style.maxWidth = '';
+    for (var k = 0; k < 30 && over() > 1 && w > full * .2; k++) { w *= .94; g.style.maxWidth = w + 'px'; }
+    if (over() <= 1) { var tw = items[0].getBoundingClientRect().width; if (!best || tw > best.tw + 1) best = { c: c, w: w, tw: tw }; }
+  }
+  if (!best) best = { c: n, w: full * .2 };
+  g.style.setProperty('--gc', best.c);
+  g.style.maxWidth = best.w < full ? best.w + 'px' : '';
+  g.style.margin = '0 auto';
+  g.style.width = '100%';
 }
 addEventListener('resize', function(){ tvFit(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ tvFit(); });

@@ -116,7 +116,18 @@ function board(s){
   var sig = JSON.stringify(lb); if (sig === lbSig) return; lbSig = sig;
   document.getElementById('gcs-lb').innerHTML = '<div class="h">Stream<br>leaderboard<small>' + esc(LBNAME[lb.period] || '') + '</small></div><ol>' +
     lb.top.map(function(p, i){ return '<li><b>' + (i + 1) + '. ' + esc(p.name) + '<span class="ck">\u2713</span></b><span>' + p.wins + ' win' + (p.wins === 1 ? '' : 's') + ' \u00b7 ' + p.games + ' played</span></li>'; }).join('') + '</ol>';
+  fitBoard();
 }
+// Long usernames were cut to "MasterChie…" (Dylan, 2026-12-19): shrink a name before cutting it.
+function fitBoard(){
+  var min = innerHeight * .016;
+  document.querySelectorAll('#gcs-lb li b').forEach(function(b){
+    b.style.fontSize = '';
+    if (!b.clientWidth || b.scrollWidth <= b.clientWidth + 1) return;
+    b.style.fontSize = Math.max(min, parseFloat(getComputedStyle(b).fontSize) * b.clientWidth / b.scrollWidth * .97) + 'px';
+  });
+}
+addEventListener('resize', fitBoard);
 function idle(msg){
   body.classList.add('idle'); body.classList.remove('ingame');
   if (msg) document.getElementById('gcs-idle-msg').textContent = msg;
