@@ -10,21 +10,9 @@ body.stream{background-color:var(--paper)}
 /* Transparent: a dark edge on light text, so it reads over any scene behind it. */
 body.stream.clear #app,body.stream.clear #gcs-lb .h{text-shadow:0 0 .35vh #1B1F3B,0 0 .35vh #1B1F3B,0 .3vh 1vh rgba(0,0,0,.6)}
 body.stream.clear #app .card,body.stream.clear #app .pcard,body.stream.clear #app button,body.stream.clear #app .tiles span{text-shadow:none}
-body.stream.ingame main{padding-right:calc(4.4vw + 18vw)!important}
-/* End screen next to the join corner: a narrower winner column so the scores have room. */
-body.stream.ingame .tvwin{gap:3vw}
-body.stream.ingame .tvwin .hero{flex-basis:30vw}
-body.stream.ingame .tvbest{width:24vh}
-#gcs-corner{position:fixed;right:2.4vw;bottom:3vh;width:17vw;display:none;flex-direction:column;align-items:center;gap:1vh;background:#CFEBFF;color:#1B1F3B;border:.35vh solid #fff;border-radius:2.4vh;box-shadow:.7vh .8vh 0 #4A3AFF;padding:1.6vh 1.2vw;font-family:"Nunito",system-ui,sans-serif;text-align:center;z-index:50}
-body.stream.ingame #gcs-corner{display:flex}
-#gcs-corner .q{width:11vw;background:#fff;border-radius:1.2vh;padding:.8vh;box-sizing:border-box}
-#gcs-corner .q svg,#gcs-corner .q img{display:block;width:100%;height:auto}
-#gcs-corner .l{font-weight:800;font-size:2vh}
-#gcs-corner .u{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:2.6vh;line-height:1.05;word-break:break-all}
-#gcs-corner .c{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:4.2vh;line-height:1;letter-spacing:.4vh;color:#4A3AFF}
 /* Stream leaderboard: top 5 signed-in players, on the end screen only (never mid-game). The game's
    screen makes room for it at the bottom. Worked out on the server when a game ends. */
-#gcs-lb{position:fixed;left:4vw;right:calc(4.4vw + 18vw);bottom:3vh;height:13vh;display:none;align-items:center;gap:1.4vw;font-family:"Nunito",system-ui,sans-serif;z-index:40}
+#gcs-lb{position:fixed;left:4vw;right:4.4vw;bottom:3vh;height:13vh;display:none;align-items:center;gap:1.4vw;font-family:"Nunito",system-ui,sans-serif;z-index:40}
 body.stream.lbon #gcs-lb{display:flex}
 body.stream.lbon main{padding-bottom:17vh!important}
 #gcs-lb .h{flex:none;color:#fff;font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:3.4vh;line-height:1}
@@ -76,7 +64,6 @@ body.stream.idle main{visibility:hidden}
 #gcs-panel .lk{all:unset;cursor:pointer;color:#4A3AFF;font-weight:800;text-decoration:underline}
 #gcs-panel .lk:focus-visible{outline:3px solid #4A3AFF;outline-offset:2px;border-radius:4px}
 </style>
-<div id="gcs-corner" aria-hidden="true"><div class="q" id="gcs-qr"></div><div class="l">Join the next game at</div><div class="u" id="gcs-url"></div><div class="c" id="gcs-code"></div></div>
 <div id="gcs-lb" aria-hidden="true"></div>
 <div id="gcs-idle"><div class="box"><h1>Games starting soon</h1><p id="gcs-idle-msg">Get your phone ready. The code shows up here.</p><p style="margin-top:2.4vh"><span class="dot"></span><span class="dot"></span><span class="dot"></span></p></div></div>
 <div id="gcs-panel" role="dialog" aria-modal="true" aria-labelledby="gcs-h"><div class="sheet" id="gcs-sheet"></div></div>
@@ -99,15 +86,6 @@ function post(path, b){
 }
 
 // ------------------------------------------------------------------ overlay
-var qrFor = '';
-function corner(code){
-  var url = C.join + code + '/';
-  document.getElementById('gcs-url').textContent = C.join.replace(/^https?:\/\//, '').replace(/\/$/, '');
-  document.getElementById('gcs-code').textContent = code;
-  if (qrFor !== url && window.qrcode) {
-    try { var q = qrcode(0, 'M'); q.addData(url); q.make(); document.getElementById('gcs-qr').innerHTML = q.createSvgTag({ scalable: true, margin: 0 }); qrFor = url; } catch(e){}
-  }
-}
 var LBNAME = { stream: 'This stream', month: 'This month', all: 'All time' }, lbSig = '';
 function board(s){
   var lb = s.lb, on = s.phase === 'end' && lb && lb.top && lb.top.length > 0;
@@ -129,7 +107,7 @@ function fitBoard(){
 }
 addEventListener('resize', fitBoard);
 function idle(msg){
-  body.classList.add('idle'); body.classList.remove('ingame');
+  body.classList.add('idle');
   if (msg) document.getElementById('gcs-idle-msg').textContent = msg;
 }
 var keyTimer = null;
@@ -268,10 +246,8 @@ window.GCStream = {
       body.classList.remove('idle');
       var clear = !!(s.stream && s.stream.look === 'clear');
       body.classList.toggle('clear', clear); document.documentElement.classList.toggle('gc-clear', clear);
-      // The join corner shows only on the end screen, when the next game is about to start (the
-      // lobby has its own big code). Never during a game. (Dylan, 2026-12-09)
-      body.classList.toggle('ingame', s.phase === 'end');
-      corner(s.code);
+      // No join corner: the next game's lobby shows the code and QR big anyway, so the end screen
+      // gets the whole width. (Dylan, 2026-12-19; it was on the end screen since 2026-12-09.)
       board(s);
       return;
     }
