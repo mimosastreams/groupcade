@@ -203,8 +203,63 @@ var GCSfx = (function(){
   function rollStop(at){ if (roll) roll.end = at || now(); }
   function rollKill(){ if (roll) { clearInterval(roll.iv); roll = null; } }
 
+  // Quiet background music for the long, silent parts. Each tune is chords plus little patterns, one
+  // character per eighth note: a digit picks a chord note (4 and up = an octave higher), a dot is a rest.
+  // Some notes drop out at random, so a 90 second round doesn't sound like a short loop. All in C major
+  // or A minor, the same notes as the sounds above. Chords are semitones from A4.
+  var TUNES = {
+    // Lobby: warm and easy.
+    lobby: { bpm: 100, swing: 0.1, snap: 0, chords: [[-4, 0, 3, 7], [-2, 2, 5, 9], [-5, -2, 2, 5], [0, 3, 7, 10]],
+      lead: ['0.2.3...', '1.3.2...', '0.2.3.5.', '4..3.2..'], bass: '0..0..2.' },
+    // Drawing and looking at sketches: bouncy.
+    draw: { bpm: 112, swing: 0.16, snap: 1, chords: [[3, 7, 10, 14], [0, 3, 7, 10], [5, 8, 12, 15], [-2, 2, 5, 8], [-5, -2, 2, 5], [0, 3, 7, 10], [5, 8, 12, 15], [-2, 2, 5, 8]],
+      lead: ['0.1.2.4.', '3..2.1..', '0.2.4.2.', '1.2.3...'], bass: '0...2...' },
+    // Writing, voting and trivia questions: sneaky.
+    think: { bpm: 92, swing: 0.2, snap: 1, chords: [[0, 3, 7, 10], [0, 3, 7, 10], [-7, -4, 0, 3], [-5, -1, 2, 5]],
+      lead: ['0..2..1.', '....3.2.', '0..2..4.', '3.2.1...'], bass: '0..0.2..' }
+  };
+  var mus = null, musBus = null;
+  function musicStep(m, t){
+    var u = TUNES[m.name], i = m.i % 8, bar = Math.floor(m.i / 8), ch = u.chords[bar % u.chords.length], to = { to: m.g };
+    function note(k){ return N(ch[k % 4] + 12 * Math.floor(k / 4)); }
+    var b = u.bass.charAt(i), l = u.lead[bar % u.lead.length].charAt(i);
+    if (i === 0) ch.forEach(function(x){ tone(N(x - 12), t, Object.assign({ type: 'triangle', gain: 0.035, a: 0.12, d: 1.9, lp: 900 }, to)); });
+    if (b !== '.') tone(N(ch[+b] - 24), t, Object.assign({ type: 'triangle', gain: 0.2, a: 0.01, d: 0.32, lp: 700 }, to));
+    if (l !== '.' && (i === 0 || Math.random() > 0.18)) {
+      tone(note(+l), t, Object.assign({ type: 'triangle', gain: 0.13, a: 0.004, d: 0.3, lp: 2600, lp2: 700 }, to));
+      tone(note(+l) * 2, t, Object.assign({ gain: 0.03, a: 0.003, d: 0.12 }, to));
+    }
+    if (i % 2) hiss(t, Object.assign({ type: 'highpass', f: 7000, gain: 0.018, d: 0.04 }, to));
+    if (u.snap && (i === 2 || i === 6)) hiss(t, Object.assign({ f: 2100, q: 2.5, gain: 0.05, d: 0.06 }, to));
+  }
+  // Write every note up to `until` (audio clock seconds).
+  function musicPump(until){
+    var m = mus; if (!m) return;
+    var u = TUNES[m.name], e = 30 / u.bpm, c = now();
+    if (m.t < c) m.t = c + 0.05; // The page stalled: carry on from here instead of playing a burst.
+    while (m.t < until) { musicStep(m, m.t + (m.i % 2 ? e * u.swing : 0)); m.i++; m.t += e; }
+  }
+  // music('draw', 1) starts or changes the tune, or just its level; music('') fades it out.
+  function music(name, level){
+    if (!A.ctx) return;
+    var c = now();
+    if (mus && mus.name !== name) {
+      var old = mus; mus = null; clearInterval(old.iv);
+      old.g.gain.cancelScheduledValues(c); old.g.gain.setTargetAtTime(0, c, 0.2);
+      setTimeout(function(){ try { old.g.disconnect(); } catch(e){} }, 2500);
+    }
+    if (!name || !TUNES[name]) return;
+    if (!mus) {
+      if (!musBus) { musBus = A.ctx.createGain(); musBus.gain.value = 0.55; musBus.connect(A.out); }
+      mus = { name: name, level: -1, i: 0, t: c + 0.6, g: A.ctx.createGain(), iv: setInterval(function(){ musicPump(now() + 0.4); }, 100) };
+      mus.g.gain.setValueAtTime(0, c); mus.g.connect(musBus);
+    }
+    if (mus.level !== level) { mus.level = level; mus.g.gain.setTargetAtTime(level, c, 0.6); }
+  }
+
   return {
     ctx: ctx,
+    music: music, musicPump: musicPump, playing: function(){ return mus ? mus.name : ''; }, tunes: Object.keys(TUNES),
     session: session,
     now: now,
     ready: function(){ return !!(A.ctx && A.ctx.state === 'running'); },

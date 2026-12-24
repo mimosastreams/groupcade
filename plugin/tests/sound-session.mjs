@@ -1,4 +1,4 @@
-// Sound on the TV screen: asks iOS for "playback" audio (so Silent Mode can't mute an AirPlay TV) before the
+// Background music plays in the quiet parts and nowhere else. Sound on the TV screen: asks iOS for "playback" audio (so Silent Mode can't mute an AirPlay TV) before the
 // first sound, lets go when muted, restarts sound that iOS paused, and leaves other screens alone.
 //   node plugin/tests/sound-session.mjs plugin/groupcade
 import fs from 'fs'; import path from 'path'; import { createRequire } from 'module'; import { execSync } from 'child_process';
@@ -37,5 +37,23 @@ for (const game of ['trivia', 'baloney', 'scribble']) for (const tv of [true, fa
   }
   ok(`${game} ${tv ? 'TV' : 'phone'}: no page errors ${errs.join('; ')}`, !errs.length);
   await p.close();
+}
+// Background music: which tune, per phase and seconds left on the clock.
+const cases = [['trivia', 'lobby', 0, 0, 'lobby'], ['scribble', 'draw', 75, 60, 'draw'], ['scribble', 'draw', 75, 15, 'draw'], ['scribble', 'draw', 75, 8, ''], ['scribble', 'show', 45, 40, 'draw'],
+  ['scribble', 'board', 7, 5, ''], ['baloney', 'write', 60, 50, 'think'], ['baloney', 'vote', 25, 22, 'think'], ['baloney', 'rev', 10, 8, ''], ['trivia', 'q', 45, 40, 'think'], ['trivia', 'q', 15, 14, ''], ['trivia', 'end', 0, 0, '']];
+const mp = await browser.newPage();
+for (const stream of [false, true]) for (const [game, phase, secs, left, want] of cases) {
+  // Only the sound code runs here, on a made-up game state.
+  await mp.goto('about:blank');
+  const got = await mp.evaluate(async ([html, game, phase, secs, left, stream]) => {
+    const t1 = Date.now() + left * 1000;
+    window.GCHooks = { S: { mode: 'tv', code: 'NCWDKD', offset: 0, st: { code: 'NCWDKD', game, phase, round: 1, players: [], locked: 0, t0: t1 - secs * 1000, t1 } }, cfg: { tv: true, stream, game } };
+    document.body.innerHTML = html;
+    document.body.querySelectorAll('script').forEach((s) => { const n = document.createElement('script'); n.textContent = s.textContent; s.replaceWith(n); });
+    await new Promise((r) => setTimeout(r, 500)); const a = GCSfx.playing();
+    GCSound.toggle(); await new Promise((r) => setTimeout(r, 150)); return [a, GCSfx.playing()];
+  }, [sfx, game, phase, secs, left, stream]);
+  ok(`${stream ? 'OBS' : 'TV'} ${game} ${phase} ${left}s left: ${(stream ? '' : want) || 'no music'}`, got[0] === (stream ? '' : want));
+  if (got[0]) ok('  muted stops it', got[1] === '');
 }
 await browser.close(); process.exit(bad ? 1 : 0);
