@@ -14,6 +14,11 @@ Players' phones stay quiet. Mute: speaker button in the host's top bar and in th
 corner (shows on mouse move), or press M. Saved per device (`gc_sound` in localStorage).
 Browsers need one tap before sound can play; OBS, Chromecast and the app's TV screen don't.
 
+iPhone Silent Mode mutes Web Audio by default, including on an AirPlay TV. Since 1.16.5 the TV screen
+sets `navigator.audioSession.type = 'playback'` (iOS 17+, per WebKit bug 237322), so it plays anyway; the host's own phone
+screen still follows Silent Mode. Playback mode can pause music playing on the same phone. The TV
+screen also retries once a second if iOS pauses its sound. The app's native screens make no sound.
+
 Timer: heartbeat under the last 20 s (rounds of 12 s or more), ticks for the last 10, beeps for 3-2-1,
 buzzer at 0. Trivia reveal: every screen shows "And the answer is…" for `HOLD_MS` (1.8 s, in
 games/trivia/assets/app.html) while the TV plays a drum roll, then the right answer slams in.

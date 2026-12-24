@@ -50,10 +50,14 @@ function drawBtn(){
   var l = muted ? 'Sound off. Tap to turn on' : (role() === 'host' && tvElsewhere() ? 'Sound plays on the TV' : 'Sound on. Tap to mute');
   btn.setAttribute('aria-label', l); btn.title = l + ' (M)';
 }
+// The TV screen plays like a video, so the iPhone's Silent Mode doesn't mute it. The host's own phone
+// still follows Silent Mode, and a muted screen lets go so it doesn't stop other music.
+function session(){ X.session(role() === 'tv' && !muted); }
+function autoPlays(){ return !!(CFG.stream || CFG.tv || CFG.cast); } // No tap needed in OBS, Chromecast and the app's TV screen.
 function toggle(){
   muted = !muted; sset('gc_sound', muted ? 'off' : 'on');
   if (muted) X.rollKill(); else { X.unlock(); setTimeout(function(){ X.play('lock'); }, 60); }
-  drawBtn();
+  session(); drawBtn();
 }
 btn.addEventListener('click', function(e){ e.stopPropagation(); X.unlock(); toggle(); });
 document.addEventListener('keydown', function(e){
@@ -74,7 +78,8 @@ function place(){
   body.classList.toggle('gcfx-host', r === 'host');
   var top = document.querySelector('.top');
   if (r === 'host' && top) top.appendChild(btn); else if (btn.parentNode !== body) body.appendChild(btn);
-  if (r && !muted && (CFG.stream || CFG.tv || CFG.cast)) X.unlock(); // Allowed without a tap in OBS, Chromecast and the app's TV screen.
+  session(); // Before the first sound, so iOS starts in the right mode.
+  if (r && !muted && autoPlays()) X.unlock();
   drawBtn();
 }
 
@@ -188,7 +193,9 @@ function remember(st, all){
 }
 document.addEventListener('visibilitychange', function(){ if (document.hidden) X.rollKill(); });
 // Locked: the TV page can't make sound until someone clicks it once.
+// A phone call, Siri or a slow AirPlay start can pause sound, and nobody can tap an AirPlay TV: keep trying.
 setInterval(function(){
+  if (role() === 'tv' && !muted && autoPlays() && !document.hidden && !X.ready()) X.unlock();
   var lock = role() === 'tv' && !muted && !CFG.stream && !X.ready() && !!X.ctx();
   body.classList.toggle('gcfx-locked', lock && S.st && S.st.phase === 'lobby');
   btn.classList.toggle('locked', lock);

@@ -12,6 +12,11 @@ var GCSfx = (function(){
     A.out.connect(comp); comp.connect(A.ctx.destination);
     return A.ctx;
   }
+  // iPhone: Web Audio counts as "ambient" sound, so Silent Mode mutes it, even on an AirPlay TV.
+  // big = this page is the TV screen: ask for media playback, which Silent Mode leaves alone.
+  function session(big){
+    try { if (navigator.audioSession) navigator.audioSession.type = big ? 'playback' : 'auto'; } catch(e){}
+  }
   function noiseBuf(){
     if (A.noise) return A.noise;
     var c = A.ctx, n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
@@ -200,6 +205,7 @@ var GCSfx = (function(){
 
   return {
     ctx: ctx,
+    session: session,
     now: now,
     ready: function(){ return !!(A.ctx && A.ctx.state === 'running'); },
     unlock: function(){ var c = ctx(); if (c && c.state !== 'running') { try { c.resume(); } catch(e){} } return c; },
