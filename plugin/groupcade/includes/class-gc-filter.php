@@ -56,10 +56,9 @@ class GC_Filter {
 		$solo  = 1 === count( $words );
 		$words = array_unique( array_merge( $words, preg_split( '/[^a-z0-9]+/', $plain, -1, PREG_SPLIT_NO_EMPTY ) ) ); // Keeps 1488 as digits.
 		foreach ( $words as $word ) {
-			$one = preg_replace( '/(.)\1+/', '$1', $word ); // spiiic -> spic
 			foreach ( self::WORDS as $w ) {
-				$re = '(s|es|ed|ing|z)?$/';
-				if ( preg_match( '/^' . preg_quote( $w, '/' ) . $re, $word ) || preg_match( '/^' . preg_quote( preg_replace( '/(.)\1+/', '$1', $w ), '/' ) . $re, $one ) ) {
+				// Letters may be stretched (spiiic) but not dropped: "kkk" must never shrink to a "k", which made "king" a slur.
+				if ( preg_match( '/^' . trim( self::stretchy( $w ), '/' ) . '(s|es|ed|ing|z)?$/', $word ) ) {
 					if ( in_array( $w, self::ALONE_OK, true ) && ! $solo ) {
 						continue; // "Van Dyke", "Maine coon": fine in a phrase, refused as a whole name.
 					}

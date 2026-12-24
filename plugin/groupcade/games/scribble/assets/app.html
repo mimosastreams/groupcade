@@ -328,9 +328,6 @@ html,body{overscroll-behavior:none}
 .sz i{display:block;border-radius:50%;background:var(--ink)}
 .sz.on{border-color:var(--ink);background:var(--gold-t)}
 .tools .sp{flex:1}
-.ink{height:8px;border-radius:999px;background:#fff;border:2px solid var(--ink);overflow:hidden}
-.ink i{display:block;height:100%;background:var(--mint)}
-.ink.low i{background:var(--coral)}
 .mask{font-family:var(--display);font-weight:800;font-size:clamp(24px,7vw,34px);letter-spacing:.18em;color:var(--ink);text-align:center;white-space:pre-wrap;word-break:break-word}
 .feed{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;max-height:220px;overflow:hidden}
 .feed div{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:4px 10px;color:var(--ink)}
@@ -956,7 +953,6 @@ var ROUNDS = CFG.rounds || [1, 2, 3];
 var SECS = CFG.secs || [60, 75, 90];
 var COLORS = CFG.colors || ['#1B1F3B'];
 var WIDTHS = CFG.widths || [4, 10, 20, 40];
-var MAXP = CFG.maxPoints || 1500;
 var LET = 'ABCDEFGHIJ';
 var JOINMID = 'This game already started. Join now to guess, and you\'ll draw from the next round.';
 
@@ -1035,7 +1031,6 @@ function skCanvas(id, sk, anim){ SK[id] = sk || []; return '<canvas class="sk" d
 
 // ---------------------------------------------------------------- the drawing pad
 var pad = { round: 0, strokes: [], col: COLORS[0], wid: WIDTHS[1], dirty: false, sentAt: 0, sending: false };
-function padPoints(){ var n = 0; pad.strokes.forEach(function(s){ n += s.a.length / 2; }); return n; }
 function padInit(st){
   var cv = document.getElementById('pad'); if (!cv) return;
   if (pad.round !== st.round) { pad = { round: st.round, strokes: [], col: COLORS[0], wid: WIDTHS[1], dirty: false, sentAt: 0, sending: false, auto: false }; }
@@ -1049,19 +1044,17 @@ function padInit(st){
     ctx.beginPath(); ctx.moveTo(a[k * 2 - 2] * sx, a[k * 2 - 1] * sy); ctx.lineTo(a[k * 2] * sx, a[k * 2 + 1] * sy); ctx.stroke();
   };
   cv.addEventListener('pointerdown', function(e){
-    if (padPoints() >= MAXP) { alertMsg('Out of ink! Undo a stroke or send it as it is.'); return; }
     e.preventDefault(); cv.setPointerCapture(e.pointerId);
-    var p = at(e); cur = { c: pad.col, w: pad.wid, a: [p[0], p[1]] }; pad.strokes.push(cur); seg(cur, 0); pad.dirty = true; inkMeter();
+    var p = at(e); cur = { c: pad.col, w: pad.wid, a: [p[0], p[1]] }; pad.strokes.push(cur); seg(cur, 0); pad.dirty = true;
   });
   cv.addEventListener('pointermove', function(e){
     if (!cur) return;
     var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     evs.forEach(function(ev){
       var p = at(ev), a = cur.a, lx = a[a.length - 2], ly = a[a.length - 1];
-      if (Math.abs(p[0] - lx) + Math.abs(p[1] - ly) < 7 || padPoints() >= MAXP) return;
+      if (Math.abs(p[0] - lx) + Math.abs(p[1] - ly) < 7) return;
       a.push(p[0], p[1]); seg(cur, a.length / 2 - 1);
     });
-    inkMeter();
   });
   // iOS Safari still scrolls or starts a back swipe off a quick stroke unless the touches
   // themselves are cancelled; touch-action alone isn't enough there.
@@ -1070,7 +1063,7 @@ function padInit(st){
   cv.addEventListener('touchmove', stop, { passive: false });
   var up = function(){ cur = null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
-  paint(cv, pad.strokes, 1); inkMeter(); padTools();
+  paint(cv, pad.strokes, 1); padTools();
 }
 // While the pad is up, a browser back swipe (Safari's edge swipe, Android's back gesture) lands
 // on a spare history entry instead of leaving the game. The app turns these gestures off itself.
@@ -1094,12 +1087,7 @@ function padTools(){
   document.querySelectorAll('[data-col]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-col') === pad.col); });
   document.querySelectorAll('[data-wid]').forEach(function(b){ b.classList.toggle('on', +b.getAttribute('data-wid') === pad.wid); });
 }
-function inkMeter(){
-  var m = document.getElementById('ink'); if (!m) return;
-  var f = 1 - padPoints() / MAXP;
-  m.firstChild.style.width = Math.max(0, f * 100).toFixed(1) + '%'; m.classList.toggle('low', f < 0.15);
-}
-function padRepaint(){ var cv = document.getElementById('pad'); if (cv) paint(cv, pad.strokes, 1); inkMeter(); }
+function padRepaint(){ var cv = document.getElementById('pad'); if (cv) paint(cv, pad.strokes, 1); }
 function padJson(){ return pad.strokes.map(function(s){ return { c: s.c, w: s.w, p: s.a.join(',') }; }); }
 function sendSketch(done){
   var st = S.st; if (!st || st.phase !== 'draw' || !pad.strokes.length || pad.sending) return;
@@ -1389,7 +1377,6 @@ function vPlay(st){
     }
     return head + '<div class="card" style="padding:14px"><div class="meta"><span>Draw this</span><span class="sp"></span><span class="secs" id="tsec"></span></div><div class="drawword">' + esc(me.word) + '</div><p class="muted small" style="margin:4px 0 0">Shh, it\'s a secret. No letters or numbers!</p></div>' +
       '<div class="padwrap"><canvas class="sk" id="pad" aria-label="Drawing pad"></canvas></div>' +
-      '<div class="ink" id="ink" title="Ink left"><i></i></div>' +
       '<div class="tools">' + COLORS.map(function(c){ return '<button type="button" class="sw" data-col="' + c + '" style="background:' + c + '" aria-label="Color ' + c + (c === '#FFFFFF' ? ' (eraser)' : '') + '"></button>'; }).join('') + '</div>' +
       '<div class="tools">' + WIDTHS.map(function(w){ var d = Math.max(4, Math.round(w * 0.6)); return '<button type="button" class="sz" data-wid="' + w + '" aria-label="Brush size ' + w + '"><i style="width:' + d + 'px;height:' + d + 'px"></i></button>'; }).join('') +
       '<span class="sp"></span><button type="button" class="btn sm" data-act="undo">Undo</button><button type="button" class="btn sm ghost" data-act="clear">Clear</button></div>' +
