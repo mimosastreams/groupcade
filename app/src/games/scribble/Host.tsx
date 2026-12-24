@@ -30,7 +30,7 @@ type Props = {
 const FALLBACK: Pick<ScribbleConfig, 'colors' | 'widths' | 'maxPoints' | 'rounds' | 'secs'> = {
   colors: ['#1B1F3B', '#FF6B4A', '#FFC93C', '#3DD68C', '#5BB8F5', '#FF7FB6', '#8C7CFF', '#8B5A2B', '#FFFFFF'],
   widths: [4, 10, 20, 40],
-  maxPoints: 1500,
+  maxPoints: 12000,
   rounds: [1, 2, 3],
   secs: [60, 75, 90],
 };

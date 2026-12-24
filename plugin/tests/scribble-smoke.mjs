@@ -50,7 +50,7 @@ for (let i = 0; i < 3; i++) {
 ok(new Set(words).size === 3, 'every player has a different prompt');
 const empty = await call('POST', `/rooms/${code}/action`, { type: 'draw', round: 1, strokes: [] }, P[0]);
 ok(empty.status === 400, 'an empty sketch is refused');
-const big = await call('POST', `/rooms/${code}/action`, { type: 'draw', round: 1, strokes: [{ c: '#123456', w: 999, p: Array.from({ length: 4000 }, (_, i) => i % 999).join(',') }] }, P[0]);
+const big = await call('POST', `/rooms/${code}/action`, { type: 'draw', round: 1, strokes: [{ c: '#123456', w: 999, p: Array.from({ length: 40000 }, (_, i) => i % 999).join(',') }] }, P[0]);
 ok(big.status === 200, 'an oversized sketch is trimmed, not refused');
 // Autosaves don't count as finished: one player tapping Done mustn't end the round for the rest.
 for (let i = 1; i < 3; i++) await call('POST', `/rooms/${code}/action`, { type: 'draw', round: 1, strokes: square, done: false }, P[i]);

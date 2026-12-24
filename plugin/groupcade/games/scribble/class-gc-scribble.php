@@ -29,8 +29,8 @@ class GC_Scribble extends GC_Game {
 	const ROUND_SET  = array( 1, 2, 3 );
 	const SECS_SET   = array( 60, 75, 90 );
 	const PER_ROUND  = 8;     // Big rooms: at most this many sketches are shown each round.
-	const MAX_POINTS = 1500;
-	const MAX_STROKE = 400;
+	const MAX_POINTS = 12000; // Server safety cap only: more than anyone can draw in 90 s. Players have no ink limit (Dylan, 2026-12-24).
+	const MAX_STROKE = 3000;
 	const FEED_MAX   = 30;
 	const GALLERY    = 8;
 	const COLORS     = array( '#1B1F3B', '#FF6B4A', '#FFC93C', '#3DD68C', '#5BB8F5', '#FF7FB6', '#8C7CFF', '#8B5A2B', '#FFFFFF' );

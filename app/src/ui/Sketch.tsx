@@ -1,7 +1,7 @@
 // Scribble Squad sketches: show one, and a drawing pad for the host when they play too.
 // Sketches are strokes on a 1000 × 750 grid, points as "x,y,x,y…", the same as the web client.
 import * as Haptics from 'expo-haptics';
-import { useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import type { Stroke } from '../lib/api';
@@ -19,7 +19,14 @@ function pathOf(p: string | number[]) {
   return d;
 }
 
-export function Sketch({ strokes, label, live }: { strokes: (Stroke | { c: string; w: number; p: number[] })[]; label?: string; live?: boolean }) {
+type AnyStroke = Stroke | { c: string; w: number; p: number[] };
+
+/** One stroke. Finished ones don't redraw, so a long drawing stays quick; n changes while a stroke grows. */
+const Line = memo(function Line({ s }: { s: AnyStroke; n: number }) {
+  return <Path d={pathOf(s.p)} stroke={s.c} strokeWidth={s.w} strokeLinecap="round" strokeLinejoin="round" fill="none" />;
+});
+
+export function Sketch({ strokes, label, live }: { strokes: AnyStroke[]; label?: string; live?: boolean }) {
   return (
     <View
       accessible
@@ -30,7 +37,7 @@ export function Sketch({ strokes, label, live }: { strokes: (Stroke | { c: strin
       <Svg width="100%" height="100%" viewBox={`0 0 ${GRID_W} ${GRID_H}`}>
         <Rect x={0} y={0} width={GRID_W} height={GRID_H} fill="#FFFFFF" />
         {strokes.map((s, i) => (
-          <Path key={i} d={pathOf(s.p)} stroke={s.c} strokeWidth={s.w} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <Line key={i} s={s} n={s.p.length} />
         ))}
       </Svg>
     </View>
@@ -101,7 +108,6 @@ export function DrawPad({ colors, widths, maxPoints, strokes, onChange, disabled
     box.current = { w: w || 1, h: h || 1 };
   };
 
-  const full = count(strokes) >= maxPoints;
   const pick = (f: () => void) => {
     Haptics.selectionAsync().catch(() => {});
     f();
@@ -111,7 +117,6 @@ export function DrawPad({ colors, widths, maxPoints, strokes, onChange, disabled
       <View onLayout={onLayout} {...responder.panHandlers} style={{ opacity: disabled ? 0.6 : 1 }}>
         <Sketch strokes={cur.current ? [...strokes, cur.current] : strokes} label="Your drawing pad" live />
       </View>
-      {full ? <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.out }}>That's as much as a sketch can hold. Undo a line to keep going.</Text> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {colors.map((c) => (
           <Pressable
