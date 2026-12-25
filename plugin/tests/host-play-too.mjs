@@ -31,6 +31,9 @@ for (const [game, opts] of [['scribble', { rounds: 2, secs: 60 }], ['charades', 
   ok(label === (tag === 'trivia-survive' ? 'Join for the next game' : 'I want to play too'), `mid-game button: "${label}"`);
   ok(!(await p.locator('.playnow-sm').isVisible()), 'only one of the two buttons shows');
   ok(await p.evaluate(() => Math.max(document.documentElement.scrollWidth, innerWidth) <= screen.width), 'nothing runs off the side'); await shot('2-host');
+  await p.waitForSelector('.hosttools .gcs-obs');
+  const tools = await p.evaluate(() => { const v = (e) => e.offsetParent !== null, r = [...document.querySelectorAll('.hosttools .btn')].filter(v), m = document.querySelector('main > .meta'); return { n: r.length, rows: new Set(r.map((e) => Math.round(e.getBoundingClientRect().top))).size, top: [...m.querySelectorAll('.btn')].filter(v).length, h: m.offsetHeight }; });
+  ok(tools.n === 3 && tools.rows === 1, 'TV, OBS and End game are in one row under the game'); ok(!tools.top && tools.h < 45, 'the round line has no buttons and stays on one line');
   await btn.click(); await p.waitForSelector('#jn'); ok(await p.locator('[data-act=hostscreen]').isVisible(), 'join form has a way back to the host screen');
   await p.click('[data-act=hostscreen]'); await btn.waitFor(); await btn.click();
   await p.fill('#jn', 'Hosty'); await shot('3-join'); await p.click('#joinf .btn.go'); await p.waitForSelector('.hoststrip');
@@ -39,7 +42,7 @@ for (const [game, opts] of [['scribble', { rounds: 2, secs: 60 }], ['charades', 
   await btn.click(); await p.waitForSelector('.hoststrip'); await p.waitForTimeout(400);
   ok((await call('GET', `/rooms/${code}`, null, H)).players.length === 4, 'back in as the same player, no second one');
   await p.click('.hoststrip [data-act=hostscreen]'); await btn.waitFor(); await p.setViewportSize({ width: 1280, height: 760 });
-  ok(!(await btn.isVisible()) && await p.locator('.playnow-sm').isVisible(), 'laptop: small button in the top row'); await p.waitForTimeout(300); await shot('5-laptop');
+  ok(!(await btn.isVisible()) && await p.locator('.playnow-sm').isVisible(), 'laptop: small button in the top row'); ok(!(await p.locator('.hosttools').isVisible()) && await p.locator('main > .meta [data-act=end]').isVisible(), 'laptop: End game stays in the top row'); await p.waitForTimeout(300); await shot('5-laptop');
   ok(!errs.length, 'no page errors ' + errs.join('; ')); await ctx.close();
 }
 await browser.close(); console.log(bad ? `${bad} problems` : '\nall ok'); process.exit(bad ? 1 : 0);
