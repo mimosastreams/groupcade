@@ -45,7 +45,7 @@ ok(JSON.stringify(st.only) === JSON.stringify(['word', 'acronym', 'law']), 'cate
 const noCats = await call('POST', `/rooms/${code}/host`, { action: 'settings', cats: [] }, H);
 ok(noCats.status === 400, 'turning every category off is refused');
 
-await call('POST', `/rooms/${code}/host`, { action: 'start' }, H);
+await call('POST', `/rooms/${code}/host`, { action: 'start', now: 1 }, H);
 let lastCat = '';
 for (let round = 1; round <= 5; round++) {
   st = await waitPhase(code, 'write', H);
@@ -109,7 +109,7 @@ const m2 = await call('POST', '/rooms', { game: 'baloney', rounds: 5, secs: 45, 
 const H2 = { 'X-Party-Host': m2.j.host };
 const solo = await call('POST', `/rooms/${m2.j.code}/join`, { name: 'Solo' });
 const S = { 'X-Party-Token': solo.j.token };
-await call('POST', `/rooms/${m2.j.code}/host`, { action: 'start' }, H2);
+await call('POST', `/rooms/${m2.j.code}/host`, { action: 'start', now: 1 }, H2);
 st = await waitPhase(m2.j.code, 'write', S);
 const title = st.p.title;
 const answers = { TASER: 'Thomas A. Swift Electric Rifle', SCUBA: 'Self-Contained Underwater Breathing Apparatus', LASER: 'Light Amplification by Stimulated Emission of Radiation', RADAR: 'Radio Detection And Ranging', JPEG: 'Joint Photographic Experts Group', GIF: 'Graphics Interchange Format', CAPTCHA: 'Completely Automated Public Turing test to tell Computers and Humans Apart' };

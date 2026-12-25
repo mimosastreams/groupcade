@@ -61,7 +61,7 @@ class GC_Fast {
 			return; // Let the REST route send its usual 404.
 		}
 		$game = GC_Room::game( $room );
-		if ( ! $game || $game->due( $room['s'], GC_Room::now_ms() ) ) {
+		if ( ! $game || GC_Room::due( $room ) ) {
 			return; // tick() has work to do: use the full REST route this once.
 		}
 

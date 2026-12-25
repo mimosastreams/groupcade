@@ -48,7 +48,7 @@ ok(hv.players.filter((p) => p.a).length === 2, 'signed-in players carry the chec
 const me1 = (await call('GET', `/rooms/${code}`, null, { 'X-Party-Token': j1b.j.token })).j;
 ok(me1.acct === true, 'a signed-in player\'s view says their games are saved');
 
-await call('POST', `/rooms/${code}/host`, { action: 'start' }, H);
+await call('POST', `/rooms/${code}/host`, { action: 'start', now: 1 }, H);
 for (const [name, score] of [[`Ace_${t}`, 300], [`Bee_${t}`, 100], [`Bee_${t} 2`, 200], ['Guesty', 50]])
   await fetch(site + '/wp-json/gctest/v1/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, name, score }) });
 const late = await call('POST', `/rooms/${code}/join`, { account: 1 }, S(p3));
@@ -87,7 +87,7 @@ ok(hv.players.some((p) => p.name === 'Renamed' && !p.a), 'host rename makes them
 // Off-stream games count for the player, not the streamer's board.
 await call('POST', `/rooms/${code}/host`, { action: 'stream', on: false }, H);
 await call('POST', `/rooms/${code}/host`, { action: 'again' }, H);
-await call('POST', `/rooms/${code}/host`, { action: 'start' }, H);
+await call('POST', `/rooms/${code}/host`, { action: 'start', now: 1 }, H);
 await call('POST', `/rooms/${code}/host`, { action: 'end' }, H);
 const s2b = (await call('GET', '/me/stats', null, S(p2))).j;
 ok(s2b.all.games === 2, 'off-stream game counts in the player\'s own stats');

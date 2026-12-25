@@ -18,6 +18,7 @@ class GC_Room {
 	const LETTERS = 'BCDFGHJKMNPQRSTVWXZ23456789';
 
 	const CODE_LEN = 6;
+	const COUNT_MS = 10000; // The countdown before a game starts.
 
 	/** Rooms made before 1.9.0 have 4-letter codes; they still load until they expire. */
 	const OLD_LEN = 4;
@@ -473,10 +474,49 @@ class GC_Room {
 
 	// ------------------------------------------------------------------ game flow
 
+	/**
+	 * The host pressed Start: count down from 10 on every screen, then the game starts (Dylan, 2026-12-24).
+	 * The room stays in the lobby meanwhile, so people can still join. $now skips the wait.
+	 *
+	 * @return true|WP_Error
+	 */
+	public static function start( &$room, $now = false ) {
+		$counting = ! empty( $room['s']['go'] );
+		if ( $now || 'lobby' !== $room['s']['phase'] || ! self::players( $room ) ) {
+			unset( $room['s']['go'] );
+			return self::game( $room )->host_action( $room, 'start', array() ); // Or its error, such as nobody here yet.
+		}
+		if ( ! $counting ) {
+			$room['s']['go'] = self::now_ms() + self::COUNT_MS;
+			self::save( $room );
+		}
+		return true;
+	}
+
+	/** The host called off the countdown. */
+	public static function hold( &$room ) {
+		if ( ! empty( $room['s']['go'] ) ) {
+			unset( $room['s']['go'] );
+			self::save( $room );
+		}
+		return true;
+	}
+
+	/** When the countdown ends (ms), or 0 when the room isn't counting down. */
+	private static function go_at( $s ) {
+		return 'lobby' === $s['phase'] ? (int) ( $s['go'] ?? 0 ) : 0;
+	}
+
+	/** Is a phase, or the countdown to the game, over? */
+	public static function due( $room ) {
+		$go = self::go_at( $room['s'] );
+		return ( $go && self::now_ms() >= $go ) || self::game( $room )->due( $room['s'], self::now_ms() );
+	}
+
 	/** Advance any phase whose time is up. Returns the fresh room. */
 	public static function tick( $room ) {
 		$game = self::game( $room );
-		if ( ! $game->due( $room['s'], self::now_ms() ) ) {
+		if ( ! self::due( $room ) ) {
 			return $room;
 		}
 		if ( ! self::lock( $room['id'] ) ) {
@@ -485,6 +525,10 @@ class GC_Room {
 		$fresh = self::load( $room['code'] );
 		if ( $fresh ) {
 			$room = $fresh;
+			$go   = self::go_at( $room['s'] );
+			if ( $go && self::now_ms() >= $go && is_wp_error( self::start( $room, true ) ) ) {
+				self::save( $room, false ); // Everyone left during the countdown: back to the plain lobby.
+			}
 			for ( $i = 0; $i < 6 && $game->due( $room['s'], self::now_ms() ); $i++ ) {
 				$game->step( $room );
 				self::save( $room, false );
@@ -498,6 +542,11 @@ class GC_Room {
 	public static function view( $room, $me = null, $host = false ) {
 		$game = self::game( $room );
 		$out  = $game->view( $room, self::players( $room ), $me, $host );
+		$go   = self::go_at( $room['s'] );
+		if ( $go ) {
+			$out['go'] = $go;
+			$out['t1'] = $go; // Screens check again right when a phase's t1 passes.
+		}
 		return array_merge(
 			array(
 				'code' => $room['code'],

@@ -140,7 +140,7 @@ const p1 = (await call('POST', `/rooms/${room}/join`, { name: 'Ana' })).j.token;
 const p2 = (await call('POST', `/rooms/${room}/join`, { name: 'Ben' })).j.token;
 let st = (await call('GET', `/rooms/${room}`, null, H)).j;
 ok(st.pack && st.pack.name === 'Sam turns 30' && st.owned === true, 'room shows the pack and that it is saved');
-await call('POST', `/rooms/${room}/host`, { action: 'start' }, H);
+await call('POST', `/rooms/${room}/host`, { action: 'start', now: 1 }, H);
 st = await waitPhase(room, 'q', H);
 ok(qs.some((q) => q.q.replace(/<\/?b>/g, '') === st.q), `round 1 asks a pack question ("${st.q}")`);
 ok(st.cat === 'Sam turns 30' || st.cat === 'Sam trivia', 'its category is the pack name or its own');
@@ -168,7 +168,7 @@ r = await call('POST', '/rooms', { game: 'trivia', mode: 'points', rounds: 10, s
 room = r.j.code;
 const G = { 'X-Party-Host': r.j.host };
 const g1 = (await call('POST', `/rooms/${room}/join`, { name: 'Cy' })).j.token;
-await call('POST', `/rooms/${room}/host`, { action: 'start' }, G);
+await call('POST', `/rooms/${room}/host`, { action: 'start', now: 1 }, G);
 st = await waitPhase(room, 'q', G);
 await call('POST', `/rooms/${room}/action`, { type: 'answer', round: 1, choice: 1 }, { 'X-Party-Token': g1 });
 await waitPhase(room, 'rev', G);
