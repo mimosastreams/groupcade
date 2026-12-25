@@ -87,7 +87,7 @@ class GC_Rest {
 	public static function create( WP_REST_Request $req ) {
 		self::nocache();
 		if ( ! GC_Limits::hit( 'room', GC_Limits::ROOMS_PER_HOUR, HOUR_IN_SECONDS ) ) {
-			return new WP_Error( 'slow', 'You have made a lot of rooms. Try again in a bit.', array( 'status' => 429 ) );
+			return new WP_Error( 'slow', 'You have made a lot of rooms. Try again in a bit.', array( 'status' => GC_Limits::SLOW ) );
 		}
 		$params = $req->get_json_params();
 		if ( ! is_array( $params ) ) {
@@ -225,7 +225,7 @@ class GC_Rest {
 			return new WP_Error( 'name', 'Pick a different name.', array( 'status' => 400 ) );
 		}
 		if ( ! GC_Limits::hit( 'join', GC_Limits::JOINS_PER_10MIN, 600 ) ) {
-			return new WP_Error( 'slow', 'Too many joins from this network. Wait a few minutes.', array( 'status' => 429 ) );
+			return new WP_Error( 'slow', 'Too many joins from this network. Wait a few minutes.', array( 'status' => GC_Limits::SLOW ) );
 		}
 		$res = GC_Room::join( $room, $name, $uid );
 		if ( is_wp_error( $res ) ) {

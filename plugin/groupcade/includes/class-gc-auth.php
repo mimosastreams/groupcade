@@ -138,13 +138,13 @@ class GC_Auth {
 			return true; // App store reviewers type a fixed code from Settings; no email is sent.
 		}
 		if ( ! GC_Limits::hit( 'mail', 10, HOUR_IN_SECONDS ) ) {
-			return new WP_Error( 'slow', 'Too many codes from this network. Try again in a bit.', array( 'status' => 429 ) );
+			return new WP_Error( 'slow', 'Too many codes from this network. Try again in a bit.', array( 'status' => GC_Limits::SLOW ) );
 		}
 		$t    = GC_Accounts::codes();
 		$eh   = self::email_hash( $email );
 		$sent = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE email_hash = %s AND created > %d", $eh, time() - HOUR_IN_SECONDS ) ); // phpcs:ignore
 		if ( $sent >= 5 ) {
-			return new WP_Error( 'slow', 'We\'ve sent a few codes to that address. Check your inbox, or try again in an hour.', array( 'status' => 429 ) );
+			return new WP_Error( 'slow', 'We\'ve sent a few codes to that address. Check your inbox, or try again in an hour.', array( 'status' => GC_Limits::SLOW ) );
 		}
 		$code = str_pad( (string) random_int( 0, 999999 ), 6, '0', STR_PAD_LEFT );
 		$wpdb->delete( $t, array( 'email_hash' => $eh ) ); // phpcs:ignore -- one live code per address.
@@ -190,7 +190,7 @@ class GC_Auth {
 		$code  = preg_replace( '/\D/', '', (string) $code );
 		if ( self::is_reviewer( $email ) ) {
 			if ( ! GC_Limits::hit( 'review', 20, HOUR_IN_SECONDS ) ) {
-				return new WP_Error( 'tries', 'Too many tries. Try again in a bit.', array( 'status' => 429 ) );
+				return new WP_Error( 'tries', 'Too many tries. Try again in a bit.', array( 'status' => GC_Limits::SLOW ) );
 			}
 			if ( 6 !== strlen( $code ) || ! hash_equals( GC_Accounts::opt( 'review_code' ), $code ) ) {
 				return new WP_Error( 'badcode', 'That code isn\'t right. Check the email and try again.', array( 'status' => 400 ) );
@@ -203,7 +203,7 @@ class GC_Auth {
 			return new WP_Error( 'expired', 'That code has expired. Ask for a new one.', array( 'status' => 400 ) );
 		}
 		if ( (int) $row['tries'] >= GC_Accounts::CODE_TRIES ) {
-			return new WP_Error( 'tries', 'Too many tries. Ask for a new code.', array( 'status' => 429 ) );
+			return new WP_Error( 'tries', 'Too many tries. Ask for a new code.', array( 'status' => GC_Limits::SLOW ) );
 		}
 		if ( 6 !== strlen( $code ) || ! hash_equals( (string) $row['code_hash'], GC_Room::hash( 'code:' . $code ) ) ) {
 			$wpdb->query( $wpdb->prepare( "UPDATE $t SET tries = tries + 1 WHERE id = %d", (int) $row['id'] ) ); // phpcs:ignore
