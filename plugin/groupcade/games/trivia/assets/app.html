@@ -38,6 +38,7 @@ body.tv .top{background:var(--paper);border-bottom-color:transparent}
 .brand b{font-family:var(--display);font-weight:800;font-size:22px;display:block;color:var(--text)}
 .brand span{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
 body.tv .brand span{color:var(--gold)}
+@media (max-width:400px){.top{gap:8px;padding:10px 12px}.top .logo{width:38px}.brand b{font-size:19px}.brand span{font-size:11px;letter-spacing:.1em}.top .pill{padding:3px 9px;font-size:13px}.top .pill b{font-size:15px;letter-spacing:.08em}}
 .top .sp{flex:1}
 .pill{display:inline-flex;align-items:center;gap:6px;border:var(--bw) solid var(--ink);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:800;color:var(--ink);background:var(--gold-t);white-space:nowrap}
 .pill b{font-family:var(--display);letter-spacing:.12em;font-size:16px}
@@ -110,6 +111,21 @@ body.tv .readbar{color:var(--gold)}
 .hostview .readbar{font-size:clamp(18px,2vw,30px)}
 .answers.wait .ans{opacity:.55}
 .answers.wait button.ans::after,html.coarse .answers.wait button.ans::after{content:none}
+/* A question on a player's phone: no header, footer or score bar, and fitPhone() sizes the text so the
+   question and all four answers are on screen at once, with no scrolling. */
+body.qfit .top,body.qfit .foot,body.qfit .still,body.qfit .lockcount{display:none}
+body.qfit main{padding:10px 14px;gap:var(--fg,10px)}
+body.qfit .card.qcard{padding:12px 14px;transform:none;box-shadow:3px 3px 0 var(--sh)}
+body.qfit .qcard .q{font-size:var(--fq,22px);line-height:1.2}
+body.qfit .qgap{height:8px!important}
+body.qfit .swipehint{margin:0;text-align:center}
+body.qfit .answers{gap:var(--fg,10px)}
+body.qfit .ans{min-height:var(--fh,64px);font-size:var(--fa,18px);padding:4px 12px 4px 6px;gap:10px}
+body.qfit .ans .L{width:min(42px,calc(var(--fh,64px) - 14px));height:min(42px,calc(var(--fh,64px) - 14px));border-radius:11px}
+html.coarse body.qfit button.ans:not(:disabled)::after{content:"\203A";font-size:26px;padding-left:4px}
+body.qfit.cols .answers{grid-template-columns:1fr 1fr}
+body.qfit.cols .swipehint,body.qfit.cols main>.meta{display:none}
+body.qfit.tight .qcard .cat{display:none}
 .swipehint{text-align:left;font-size:14px;font-weight:800;color:var(--mist);margin:-4px 0 0}
 #talkbtn{position:fixed;right:14px;bottom:calc(var(--bb,0px) + 14px);z-index:11;width:56px;height:56px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--gold);color:var(--ink);font-size:24px;display:none;align-items:center;justify-content:center;box-shadow:3px 3px 0 var(--ink)}
 #talkbtn .ub{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--coral);border:2px solid var(--ink);color:var(--ink);font:800 12px/18px var(--body);padding:0 5px;display:none}
@@ -657,6 +673,7 @@ function talkBtn(){
   var b = el('talkbtn', 'button', '💬<span class="ub"></span>');
   if (!b.dataset.w) { b.dataset.w = 1; b.setAttribute('aria-label', 'Trash talk'); b.addEventListener('click', function(){ openTalk(true); }); }
   var on = S.mode === 'play' && !S.mirror && !!S.token && !!S.st && !talk.open;
+  if (on && coarse && S.st.phase === 'q' && S.st.me && S.st.me.alive && !S.st.me.ans) on = false; // Not on top of the answers while they're swiping.
   b.style.display = on ? 'flex' : 'none';
   var ub = b.querySelector('.ub'); ub.textContent = talk.unread > 9 ? '9+' : talk.unread; ub.style.display = talk.unread ? 'block' : 'none';
 }
@@ -728,6 +745,7 @@ function render(force){
   qLock(S.mode === 'play' && !S.mirror && coarse && st && st.phase === 'q' && st.me && st.me.alive && !st.me.ans);
   appTell();
   tickTimer();
+  fitPhone(st); // After the clock has its number, which adds height.
   if ((S.mode === 'host' || S.mode === 'tv') && st && st.phase === 'lobby') drawQr();
   if (st && st.phase === 'cat') spinReel(st);
 }
@@ -758,6 +776,27 @@ function tvFit(){
   var n = need();
   if (avail > 0 && n > avail) tw.style.zoom = Math.max(.5, avail / n).toFixed(3);
 }
+// Phones: people couldn't see all four answers at once in a browser (long questions, small screens,
+// browser bars), and the answers don't scroll while they wait for a swipe. Step the sizes down until the
+// last answer is on screen. (Dylan, 2026-12-24.)
+var FITS = [[22, 18, 64, 10], [20, 17, 58, 8], [18, 16, 52, 8], [17, 15, 48, 6], [16, 15, 44, 6], [15, 14, 40, 5]]; // Question text, answer text, answer height, gaps.
+function fitPhone(st){
+  var b = document.body, was = b.classList.contains('qfit'), on = !!(coarse && S.mode === 'play' && !S.mirror && st && st.phase === 'q');
+  b.classList.toggle('qfit', on); b.classList.remove('cols', 'tight');
+  if (!on) return;
+  if (!was) window.scrollTo(0, 0);
+  var sH = strip.firstChild ? strip.firstChild.offsetHeight : 0; b.style.paddingBottom = sH + 'px';
+  var all = app.querySelectorAll('.ans'); if (!all.length) return;
+  var vh = Math.min(window.innerHeight, document.documentElement.clientHeight || 1e5) - sH - 6;
+  var fits = function(){ var low = 0; all.forEach(function(a){ low = Math.max(low, a.getBoundingClientRect().bottom + window.scrollY); }); return low <= vh; };
+  var size = function(f){ ['--fq', '--fa', '--fh', '--fg'].forEach(function(k, i){ b.style.setProperty(k, f[i] + 'px'); }); };
+  for (var pass = 0; pass < 3; pass++) {
+    if (pass === 1) b.classList.add('tight'); // Very long: drop the category line...
+    if (pass === 2) b.classList.add('cols');  // ...then two columns (a phone held sideways).
+    for (var i = pass === 1 ? FITS.length - 1 : 0; i < FITS.length; i++) { size(FITS[i]); if (fits()) return; }
+  }
+}
+function refit(){ if (S.st && !S.drag) fitPhone(S.st); }
 // A long question (3+ lines) pushed the bottom row ("2 of 5 got it right", "Fastest right answer…",
 // the locked-in bar) off the TV/OBS screen. Shrink the question text until everything fits, then the
 // answer tiles if it still doesn't. (Dylan, 2026-12-19.)
@@ -778,8 +817,8 @@ function fitQuestion(){
   while (over() > 1 && tf > tmin) { tf = Math.max(tmin, tf * .92); texts.forEach(function(t){ t.style.fontSize = tf + 'px'; }); }
   if (over() > 1) app.style.gap = '1.5vh';
 }
-addEventListener('resize', function(){ tvFit(); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ tvFit(); });
+addEventListener('resize', function(){ tvFit(); refit(); }); // Also browser bars sliding in and out, or the phone turning.
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ tvFit(); refit(); });
 
 function vLoading(){
   if (S.err) return '<div class="card center"><h2>Hmm.</h2><p class="muted">' + esc(S.err) + '</p><button class="btn go" data-act="home">Back</button></div>';
@@ -1119,10 +1158,10 @@ function vPlay(st){
     return head + '<div class="card center" style="padding:36px 16px"><p class="muted" style="margin:0 0 8px;font-weight:700">Category</p><div class="reel" id="reel"></div><p class="muted small" style="margin:14px 0 0">Get ready…</p></div>' + status;
   }
   if (st.phase === 'q') {
-    var lockNote = me.alive ? (me.ans ? '<div class="banner good" style="text-align:center">Locked in ' + L[me.ans - 1] + '. Waiting for the clock…</div>' : '') : '';
-    return head + '<div class="card qcard"><div class="cat">' + esc(st.cat) + '</div><div style="height:10px"></div><div class="q">' + esc(st.q) + '</div><div style="height:14px"></div>' + timerHtml(st) + '</div>' +
-      status + (me.alive && !me.ans ? '<p class="swipehint">' + (coarse ? 'Swipe an answer right to lock it in →' : 'Click an answer to lock it in') + '</p>' : '') + answersHtml(st, { buttons: true, canAnswer: me.alive }) + lockNote +
-      '<p class="muted small center" style="margin:0">' + st.locked + ' of ' + st.alive + ' locked in</p>';
+    var lockNote = me.alive && !coarse ? (me.ans ? '<div class="banner good" style="text-align:center">Locked in ' + L[me.ans - 1] + '. Waiting for the clock…</div>' : '') : '';
+    return head + '<div class="card qcard"><div class="cat">' + esc(st.cat) + '</div><div class="qgap" style="height:10px"></div><div class="q">' + esc(st.q) + '</div><div class="qgap" style="height:14px"></div>' + timerHtml(st) + '</div>' +
+      status + (me.alive && me.ans && coarse ? '<p class="swipehint">Locked in ' + L[me.ans - 1] + '. Waiting for the clock…</p>' : '') + (me.alive && !me.ans ? '<p class="swipehint">' + (coarse ? 'Swipe an answer right to lock it in →' : 'Click an answer to lock it in') + '</p>' : '') + answersHtml(st, { buttons: true, canAnswer: me.alive }) + lockNote +
+      '<p class="muted small center lockcount" style="margin:0">' + st.locked + ' of ' + st.alive + ' locked in</p>';
   }
   if (st.phase === 'rev' && held(st)) return head + '<div class="card"><div class="q" style="font-size:18px">' + esc(st.q) + '</div></div>' + answersHtml(st, { buttons: false, counts: false }) + holdHtml();
   if (st.phase === 'rev') {
