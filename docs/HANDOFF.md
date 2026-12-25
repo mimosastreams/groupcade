@@ -64,6 +64,18 @@
   - The app has native host screens for all three games (`app/src/games/<slug>/`). The host can
     play too right on the host screen: write fakes and vote, or draw on a pad and guess. Shared host
     pieces are in `app/src/games/shared/`. Tests: `plugin/tests/baloney-smoke.mjs` and `scribble-smoke.mjs`.
+- **Game four, Charades (plugin 1.18.0, Dylan 2026-12-25 "Launch the charade game"):** `games/charades/`,
+  page `/charades/`. One player at a time gets a secret prompt on their phone and acts it out; everyone
+  else types guesses. Phases: ready (10 s: the actor can start early or swap twice), show (45, 60 or
+  90 s), srev, and board after each round. A right guess scores 300 to 900 by speed and the actor gets
+  200 for each. Players can choose "I'll just guess". At most 8 actors a round, least-acted first; in
+  stream rooms players only act if they opt in. Needs 2 players (`GC_Game::can_start()`).
+  - Prompts: one list under Groupcade > Charades prompts (option `gc_charades_prompts`, built-in list in
+    `games/charades/data/prompts.txt`), one per line as `category: prompt | other answer; other answer`.
+    Used prompts are remembered for 30 days per host network (transient `gc_cha_used_<ip hash>`).
+  - The prompt only goes to the actor, and to players who already guessed it. The TV and host never get
+    it before the answer shows.
+  - Tests: `plugin/tests/charades-smoke.mjs` and `charades-judge-test.php`.
 - **Picking a game (plugin 1.8.0, Dylan 2026-11-29):** one Host button, then a "Pick a game" screen,
   on both the site and the app. Site: every Host link goes to `/host/` (GC_Home::host_html, built
   from home.html's top bar and footer; its words are on Pages > Home under "Pick a game page"), and

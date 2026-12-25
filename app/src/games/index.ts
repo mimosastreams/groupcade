@@ -30,4 +30,11 @@ export const NATIVE_GAMES: Record<string, AppGame> = {
     path: 'scribble',
     newRoute: '/scribble/new',
   },
+  charades: {
+    slug: 'charades',
+    name: 'Charades',
+    tagline: 'Act out your secret prompt. No talking!',
+    path: 'charades',
+    newRoute: '/charades/new',
+  },
 };

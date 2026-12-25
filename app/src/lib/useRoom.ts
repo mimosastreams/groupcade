@@ -19,7 +19,7 @@ export function useRoom<T extends BaseState & { me?: unknown } = RoomState>(code
   const delay = (s: T | null) => {
     if (!s) return 2000;
     // Faster while players act or a reveal plays out; slow in the lobby and on the results.
-    const base = ({ lobby: 2000, end: 3000, cat: 1000, q: 1000, rev: 1000, write: 1000, vote: 1000, board: 1200, draw: 1500, show: 900, srev: 1200, best: 1000 } as Record<string, number>)[s.phase] ?? 2000;
+    const base = ({ lobby: 2000, end: 3000, cat: 1000, q: 1000, rev: 1000, write: 1000, vote: 1000, board: 1200, draw: 1500, show: 900, srev: 1200, best: 1000, ready: 900 } as Record<string, number>)[s.phase] ?? 2000;
     let left = s.t1 ? s.t1 - (Date.now() + offset.current) : 99999;
     if (s.phase === 'q' || s.phase === 'write' || s.phase === 'vote' || s.phase === 'draw' || s.phase === 'best') left += s.grace;
     return left > 0 && left < base ? Math.max(150, left + 150) : base;

@@ -32,6 +32,7 @@ export default function RootLayout() {
         <Stack.Screen name="trivia/new" />
         <Stack.Screen name="baloney/new" />
         <Stack.Screen name="scribble/new" />
+        <Stack.Screen name="charades/new" />
         <Stack.Screen name="room/[code]" options={{ gestureEnabled: false }} />
         {/* No swipe-back in a game: drawing and sliding answers are swipes, and one near the edge
             used to drop players on the home screen. The on-screen back button still works. */}

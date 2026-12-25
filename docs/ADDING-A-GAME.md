@@ -25,6 +25,7 @@ A folder `plugin/groupcade/games/<slug>/` with:
   - `player_action()`: what a player can send (Trivia: `answer`)
   - `host_action()`: start, settings, next, end, again (the core handles `kick`)
   - The core counts down 10 seconds before it calls `host_action( 'start' )`. The room stays in `lobby` with `go` (ms) set.
+  - `can_start()`: return a WP_Error to refuse Start before that countdown (Charades: needs 2 players)
   - `view()`: the JSON phones, the host and the TV get
   - `client_config()`: settings the web client and the iPhone app need (Trivia: categories, rounds, seconds)
 - `assets/app.html`: the web client. One self-contained page with player, host and TV views.
@@ -55,7 +56,8 @@ screen. To add them:
    `app/src/app/room/[code].tsx`, the view's type in `app/src/lib/api.ts`, and any new phases in the
    poll speeds in `app/src/lib/useRoom.ts`.
 
-A new host screen needs a new App Store build.
+A new host screen that adds no native code can go out with `npm run update`; otherwise it needs a new
+store build.
 
 ## Testing
 

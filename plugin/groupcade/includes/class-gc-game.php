@@ -72,6 +72,15 @@ abstract class GC_Game {
 		return 'lobby' === $s['phase'];
 	}
 
+	/**
+	 * Can the game start with these players? Asked before the countdown, so the host hears why not at once.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function can_start( $room, $rows ) {
+		return true;
+	}
+
 	/** Is a timed phase over? */
 	public function due( $s, $now_ms ) {
 		return false;

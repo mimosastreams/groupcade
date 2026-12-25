@@ -92,8 +92,8 @@ export type Player = {
   gain: number;
 };
 
-/** Every game's phases. Trivia: cat, q, rev. Phony Baloney: cat, write, vote, rev, board. Scribble Squad: draw, show, srev, board, best. */
-export type Phase = 'lobby' | 'cat' | 'q' | 'rev' | 'end' | 'write' | 'vote' | 'board' | 'draw' | 'show' | 'srev' | 'best';
+/** Every game's phases. Trivia: cat, q, rev. Phony Baloney: cat, write, vote, rev, board. Scribble Squad: draw, show, srev, board, best. Charades: ready, show, srev, board. */
+export type Phase = 'lobby' | 'cat' | 'q' | 'rev' | 'end' | 'write' | 'vote' | 'board' | 'draw' | 'show' | 'srev' | 'best' | 'ready';
 
 export type RoomState = {
   code: string;
@@ -198,6 +198,20 @@ export type ScribbleState = BaseState & {
   me?: { name: string; score: number; gain: number; best: number; right: number; drew: number; word?: string; done?: boolean; artist?: boolean; got?: number; bv?: number; own?: number[] };
 };
 
+export type CharadesConfig = { cats: { id: string; name: string }[]; rounds: number[]; secs: number[] };
+
+export type CharadesState = BaseState & {
+  players: PointsPlayer[];
+  only: string[];
+  /** How many players take turns acting (some only guess). */
+  actors: number;
+  /** The turn: k of n this round. word is only sent to the actor and to players who got it, until the answer shows. */
+  cur?: { k: number; n: number; turn: number; actor: string; got: { n: string; p: number }[]; cat?: string; mask?: string; word?: string; next?: string };
+  feed?: ({ n: string; t: string } | { n: string; ok: 1 })[];
+  awards?: { k: 'star' | 'eye'; name: string; n: number }[];
+  me?: { name: string; score: number; gain: number; right: number; acted: number; act: boolean; actor?: boolean; got?: number; swaps?: number };
+};
+
 // ------------------------------------------------------------------ calls
 
 // ------------------------------------------------------------------ accounts
@@ -286,7 +300,7 @@ export const api = {
   answer: (code: string, token: string, round: number, choice: number) =>
     call<{ ok: boolean }>('POST', `/rooms/${code}/action`, { type: 'answer', round, choice }, { 'X-Party-Token': token }),
 
-  /** Any other player action (Phony Baloney: fake, vote, lol. Scribble Squad: draw, guess, best). */
+  /** Any other player action (Phony Baloney: fake, vote, lol. Scribble Squad: draw, guess, best. Charades: role, go, swap, guess). */
   play: (code: string, token: string, type: string, payload: object) =>
     call<{ ok: boolean }>('POST', `/rooms/${code}/action`, { type, ...payload }, { 'X-Party-Token': token }),
 

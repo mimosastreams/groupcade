@@ -7,11 +7,12 @@ import { ActivityIndicator, BackHandler, View } from 'react-native';
 import { setTvRoomUrl } from '../../../modules/groupcade-tv';
 import { setCastRoom } from '../../lib/cast';
 import { BaloneyHost } from '../../games/baloney/Host';
+import { CharadesHost } from '../../games/charades/Host';
 import { NATIVE_GAMES } from '../../games';
 import { ScribbleHost } from '../../games/scribble/Host';
 import { TriviaHost } from '../../games/trivia/Host';
 import { dialog } from '../../ui/Dialog';
-import { api, links, type BaloneyState, type BaseState, type RoomState, type ScribbleState } from '../../lib/api';
+import { api, links, type BaloneyState, type BaseState, type CharadesState, type RoomState, type ScribbleState } from '../../lib/api';
 import { store, type SavedRoom } from '../../lib/store';
 import { useRoom } from '../../lib/useRoom';
 import { closeRoom } from '../../lib/closeRoom';
@@ -149,6 +150,8 @@ export default function Room() {
         <BaloneyHost st={st as unknown as BaloneyState} {...common} />
       ) : game === 'scribble' ? (
         <ScribbleHost st={st as unknown as ScribbleState} {...common} />
+      ) : game === 'charades' ? (
+        <CharadesHost st={st as unknown as CharadesState} {...common} />
       ) : (
         <TriviaHost st={st as unknown as RoomState} {...common} />
       )}
@@ -161,7 +164,7 @@ export default function Room() {
       <NamePrompt
         open={askName !== null}
         title="Play too"
-        message={game === 'scribble' ? 'Your name on the scoreboard. You draw and guess right here on the host screen, like everyone else.' : game === 'baloney' ? 'Your name on the scoreboard. You write fakes and vote right here on the host screen, like everyone else.' : 'Your name on the scoreboard. You answer right here on the host screen, like everyone else.'}
+        message={game === 'charades' ? 'Your name on the scoreboard. You act and guess right here on the host screen, like everyone else.' : game === 'scribble' ? 'Your name on the scoreboard. You draw and guess right here on the host screen, like everyone else.' : game === 'baloney' ? 'Your name on the scoreboard. You write fakes and vote right here on the host screen, like everyone else.' : 'Your name on the scoreboard. You answer right here on the host screen, like everyone else.'}
         initial={askName || ''}
         onCancel={() => setAskName(null)}
         onSubmit={joinAs}
