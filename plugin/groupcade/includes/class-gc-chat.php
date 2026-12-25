@@ -40,7 +40,7 @@ class GC_Chat {
 		}
 		$key = 'gc_chat_' . (int) $me['id'];
 		if ( get_transient( $key ) ) {
-			return new WP_Error( 'slow', 'Easy there. One message every couple of seconds.', array( 'status' => 429 ) );
+			return new WP_Error( 'slow', 'Easy there. One message every couple of seconds.', array( 'status' => GC_Limits::SLOW ) );
 		}
 		set_transient( $key, 1, 2 );
 		$wpdb->insert( // phpcs:ignore

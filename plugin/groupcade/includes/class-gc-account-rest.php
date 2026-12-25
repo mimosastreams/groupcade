@@ -107,7 +107,7 @@ class GC_Account_Rest {
 
 	public static function apple( WP_REST_Request $req ) {
 		if ( ! GC_Limits::hit( 'signin', 30, HOUR_IN_SECONDS ) ) {
-			return new WP_Error( 'slow', 'Too many sign-ins from this network. Try again in a bit.', array( 'status' => 429 ) );
+			return new WP_Error( 'slow', 'Too many sign-ins from this network. Try again in a bit.', array( 'status' => GC_Limits::SLOW ) );
 		}
 		$res = GC_Auth::apple( (string) $req->get_param( 'id_token' ), (string) $req->get_param( 'code' ), (string) $req->get_param( 'nonce' ) );
 		if ( is_wp_error( $res ) ) {
@@ -120,7 +120,7 @@ class GC_Account_Rest {
 
 	public static function google( WP_REST_Request $req ) {
 		if ( ! GC_Limits::hit( 'signin', 30, HOUR_IN_SECONDS ) ) {
-			return new WP_Error( 'slow', 'Too many sign-ins from this network. Try again in a bit.', array( 'status' => 429 ) );
+			return new WP_Error( 'slow', 'Too many sign-ins from this network. Try again in a bit.', array( 'status' => GC_Limits::SLOW ) );
 		}
 		$res = GC_Auth::google( (string) $req->get_param( 'id_token' ) );
 		if ( is_wp_error( $res ) ) {

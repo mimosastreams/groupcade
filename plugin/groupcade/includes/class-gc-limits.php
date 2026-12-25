@@ -9,7 +9,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class GC_Limits {
 
-	const ROOMS_PER_HOUR   = 10;  // New rooms per IP per hour.
+	/**
+	 * The status for "slow down" errors. Not 429: the host (Pressable) swaps the body of a 429 for its own
+	 * page, so people saw "Error 429" instead of our message.
+	 */
+	const SLOW = 400;
+
+	const ROOMS_PER_HOUR   = 40;  // New rooms per IP per hour. A game night makes a room for every new game (Dylan hit 10, 2026-12-24).
 	const JOINS_PER_10MIN  = 80;  // Joins per IP per 10 min (a whole party can share one Wi-Fi IP).
 	const ACTIVE_ROOMS_MAX = 300; // Rooms in use at once, site wide (touched in the last ACTIVE_WINDOW).
 	const ACTIVE_WINDOW    = 900; // Seconds. A room nobody has touched for 15 min doesn't count, though it stays open for 2 h.
@@ -32,14 +38,21 @@ class GC_Limits {
 		return substr( hash_hmac( 'sha256', self::ip(), wp_salt( 'auth' ) ), 0, 16 );
 	}
 
-	/** Count one hit; false when over the limit. */
+	/**
+	 * Count one hit; false when over the limit. The window starts at the first hit and isn't restarted by
+	 * later ones, so a steady pace under the limit never adds up to a block.
+	 */
 	public static function hit( $kind, $max, $window ) {
-		$key = 'gc_rl_' . $kind . '_' . self::ip_hash();
-		$n   = (int) get_transient( $key );
-		if ( $n >= $max ) {
+		$key = 'gc_rate_' . $kind . '_' . self::ip_hash();
+		$now = time();
+		$w   = get_transient( $key ); // [ hits, when the window ends ].
+		if ( ! is_array( $w ) || (int) $w[1] <= $now ) {
+			$w = array( 0, $now + $window );
+		}
+		if ( (int) $w[0] >= $max ) {
 			return false;
 		}
-		set_transient( $key, $n + 1, $window );
+		set_transient( $key, array( (int) $w[0] + 1, (int) $w[1] ), max( 1, (int) $w[1] - $now ) );
 		return true;
 	}
 
