@@ -5,10 +5,10 @@ import { Stepper } from '../../ui/Settings';
 
 export type ScribbleSettings = { rounds: number; secs: number };
 
-export const SCRIBBLE_DEFAULTS: ScribbleSettings = { rounds: 2, secs: 75 };
+export const SCRIBBLE_DEFAULTS: ScribbleSettings = { rounds: 3, secs: 75 };
 
 export function ScribbleSettingsForm({ value, onChange, cfg }: { value: ScribbleSettings; onChange: (next: Partial<ScribbleSettings>) => void; cfg: Pick<ScribbleConfig, 'rounds' | 'secs'> }) {
-  const rounds = cfg.rounds.length ? cfg.rounds : [1, 2, 3];
+  const rounds = cfg.rounds.length ? cfg.rounds : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const secs = cfg.secs.length ? cfg.secs : [60, 75, 90];
   return (
     <View style={{ flexDirection: 'row', gap: 12 }}>

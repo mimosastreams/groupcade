@@ -31,7 +31,7 @@ const FALLBACK: Pick<ScribbleConfig, 'colors' | 'widths' | 'maxPoints' | 'rounds
   colors: ['#1B1F3B', '#FF6B4A', '#FFC93C', '#3DD68C', '#5BB8F5', '#FF7FB6', '#8C7CFF', '#8B5A2B', '#FFFFFF'],
   widths: [4, 10, 20, 40],
   maxPoints: 12000,
-  rounds: [1, 2, 3],
+  rounds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
   secs: [60, 75, 90],
 };
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -292,7 +292,7 @@ function ShowStep({ st, me, send }: { st: ScribbleState; me: ScribbleState['me']
           <Mask mask={cur.mask} />
         )}
         <Text style={{ fontFamily: F.bold, fontSize: 14, color: C.mist }}>
-          {cur.got.length ? `Got it: ${cur.got.map((g) => g.n).join(', ')}` : reveal ? 'Nobody got it' : 'Nobody has it yet'}
+          {cur.got.length ? `Got it: ${cur.got.map((g) => g.n).join(', ')}` : reveal ? `Nobody got it${cur.lost ? ` · ${cur.artist} −${fmt(cur.lost)}` : ''}` : 'Nobody has it yet'}
         </Text>
       </Card>
       {me && !reveal ? (
@@ -306,6 +306,13 @@ function ShowStep({ st, me, send }: { st: ScribbleState; me: ScribbleState['me']
             {note ? <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.accent }}>{note}</Text> : null}
             <Button kind="go" title="Guess" busy={sending} disabled={!text.trim()} onPress={guess} />
           </Card>
+        )
+      ) : null}
+      {me && me.artist && reveal ? (
+        cur.got.length ? (
+          <Banner tone="good">{`${cur.got.length} got your drawing! +${fmt(200 * cur.got.length)}`}</Banner>
+        ) : (
+          <Banner>{`Nobody got yours this time.${cur.lost ? ` −${fmt(cur.lost)}` : ''}`}</Banner>
         )
       ) : null}
       {feed.length && !reveal ? (

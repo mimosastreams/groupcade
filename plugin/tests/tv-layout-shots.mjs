@@ -2,6 +2,7 @@
 // screen sizes, flags anything cut off, under the join corner, or a wrapped join link, and saves screenshots.
 //   node plugin/tests/tv-layout-shots.mjs plugin/groupcade /tmp/shots
 // PHASES=best with GAMES=scribble shows Best in show voting (N sketches).
+// PHASES=srev with GAMES=scribble shows the answer nobody guessed.
 // PHASES=q,rev with GAMES=trivia shows a question (QLEN=long|short).
 // LONGNAMES=1 uses 16-character names (the join limit).
 // Env: TMODE=survival (trivia last-one-standing), GAMES=scribble,trivia,baloney SIZES=1920x1080,1280x720 PHASES=end,lobby N=5 (players) LOOK=clear
@@ -46,6 +47,10 @@ function state(game, n, lb, phase){
     const words = ['party hat', 'sleepy cat', 'volcano', 'pizza', 'robot', 'banana', 'ghost'];
     Object.assign(st, { phase: 'best', round: 3, t0: Date.now() - 3000, t1: Date.now() + 30000, locked: 1, alive: n,
       gallery: players.map((p, i) => ({ artist: p.name, word: words[i], sketch: sketch() })) });
+  }
+  if (phase === 'srev' && game === 'scribble') { // The answer after a sketch nobody guessed: the artist loses points.
+    Object.assign(st, { phase: 'srev', round: 1, t0: Date.now(), t1: Date.now() + 30000, alive: n, feed: [],
+      cur: { k: 0, n: 5, artist: names[0], sketch: sketch(), mask: '____', word: 'a horse in high heels', got: [], lost: 200 } });
   }
   if (lb && phase !== 'lobby') st.lb = { period: 'stream', top: players.slice(0, 5).map((p, i) => ({ name: p.name, wins: 5 - i, games: 7 })) };
   return st;

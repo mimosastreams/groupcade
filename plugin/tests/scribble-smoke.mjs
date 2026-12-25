@@ -89,13 +89,21 @@ st = await waitPhase(code, 'srev', H, 4000);
 ok(st.cur.word === word && st.cur.got.length === 2, 'everyone got it: straight to the answer');
 const art = st.players.find((p) => p.name === names[artist]);
 ok(art.score === 400, `the artist scored 2 × 200 (${art.score})`);
-// Skip through the other two sketches.
+// Skip through the other two sketches. The host cutting one short right away costs the artist nothing;
+// with SLOW=1, the second one gets half its time and nobody guesses it, so its artist loses 200.
+const slow = process.env.SLOW === '1';
+let lostBy = '';
 for (let k = 1; k < 3; k++) {
   await call('POST', `/rooms/${code}/host`, { action: 'next' }, H);
   st = await waitPhase(code, 'show', H, 4000);
   ok(st.cur.k === k, `sketch ${k + 1} of 3`);
+  const before = st.players.find((p) => p.name === st.cur.artist).score;
+  if (slow && k === 1) await sleep(23500);
   await call('POST', `/rooms/${code}/host`, { action: 'next' }, H);
-  await waitPhase(code, 'srev', H, 4000);
+  st = await waitPhase(code, 'srev', H, 4000);
+  const after = st.players.find((p) => p.name === st.cur.artist).score;
+  const want = slow && k === 1 ? Math.min(200, before) : 0;
+  ok(st.cur.lost === want && after === before - want, `${st.cur.artist}: nobody guessed it, ${before} to ${after}`);
 }
 await call('POST', `/rooms/${code}/host`, { action: 'next' }, H);
 st = await waitPhase(code, 'best', P[0], 4000);
@@ -113,6 +121,11 @@ ok(st.gallery.length >= 1 && st.gallery[0].artist === 'Ben' && st.gallery[0].v =
 ok(st.winners.length >= 1, `winner: ${st.winners.join(', ')}`);
 await call('POST', `/rooms/${code}/host`, { action: 'again' }, H);
 ok((await state(code, H)).phase === 'lobby', 'play again goes back to the lobby');
+
+const def = await call('POST', '/rooms', { game: 'scribble' });
+const ten = await call('POST', '/rooms', { game: 'scribble', rounds: 10 });
+ok((await state(def.j.code)).rounds === 3, 'a new room starts with 3 rounds');
+ok((await state(ten.j.code)).rounds === 10, 'up to 10 rounds');
 
 console.log(failures ? `\n${failures} FAILED` : '\nall ok');
 process.exit(failures ? 1 : 0);

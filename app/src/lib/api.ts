@@ -189,7 +189,7 @@ export type Stroke = { c: string; w: number; p: string };
 export type ScribbleState = BaseState & {
   players: PointsPlayer[];
   drawers?: number;
-  cur?: { k: number; n: number; artist: string; sketch: Stroke[]; mask: string; got: { n: string; p: number }[]; word?: string };
+  cur?: { k: number; n: number; artist: string; sketch: Stroke[]; mask: string; got: { n: string; p: number }[]; word?: string; lost?: number };
   feed?: ({ n: string; t: string } | { n: string; ok: 1 })[];
   gallery?: { artist: string; word: string; sketch: Stroke[]; v: number }[];
   awards?: { k: 'eye'; name: string; n: number }[];

@@ -949,7 +949,7 @@ function drawQr(){
 }
 
 // ================================================================ Scribble Squad
-var ROUNDS = CFG.rounds || [1, 2, 3];
+var ROUNDS = CFG.rounds || [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 var SECS = CFG.secs || [60, 75, 90];
 var COLORS = CFG.colors || ['#1B1F3B'];
 var WIDTHS = CFG.widths || [4, 10, 20, 40];
@@ -1110,8 +1110,8 @@ setInterval(function(){
 
 // ---------------------------------------------------------------- settings and account
 function homeSet(){
-  var r = +(sget(key('rounds')) || 2), s = +(sget(key('secs')) || 75);
-  if (ROUNDS.indexOf(r) < 0) r = 2;
+  var r = +(sget(key('rounds')) || 3), s = +(sget(key('secs')) || 75);
+  if (ROUNDS.indexOf(r) < 0) r = 3;
   if (SECS.indexOf(s) < 0) s = 75;
   return { rounds: r, secs: s };
 }
@@ -1171,7 +1171,7 @@ function scoreboard(st, n, meName){
   var showGain = st.phase === 'srev';
   return '<ol class="stand">' + ps.slice(0, n).map(function(p){
     var r = 1; ps.forEach(function(q){ if (q.score > p.score) r++; });
-    return '<li class="' + (r === 1 && p.score > 0 ? 'w' : '') + '"><span class="r">' + r + '</span>' + buddySvg(idxOf(st, p.name)) + '<span' + (p.name === meName ? ' style="color:var(--accent)"' : '') + '>' + pn(p) + '</span><span class="s">' + (p.gain && showGain ? '<span style="color:#12784A">+' + num(p.gain) + '</span> · ' : '') + '<b style="color:var(--ink)">' + num(p.score) + '</b></span></li>';
+    return '<li class="' + (r === 1 && p.score > 0 ? 'w' : '') + '"><span class="r">' + r + '</span>' + buddySvg(idxOf(st, p.name)) + '<span' + (p.name === meName ? ' style="color:var(--accent)"' : '') + '>' + pn(p) + '</span><span class="s">' + (p.gain && showGain ? '<span style="color:#12784A">+' + num(p.gain) + '</span> · ' : showGain && st.cur && st.cur.lost && p.name === st.cur.artist ? '<span style="color:#B3261E">−' + num(st.cur.lost) + '</span> · ' : '') + '<b style="color:var(--ink)">' + num(p.score) + '</b></span></li>';
   }).join('') + '</ol>';
 }
 function feedHtml(st){
@@ -1247,7 +1247,7 @@ function vHome(){
   '<div class="card"><h2 style="font-size:17px">How it works</h2>' + rulesHtml() + '</div>';
 }
 function rulesHtml(){
-  return '<ul class="rules"><li>Everyone gets a secret prompt to draw on their phone.</li><li>The TV replays each sketch. Type your guesses fast: up to 900 points for a right guess, more the quicker you are.</li><li>Artists get +200 for everyone who guesses their sketch.</li><li>First letters show halfway through. Close guesses get a "So close!"</li><li>At the end, vote for Best in show. It wins +500.</li></ul>';
+  return '<ul class="rules"><li>Everyone gets a secret prompt to draw on their phone.</li><li>The TV replays each sketch. Type your guesses fast: up to 900 points for a right guess, more the quicker you are.</li><li>Artists get +200 for everyone who guesses their sketch, and lose 200 if nobody does.</li><li>First letters show halfway through. Close guesses get a "So close!"</li><li>At the end, vote for Best in show. It wins +500.</li></ul>';
 }
 function settingsHtml(o, where){
   var pre = where === 'home' ? 'data-hs' : 'data-rs';
@@ -1338,7 +1338,7 @@ function vTv(st){
   if (st.phase === 'show' || st.phase === 'srev') {
     var rev = st.phase === 'srev';
     var side = rev
-      ? '<div class="lab">It was</div><div class="bigword">' + esc(st.cur.word) + '</div><div class="by">Drawn by ' + esc(st.cur.artist) + (st.cur.got.length ? ' · +' + num(200 * st.cur.got.length) : '') + '</div>' +
+      ? '<div class="lab">It was</div><div class="bigword">' + esc(st.cur.word) + '</div><div class="by">Drawn by ' + esc(st.cur.artist) + (st.cur.got.length ? ' · +' + num(200 * st.cur.got.length) : st.cur.lost ? ' · −' + num(st.cur.lost) : '') + '</div>' +
         (st.cur.got.length ? '<div class="lab">Got it</div>' + gotHtml(st, true) : '<div class="lab">Nobody got this one!</div>')
       : '<div class="by">Drawn by ' + esc(st.cur.artist) + '</div><div class="mask" id="mask">' + esc(st.cur.mask) + '</div>' + gotHtml(st) + '<div class="feed" id="feed">' + feedHtml(st) + '</div>';
     return bar + '<div class="tvshow"><div class="canvasbox">' + skCanvas('cur', st.cur.sketch, rev ? 0 : st.t0) + '</div><div class="side">' + side + '</div></div>';
@@ -1392,7 +1392,7 @@ function vPlay(st){
   }
   if (st.phase === 'srev') {
     var cv = st.cur;
-    var ban = me.artist ? '<div class="banner ' + (cv.got.length ? 'good' : 'info') + ' pop">' + (cv.got.length ? cv.got.length + ' got your drawing! +' + num(200 * cv.got.length) : 'Nobody got yours this time.') + '</div>'
+    var ban = me.artist ? '<div class="banner ' + (cv.got.length ? 'good' : cv.lost ? 'bad' : 'info') + ' pop">' + (cv.got.length ? cv.got.length + ' got your drawing! +' + num(200 * cv.got.length) : 'Nobody got yours this time.' + (cv.lost ? ' −' + num(cv.lost) : '')) + '</div>'
       : me.got ? '<div class="banner good pop">You got it! +' + num(me.got) + '</div>' : '<div class="banner bad pop">Missed this one.</div>';
     return head + ban + '<div class="card center"><p class="muted small" style="margin:0">It was</p><div class="bigword">' + esc(cv.word) + '</div><p class="muted small" style="margin:6px 0 0">Drawn by ' + esc(cv.artist) + '</p></div>' +
       '<div class="card" style="padding:10px">' + skCanvas('cur', cv.sketch) + '</div>' + (cv.got.length ? gotHtml(st, true) : '');

@@ -7,7 +7,7 @@
  * board (scores) -> draw (next round) ... After the last round: best (vote for Best in show) -> end.
  *
  * Points: a right guess scores 300 plus up to 600 for speed. The artist gets +200 for each player who
- * gets it. Best in show (most votes at the end) gets +500.
+ * gets it, and loses 200 (never below 0) when nobody does. Best in show (most votes at the end) gets +500.
  *
  * Sketches are kept in transients (gc_sk_<room>_<round>_<player>), not in the room state or the
  * players table, so a poll only reads the one sketch it shows. Per-player extras in the players
@@ -22,11 +22,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 class GC_Scribble extends GC_Game {
 
 	const SHOW_MS    = 45000;
+	const MISS_PTS    = 200;   // What the artist loses when nobody guesses the sketch (each right guess earns them 200).
 	const SREV_MS    = 6500;
 	const BOARD_MS   = 7000;
 	const BEST_MS    = 25000;
 	const GRACE_MS   = 2500;  // Sketches sent right as the clock hits 0 still count.
-	const ROUND_SET  = array( 1, 2, 3 );
+	const ROUND_SET  = array( 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ); // Up to 10, and 3 to start with (Dylan, 2026-12-24).
 	const SECS_SET   = array( 60, 75, 90 );
 	const PER_ROUND  = 8;     // Big rooms: at most this many sketches are shown each round.
 	const MAX_POINTS = 12000; // Server safety cap only: more than anyone can draw in 90 s. Players have no ink limit (Dylan, 2026-12-24).
@@ -80,7 +81,7 @@ class GC_Scribble extends GC_Game {
 		$s = array(
 			'phase'  => 'lobby',
 			'round'  => 0,
-			'rounds' => 2,
+			'rounds' => 3,
 			'secs'   => 75,
 			'used'   => array(),
 			't0'     => GC_Room::now_ms(),
@@ -160,13 +161,13 @@ class GC_Scribble extends GC_Game {
 		return $out;
 	}
 
-	/** Lowercase letters and digits, no leading a/an/the, a trailing s dropped. For comparing guesses. */
+	/** Lowercase letters and digits, no a/an/the, a trailing s dropped ("cat in box" matches "a cat in a box"). For comparing guesses. */
 	public static function norm( $t ) {
 		$t = remove_accents( mb_strtolower( (string) $t ) );
 		$t = str_replace( '&', ' and ', $t );
 		$t = preg_replace( '/[^a-z0-9 ]+/', ' ', $t );
 		$t = trim( preg_replace( '/\s+/', ' ', $t ) );
-		$t = preg_replace( '/^(a|an|the|some) /', '', $t );
+		$t = preg_replace( '/(?<!\S)(a|an|the|some) (?=\S)/', '', $t );
 		$t = preg_replace( '/(?<=[a-z]{3})s\b/', '', $t );
 		return str_replace( ' ', '', $t );
 	}
@@ -400,7 +401,8 @@ class GC_Scribble extends GC_Game {
 		if ( ! $bank ) {
 			$bank = array( array( 'a cat', array() ), array( 'a house', array() ), array( 'a tree', array() ) );
 		}
-		$used = array_flip( (array) $s['used'] );
+		$net  = self::recent( $room );
+		$used = array_flip( (array) $s['used'] ) + array_flip( $net );
 		$free = array();
 		foreach ( $bank as $i => $b ) {
 			if ( ! isset( $used[ mb_strtolower( $b[0] ) ] ) ) {
@@ -414,6 +416,7 @@ class GC_Scribble extends GC_Game {
 				$free = array_keys( $bank ); // Used them all: start over.
 				shuffle( $free );
 				$s['used'] = array();
+				$net       = array();
 			}
 			$b     = $bank[ array_pop( $free ) ];
 			$d     = self::data( $row );
@@ -422,7 +425,9 @@ class GC_Scribble extends GC_Game {
 			self::set_data( $row['id'], $d );
 			$asg[ (int) $row['id'] ] = array( $b[0], $b[1] );
 			$s['used'][]             = mb_strtolower( $b[0] );
+			$net[]                   = mb_strtolower( $b[0] );
 		}
+		self::remember( $room, $net, count( $bank ) );
 		$s['used']  = array_slice( (array) $s['used'], -400 );
 		$s['asg']   = $asg;
 		$s['queue'] = array();
@@ -432,6 +437,22 @@ class GC_Scribble extends GC_Game {
 		$s['phase'] = 'draw';
 		$s['t0']    = $at;
 		$s['t1']    = $at + (int) $s['secs'] * 1000;
+	}
+
+	/** Prompts lately drawn in any room made on this host's network, so a new room doesn't bring them back. */
+	private static function recent( $room ) {
+		$v = empty( $room['ip_hash'] ) ? false : get_transient( 'gc_scr_used_' . $room['ip_hash'] );
+		return is_array( $v ) ? $v : array();
+	}
+
+	/** Keeps the latest prompts, up to three quarters of the list, so there are always fresh ones to pick. */
+	private static function remember( $room, $words, $bank ) {
+		if ( empty( $room['ip_hash'] ) ) {
+			return;
+		}
+		$words = array_reverse( array_values( array_unique( array_reverse( $words ) ) ) );
+		$words = array_slice( $words, -max( 1, (int) floor( $bank * 0.75 ) ) );
+		set_transient( 'gc_scr_used_' . $room['ip_hash'], $words, 30 * DAY_IN_SECONDS );
 	}
 
 	/** Drawing time is over: line up the sketches that came in (up to 8, in a random order). */
@@ -468,11 +489,25 @@ class GC_Scribble extends GC_Game {
 		$wpdb->query( $wpdb->prepare( 'UPDATE ' . GC_DB::players() . ' SET gain = 0 WHERE room_id = %d', (int) $room['id'] ) ); // phpcs:ignore
 	}
 
+	/**
+	 * Guessing is over. If nobody got it, the artist loses points (Dylan, 2026-12-24), never below 0. Not
+	 * when the host cut the guessing short before halfway, since the room didn't get a fair look.
+	 */
 	private function to_srev( &$room ) {
-		$s          = &$room['s'];
-		$q          = $s['queue'][ (int) $s['k'] ];
+		global $wpdb;
+		$s         = &$room['s'];
+		$q         = $s['queue'][ (int) $s['k'] ];
+		$s['lost'] = 0;
+		if ( ! $s['got'] && (int) $s['t1'] - (int) $s['t0'] >= self::SHOW_MS / 2 ) {
+			$p         = GC_DB::players();
+			$score     = (int) $wpdb->get_var( $wpdb->prepare( "SELECT score FROM $p WHERE id = %d AND room_id = %d", (int) $q['id'], (int) $room['id'] ) ); // phpcs:ignore
+			$s['lost'] = min( self::MISS_PTS, $score );
+			if ( $s['lost'] ) {
+				$wpdb->query( $wpdb->prepare( "UPDATE $p SET score = score - %d WHERE id = %d AND score >= %d", $s['lost'], (int) $q['id'], $s['lost'] ) ); // phpcs:ignore
+			}
+		}
 		$s['shown'][] = array( 'r' => (int) $s['round'], 'id' => (int) $q['id'], 'n' => $q['n'], 'w' => $q['w'], 'g' => count( (array) $s['got'] ) );
-		$s['shown'] = array_slice( $s['shown'], -40 );
+		$s['shown'] = array_slice( $s['shown'], -80 );
 		$s['phase'] = 'srev';
 		$s['t0']    = GC_Room::now_ms();
 		$s['t1']    = $s['t0'] + self::SREV_MS;
@@ -870,6 +905,7 @@ class GC_Scribble extends GC_Game {
 			$out['feed'] = array_values( array_slice( (array) $s['feed'], -12 ) );
 			if ( 'srev' === $phase ) {
 				$out['cur']['word'] = $cur['w'];
+				$out['cur']['lost'] = (int) ( $s['lost'] ?? 0 ); // Points the artist lost because nobody got it.
 			}
 		}
 		if ( 'best' === $phase || 'end' === $phase ) {
