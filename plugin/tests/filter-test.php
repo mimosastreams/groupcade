@@ -10,7 +10,7 @@ $bad=0;
 foreach($block as $t) if(!GC_Filter::blocked($t)){echo "MISSED: $t\n";$bad++;}
 foreach($allow as $t) if(GC_Filter::blocked($t)){echo "WRONGLY BLOCKED: $t\n";$bad++;}
 // Every Scribble Squad answer, and every Phony Baloney prompt, must be allowed (2026-12-24: "a king" was refused).
-foreach(['scribble','baloney'] as $g) foreach(file(__DIR__."/../groupcade/games/$g/data/prompts.txt") as $l) {
+foreach(['scribble','baloney','charades'] as $g) foreach(file(__DIR__."/../groupcade/games/$g/data/prompts.txt") as $l) {
   if(trim($l)===''||trim($l)[0]==='#') continue;
   foreach(preg_split('/[|;]/',$l) as $w){ $w=trim($w); foreach([$w,preg_replace('/^(a|an|the) /i','',$w)] as $x) if(GC_Filter::blocked($x)){echo "WRONGLY BLOCKED ($g): $x\n";$bad++;} }
 }

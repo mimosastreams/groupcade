@@ -1,4 +1,4 @@
-// The 10 second countdown before a game, against a running site, in all three games.
+// The 10 second countdown before a game, against a running site, in every game.
 //   node plugin/tests/countdown-smoke.mjs http://127.0.0.1:8899 [shots dir]
 import { createRequire } from 'module'; import { execSync } from 'child_process';
 const site = (process.argv[2] || 'http://127.0.0.1:8899').replace(/\/$/, ''), OUT = process.argv[3];
@@ -11,13 +11,17 @@ async function call(method, path, body, headers = {}) {
   const r = await fetch(base + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
   return { status: r.status, j: await r.json().catch(() => ({})) };
 }
-const first = { trivia: 'cat', baloney: 'cat', scribble: 'draw' };
+const first = { trivia: 'cat', baloney: 'cat', scribble: 'draw', charades: 'ready' };
 async function run(game) {
   const made = await call('POST', '/rooms', { game }); const code = made.j.code, H = { 'X-Party-Host': made.j.host };
   const host = (action, extra = {}) => call('POST', `/rooms/${code}/host`, { action, ...extra }, H);
   const st = () => call('GET', `/rooms/${code}`).then((r) => r.j);
   ok((await host('start')).status === 409 && !(await st()).go, `${game}: no countdown in an empty room`);
   const P = { 'X-Party-Token': (await call('POST', `/rooms/${code}/join`, { name: 'Ana' })).j.token };
+  if (game === 'charades') {
+    ok((await host('start')).status === 409 && !(await st()).go, `${game}: no countdown with one player`);
+    await call('POST', `/rooms/${code}/join`, { name: 'Cal' });
+  }
   let s = (await host('start')).j;
   ok(s.phase === 'lobby' && s.go - s.now > 9000 && s.go - s.now <= 10000 && s.t1 === s.go, `${game}: Start counts down from 10`);
   await host('hold'); s = await st();

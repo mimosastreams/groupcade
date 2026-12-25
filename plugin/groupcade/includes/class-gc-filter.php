@@ -2,7 +2,7 @@
 /**
  * What players can't type: slurs and hate speech. Swearing is fine (Dylan, 2026-12-01).
  *
- * Used for player names, chat, Phony Baloney fakes and Scribble Squad guesses. Text that hits the
+ * Used for player names, chat, Phony Baloney fakes and Scribble Squad and Charades guesses. Text that hits the
  * list is refused (the player is asked for something else); nothing is starred out.
  *
  * Two lists, checked after folding case, accents and look-alike digits (n1gg3r -> nigger):

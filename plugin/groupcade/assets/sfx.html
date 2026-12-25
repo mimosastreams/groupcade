@@ -94,7 +94,8 @@ function phaseIn(st, prev){
   if (ph === 'q') { X.play('question'); return; }
   if (ph === 'write' || ph === 'draw') { X.play('go'); return; }
   if (ph === 'vote' || ph === 'best') { X.play('question'); return; }
-  if (ph === 'show') { X.play('whoosh'); X.play('land', 0.3); return; }
+  if (ph === 'ready' || (ph === 'show' && g !== 'charades')) { X.play('whoosh'); X.play('land', 0.3); return; }
+  if (ph === 'show') { X.play('go'); return; }
   if (ph === 'srev') { X.play('reveal'); return; }
   if (ph === 'board') { X.play('tally'); return; }
   if (ph === 'rev' && g === 'baloney') { X.rollStart(); X.rollStop(X.now() + 1.3); return; }
@@ -163,7 +164,7 @@ function tick(){
   if (st.phase === 'lobby' && P.players >= 0 && st.players.length > P.players) X.play('join');
   // Someone locked in.
   if (TIMED[st.phase] && st.locked > P.locked && P.locked >= 0 && P.phase === st.phase) X.play('lock');
-  // Scribble: someone guessed it.
+  // Scribble Squad and Charades: someone guessed it.
   var got = st.cur && st.cur.got ? st.cur.got.length : 0;
   if (st.phase === 'show' && got > P.got && P.got >= 0) X.play('bling');
   remember(st);
@@ -180,6 +181,13 @@ function tick(){
     var n = Math.ceil((st.go - t) / 1000);
     if (n > 0 && n <= 10 && n !== P.sec) { if (n <= 3) X.play('count', 0, n); else X.play('tick', 0, n % 2, n <= 5); }
     P.sec = n;
+  }
+
+  // Charades: ten seconds for the next actor to read their prompt.
+  if (st.phase === 'ready' && st.t1) {
+    var w = Math.ceil((st.t1 - t) / 1000);
+    if (w > 0 && w < 10 && w !== P.sec) { if (w <= 3) X.play('count', 0, w); else X.play('tick', 0, w % 2, false); }
+    P.sec = w;
   }
 
   // The clock: heartbeat under the last 20 s, ticks for the last 10, beeps for 3-2-1, buzzer at 0.

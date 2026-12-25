@@ -487,6 +487,10 @@ class GC_Room {
 			return self::game( $room )->host_action( $room, 'start', array() ); // Or its error, such as nobody here yet.
 		}
 		if ( ! $counting ) {
+			$can = self::game( $room )->can_start( $room, self::players( $room ) );
+			if ( is_wp_error( $can ) ) {
+				return $can;
+			}
 			$room['s']['go'] = self::now_ms() + self::COUNT_MS;
 			self::save( $room );
 		}

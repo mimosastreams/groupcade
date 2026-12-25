@@ -25,6 +25,7 @@ volume in the last 20 s under the heartbeat, gone for the last 10. The mute butt
 OBS overlay, where streamers have their own music. Overall level: `musBus.gain` in sfx-engine.js.
 
 Countdown (1.16.12): after Start, a tick a second from 10 and beeps for 3-2-1, music off (`st.go` in sfx.html).
+Charades (1.18.0): the same ticks while the actor gets ready, then "go" when the clock starts.
 
 Timer: heartbeat under the last 20 s (rounds of 12 s or more), ticks for the last 10, beeps for 3-2-1,
 buzzer at 0. Trivia reveal: every screen shows "And the answer is…" for `HOLD_MS` (1.8 s, in

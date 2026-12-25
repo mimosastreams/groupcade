@@ -1,0 +1,1229 @@
+# Charades prompts. One per line: category: prompt | other answers that also count (separated by ;)
+# Edited under Groupcade > Charades prompts. This built-in list is used until someone saves that page.
+# Everyday things
+action: brushing your teeth | cleaning your teeth
+action: washing your hair | shampooing your hair;shampoo
+action: taking a shower | showering
+action: taking a selfie | selfie
+action: making a bed | making the bed
+action: washing the dishes | doing the dishes;dishwashing
+action: vacuuming the floor | vacuuming;hoovering
+action: mopping the floor | mopping
+action: ironing a shirt | ironing;ironing clothes
+action: folding laundry | folding clothes;folding towels
+action: walking the dog | dog walking
+action: feeding a baby | feeding the baby
+action: changing a diaper | changing a nappy
+action: rocking a baby to sleep | rocking a baby;putting a baby to sleep
+action: driving a car | driving
+action: parallel parking | parking a car;parking
+action: pumping gas | getting gas;filling up the car
+action: changing a tire | changing a flat tire
+action: washing the car | car wash
+action: riding the bus | taking the bus
+action: missing the bus | chasing the bus
+action: riding an elevator | elevator;taking the elevator
+action: climbing stairs | walking up stairs;going up the stairs
+action: opening a stuck jar | opening a jar;jar
+action: peeling a banana | eating a banana
+action: cracking an egg | breaking an egg
+action: flipping pancakes | making pancakes;flipping a pancake
+action: chopping onions | cutting onions;cutting an onion
+action: eating spaghetti | eating pasta;eating noodles
+action: eating corn on the cob | eating corn
+action: eating with chopsticks | chopsticks
+action: eating something spicy | eating hot sauce;eating a hot pepper;spicy food
+action: eating a sour lemon | eating a lemon;sour lemon
+action: licking an ice cream cone | eating ice cream;eating an ice cream cone
+action: drinking hot coffee | drinking coffee
+action: drinking a milkshake | milkshake;drinking through a straw
+action: blowing up a balloon | blowing a balloon;inflating a balloon
+action: blowing out candles | blowing out birthday candles
+action: blowing bubbles | bubbles
+action: chewing gum | blowing a bubble with gum;bubble gum
+action: popping popcorn | making popcorn
+action: making a sandwich | sandwich
+action: making a smoothie | using a blender;blender
+action: pouring a glass of water | pouring water
+action: setting the table | laying the table
+action: ordering at a drive-through | drive through;ordering fast food
+action: threading a needle | sewing;sewing a button
+action: knitting a scarf | knitting
+action: tying your shoes | tying shoelaces;tying your shoe;tie shoes
+action: putting on tight jeans | putting on jeans;putting on pants;tight pants
+action: putting on makeup | doing makeup;applying makeup
+action: putting on lipstick | lipstick
+action: putting in contact lenses | contact lenses;putting in contacts
+action: painting your nails | painting nails;nail polish
+action: curling your hair | curling iron
+action: brushing your hair | combing your hair
+action: shaving your face | shaving;shaving your beard
+action: trimming your toenails | cutting your toenails;clipping toenails;cutting your nails
+action: flossing your teeth | flossing
+action: gargling mouthwash | mouthwash;gargling
+action: taking a bath | bubble bath;bathing
+action: stepping on a scale | weighing yourself
+action: taking your temperature | thermometer
+action: getting a shot | getting a needle;getting a vaccine;injection
+action: sneezing | sneeze;achoo
+action: hiccuping | hiccups;having the hiccups
+action: snoring | sleeping and snoring
+action: sleepwalking | sleep walking
+action: waking up early | waking up;alarm clock going off
+action: hitting the snooze button | snooze button;turning off the alarm
+action: falling asleep in class | sleeping in class;falling asleep at school
+action: falling asleep on the couch | falling asleep
+action: yawning | yawn
+action: doing homework | homework
+action: taking a test | taking an exam
+action: raising your hand in class | raising your hand
+action: reading a scary book | reading a book;reading
+action: turning the pages of a newspaper | reading a newspaper;newspaper
+action: writing a letter | writing
+action: mailing a letter | sending a letter;posting a letter
+action: typing on a computer | typing;using a computer
+action: texting a friend | texting
+action: talking on the phone | phone call;on the phone
+action: losing your phone | looking for your phone;lost phone
+action: taking a photo | taking a picture
+action: changing the channel | watching tv;remote control
+action: playing video games | video games;playing a video game
+action: watching a sad movie | crying at a movie;sad movie
+action: watching a scary movie | scary movie;horror movie
+action: wrapping a present | wrapping a gift;gift wrapping
+action: opening a present | opening a gift;unwrapping a present
+action: opening an umbrella | umbrella
+action: getting caught in the rain | walking in the rain;caught in the rain
+action: walking in high heels | high heels;wearing high heels
+action: walking on ice | slipping on ice
+action: stepping in gum | gum on your shoe;gum on shoe
+action: stubbing your toe | stubbed toe
+action: hitting your thumb with a hammer | hitting your thumb;hammering your thumb
+action: hammering a nail | hammering
+action: painting a wall | painting
+action: painting a picture | painting a portrait
+action: hanging a picture | hanging a painting
+action: building a snowman | making a snowman
+action: shoveling snow | snow shoveling
+action: having a snowball fight | snowball fight;throwing a snowball
+action: mowing the lawn | cutting the grass;mowing the grass;lawn mower
+action: raking leaves | raking
+action: watering plants | watering the plants;watering flowers
+action: planting a flower | planting a seed;planting flowers;gardening
+action: smelling a flower | smelling flowers;smelling a rose
+action: pulling weeds | weeding
+action: climbing a ladder | ladder
+action: climbing a tree | tree climbing
+action: swatting a fly | killing a fly;hitting a fly
+action: swatting a mosquito | mosquito bite;killing a mosquito
+action: taking out the trash | taking out the garbage;smelly trash
+action: plunging a toilet | unclogging a toilet;plunger
+action: putting up a tent | pitching a tent;camping
+action: roasting marshmallows | roasting a marshmallow;making smores
+action: lighting a campfire | making a fire;starting a fire;campfire
+action: putting on sunscreen | sunscreen;applying sunscreen
+action: getting a sunburn | sunburn
+action: packing a suitcase | packing
+action: going through airport security | airport security;metal detector
+action: flying on a plane | riding in an airplane;riding on a plane;flying
+action: riding a roller coaster | roller coaster
+action: riding a bike | riding a bicycle;cycling;biking
+action: riding a horse | horseback riding;horse riding
+action: riding a motorcycle | riding a motorbike;motorcycle
+action: riding a skateboard | skateboarding
+action: rowing a boat | rowing
+action: paddling a canoe | canoeing;kayaking
+action: driving in traffic | traffic jam;stuck in traffic
+action: hailing a taxi | calling a taxi;hailing a cab;getting a taxi
+action: hitchhiking | hitch hiking
+action: carrying heavy groceries | carrying groceries;grocery bags
+action: pushing a shopping cart | grocery shopping;shopping cart;shopping
+action: trying on clothes | trying clothes on;shopping for clothes
+action: standing in a long line | waiting in line;standing in line
+action: asking someone to marry you | proposing;marriage proposal;getting engaged
+action: getting married | wedding
+action: slow dancing | slow dance
+action: playing the piano | piano
+action: playing the guitar | playing guitar;guitar
+action: playing the drums | drums;drumming
+action: playing the violin | violin
+action: playing the trumpet | trumpet
+action: playing the flute | flute
+action: conducting an orchestra | orchestra conductor;conductor
+action: singing in the shower | singing in shower
+action: singing karaoke | karaoke
+action: juggling | juggling balls
+action: doing a magic trick | magic trick;pulling a rabbit out of a hat
+action: telling a secret | whispering;whispering a secret
+action: giving a speech | public speaking
+action: giving a piggyback ride | piggyback ride
+action: playing peekaboo | peekaboo;peek a boo
+action: playing hide and seek | hide and seek
+action: flying a kite | kite
+action: walking a tightrope | tightrope walking;tightrope
+action: tiptoeing past a sleeping baby | tiptoeing;sneaking
+action: sneaking a midnight snack | midnight snack
+action: getting a haircut | haircut
+action: getting a massage | massage
+action: looking for your keys | losing your keys;lost keys
+action: looking for your glasses | losing your glasses;lost glasses
+action: locking yourself out | locked out
+action: knocking on a door | knocking
+action: pushing a door that says pull | pushing a pull door;stuck door
+action: walking into a spider web | spider web;walking into a web
+action: catching a cold | having a cold;being sick
+action: applying a bandage | putting on a bandage;band aid
+# Animals
+animal: monkey
+animal: gorilla
+animal: elephant
+animal: giraffe
+animal: kangaroo
+animal: penguin
+animal: chicken | hen
+animal: rooster
+animal: duck
+animal: flamingo
+animal: owl
+animal: eagle
+animal: peacock
+animal: turkey
+animal: parrot
+animal: woodpecker
+animal: ostrich | emu
+animal: pelican
+animal: hummingbird
+animal: swan
+animal: pigeon
+animal: seagull
+animal: bat
+animal: snake
+animal: cobra
+animal: rattlesnake
+animal: crocodile | alligator
+animal: turtle | tortoise
+animal: frog | toad
+animal: lizard
+animal: chameleon
+animal: t rex | tyrannosaurus rex;dinosaur;trex
+animal: pterodactyl
+animal: triceratops
+animal: shark
+animal: dolphin
+animal: whale
+animal: octopus
+animal: squid
+animal: jellyfish
+animal: crab
+animal: lobster
+animal: seahorse | sea horse
+animal: starfish | star fish
+animal: clam | oyster
+animal: fish | goldfish
+animal: blowfish | pufferfish;puffer fish
+animal: seal | sea lion
+animal: walrus
+animal: otter
+animal: beaver
+animal: polar bear
+animal: grizzly bear | bear
+animal: panda | panda bear
+animal: koala | koala bear
+animal: sloth
+animal: raccoon
+animal: skunk
+animal: squirrel
+animal: chipmunk
+animal: rabbit | bunny
+animal: hamster
+animal: mouse
+animal: rat
+animal: hedgehog
+animal: porcupine
+animal: armadillo
+animal: anteater
+animal: mole
+animal: cat
+animal: kitten
+animal: cat with a hairball | cat coughing up a hairball;hairball
+animal: cat chasing a laser pointer | cat chasing a laser
+animal: dog
+animal: dog chasing its tail | chasing tail
+animal: dog shaking off water | wet dog
+animal: dog playing fetch | fetch;playing fetch
+animal: dog digging a hole | dog burying a bone;dog digging
+animal: poodle
+animal: chihuahua
+animal: wolf | werewolf
+animal: fox
+animal: lion
+animal: tiger
+animal: cheetah
+animal: leopard
+animal: hyena
+animal: hippo | hippopotamus
+animal: rhino | rhinoceros
+animal: zebra
+animal: camel
+animal: llama | alpaca
+animal: horse
+animal: donkey | mule
+animal: cow
+animal: bull
+animal: goat
+animal: sheep | lamb
+animal: pig
+animal: deer
+animal: moose
+animal: reindeer
+animal: buffalo | bison
+animal: meerkat
+animal: butterfly
+animal: caterpillar
+animal: caterpillar turning into a butterfly | caterpillar becoming a butterfly;metamorphosis
+animal: bee | bumblebee;honeybee
+animal: mosquito
+animal: fly
+animal: ant
+animal: spider
+animal: tarantula
+animal: scorpion
+animal: grasshopper | cricket
+animal: praying mantis | mantis
+animal: ladybug | ladybird
+animal: firefly | lightning bug
+animal: worm | earthworm
+animal: inchworm
+animal: snail
+animal: slug
+animal: centipede | millipede
+animal: dragonfly
+animal: moth
+animal: vulture
+animal: bird building a nest | bird
+animal: baby bird | baby bird eating a worm
+animal: unicorn
+animal: dragon
+animal: lemur
+animal: orangutan
+animal: platypus
+animal: narwhal
+animal: stingray | manta ray
+animal: electric eel | eel
+# Jobs
+job: firefighter | fireman
+job: police officer | cop;policeman;police
+job: doctor
+job: nurse
+job: dentist
+job: surgeon
+job: veterinarian | vet
+job: teacher
+job: librarian
+job: chef | cook
+job: baker
+job: pizza maker | pizza chef;making pizza
+job: waiter | waitress;server
+job: barista
+job: bartender
+job: butcher
+job: farmer
+job: gardener
+job: fisherman | fishing
+job: cowboy | cowgirl
+job: astronaut
+job: pilot
+job: flight attendant | stewardess
+job: bus driver
+job: taxi driver
+job: truck driver | trucker
+job: race car driver | racing driver
+job: train conductor | train driver
+job: sailor
+job: ship captain | captain
+job: lifeguard
+job: scuba diver | diver;scuba diving
+job: soldier
+job: spy | secret agent
+job: detective
+job: judge
+job: lawyer
+job: president
+job: king
+job: queen
+job: knight
+job: ninja
+job: samurai
+job: pirate
+job: robber | burglar;thief;bank robber
+job: photographer
+job: painter | artist
+job: sculptor
+job: fashion model | model;runway model
+job: actor | actress
+job: movie director | director
+job: cameraman | camera operator
+job: news reporter | reporter;news anchor;journalist
+job: weather reporter | weatherman;weather forecaster;meteorologist
+job: dj | disc jockey
+job: rock star | rockstar
+job: opera singer | opera
+job: rapper
+job: drummer
+job: pianist
+job: ballerina | ballet dancer;ballet
+job: tap dancer | tap dancing
+job: break dancer | breakdancer;break dancing
+job: hula dancer | hula dancing;hula
+job: cheerleader
+job: magician
+job: clown
+job: mime
+job: juggler
+job: lion tamer
+job: acrobat | trapeze artist
+job: stunt double | stuntman;stunt person
+job: tour guide
+job: mail carrier | mailman;postman
+job: paper boy | newspaper delivery;paperboy
+job: garbage collector | garbage man;trash collector
+job: janitor | cleaner;custodian
+job: window washer | window cleaner
+job: house painter | painter
+job: carpenter
+job: plumber
+job: electrician
+job: mechanic
+job: construction worker | builder
+job: lumberjack | logger
+job: welder
+job: blacksmith
+job: locksmith
+job: hairdresser | barber;hair stylist
+job: makeup artist
+job: tattoo artist | tattooist
+job: massage therapist | masseuse
+job: tailor | seamstress
+job: shoemaker | cobbler
+job: scientist | chemist
+job: mad scientist
+job: archaeologist | paleontologist
+job: inventor
+job: computer programmer | programmer;coder
+job: hacker
+job: secretary | receptionist
+job: cashier
+job: salesperson | salesman;saleswoman
+job: real estate agent | realtor
+job: banker
+job: auctioneer
+job: referee | umpire
+job: coach
+job: personal trainer | trainer
+job: yoga teacher | yoga instructor
+job: wrestler
+job: boxer
+job: crossing guard
+job: security guard | guard
+job: bodyguard
+job: royal guard | queens guard;palace guard
+job: butler
+job: babysitter | nanny
+job: dog walker
+job: dog groomer
+job: zookeeper | zoo keeper
+job: beekeeper | bee keeper
+job: snake charmer
+job: jockey
+job: ice cream truck driver | ice cream man
+job: fortune teller | psychic
+job: wedding planner
+job: priest | pastor
+job: undertaker | gravedigger
+job: ghost hunter | ghostbuster
+job: elevator operator
+job: street performer | busker
+# Sports and games
+sport: basketball
+sport: soccer | football
+sport: football | american football
+sport: baseball
+sport: softball
+sport: tennis
+sport: table tennis | ping pong
+sport: badminton
+sport: volleyball
+sport: beach volleyball | volleyball
+sport: golf
+sport: mini golf | miniature golf;golf
+sport: bowling
+sport: hockey | ice hockey
+sport: field hockey | hockey
+sport: lacrosse
+sport: rugby
+sport: cricket
+sport: boxing
+sport: wrestling
+sport: sumo wrestling | sumo
+sport: arm wrestling
+sport: thumb war | thumb wrestling
+sport: karate | martial arts
+sport: fencing | sword fighting
+sport: judo
+sport: archery | bow and arrow
+sport: darts
+sport: pool | billiards;snooker
+sport: gymnastics
+sport: balance beam
+sport: pole vault | pole vaulting
+sport: high jump
+sport: long jump
+sport: hurdles | jumping hurdles
+sport: javelin | javelin throw
+sport: shot put
+sport: discus | discus throw
+sport: weightlifting | weight lifting;lifting weights
+sport: running a marathon | marathon;running
+sport: relay race
+sport: sprinting | sprint;running
+sport: swimming
+sport: synchronized swimming | synchronised swimming
+sport: diving
+sport: belly flop | belly flopping
+sport: water polo
+sport: surfing
+sport: water skiing
+sport: windsurfing | wind surfing
+sport: sailing
+sport: rowing
+sport: snorkeling | snorkelling
+sport: skiing
+sport: snowboarding
+sport: ice skating
+sport: figure skating | ice skating
+sport: speed skating
+sport: roller skating | rollerskating;rollerblading
+sport: curling
+sport: bobsledding | bobsled;bobsleigh
+sport: sledding | sled;sledging
+sport: rock climbing | climbing
+sport: skydiving | parachuting
+sport: bungee jumping
+sport: hang gliding
+sport: polo
+sport: rodeo | bull riding;riding a bull
+sport: bullfighting | bull fighting
+sport: horse racing
+sport: race car driving | car racing;racing
+sport: bmx | bmx biking
+sport: trampoline | jumping on a trampoline
+sport: jump rope | jumping rope;skipping rope;skipping
+sport: hopscotch
+sport: hula hoop | hula hooping
+sport: double dutch
+sport: tug of war
+sport: sack race | potato sack race
+sport: three-legged race | three legged race
+sport: egg and spoon race | egg race
+sport: wheelbarrow race | wheelbarrow
+sport: dodgeball | dodge ball
+sport: kickball | kick ball
+sport: tag | playing tag
+sport: freeze tag
+sport: capture the flag
+sport: red light green light
+sport: musical chairs
+sport: limbo | doing the limbo
+sport: leapfrog | leap frog
+sport: duck duck goose
+sport: simon says
+sport: rock paper scissors
+sport: twister
+sport: jenga
+sport: chess
+sport: checkers | draughts
+sport: poker | playing cards
+sport: monopoly
+sport: scrabble
+sport: bingo
+sport: connect four
+sport: operation
+sport: hungry hungry hippos
+sport: pinball
+sport: slot machine | slots
+sport: claw machine
+sport: whack-a-mole | whack a mole;whac a mole
+sport: skee-ball | skee ball
+sport: yo-yo | yoyo;yo yo
+sport: frisbee | throwing a frisbee
+sport: horseshoes
+sport: cornhole | bean bag toss
+sport: croquet
+sport: yoga
+sport: pilates
+sport: push-ups | pushups;push ups
+sport: sit-ups | situps;sit ups;crunches
+sport: pull-ups | pullups;pull ups;chin ups
+sport: jumping jacks | star jumps
+sport: burpees
+sport: planking | plank
+sport: treadmill | running on a treadmill
+sport: stationary bike | exercise bike;spin class
+sport: zumba
+sport: line dancing
+sport: paintball
+sport: laser tag
+sport: fishing
+sport: parkour
+sport: cartwheel | cartwheels
+sport: handstand
+sport: the splits | splits
+sport: slam dunk | dunking a basketball;dunk
+sport: home run | hitting a home run
+sport: touchdown dance | touchdown
+sport: penalty kick
+sport: hole in one
+sport: photo finish
+sport: doing the wave | the wave
+# Objects
+object: washing machine | washer
+object: dryer | clothes dryer
+object: toaster
+object: blender
+object: microwave
+object: refrigerator | fridge
+object: vacuum cleaner | vacuum;hoover
+object: ceiling fan | fan
+object: hair dryer | hairdryer;blow dryer
+object: alarm clock | alarm
+object: cuckoo clock
+object: grandfather clock | pendulum
+object: lamp
+object: lava lamp
+object: light bulb | lightbulb
+object: candle
+object: teapot
+object: kettle | tea kettle
+object: coffee maker | coffee machine
+object: toilet
+object: shower
+object: bathtub
+object: sprinkler | lawn sprinkler
+object: garden hose | hose
+object: umbrella
+object: scissors
+object: stapler
+object: pencil sharpener
+object: printer | copier;photocopier
+object: computer mouse
+object: laptop
+object: television | tv
+object: smartphone | cell phone;phone
+object: camera
+object: calculator
+object: telescope
+object: binoculars
+object: microscope
+object: magnifying glass
+object: glasses | eyeglasses
+object: sunglasses
+object: hat
+object: bow tie
+object: belt
+object: zipper
+object: high heels
+object: boomerang
+object: slinky
+object: jack-in-the-box | jack in the box
+object: rubber duck | rubber ducky
+object: teddy bear
+object: puppet | marionette
+object: robot
+object: rocking horse
+object: rocking chair
+object: swing | swing set
+object: seesaw | teeter totter
+object: slide
+object: merry-go-round | carousel;merry go round
+object: ferris wheel
+object: balloon
+object: kite
+object: bubble wrap
+object: popcorn
+object: popsicle
+object: spaghetti
+object: bacon | bacon sizzling;frying bacon
+object: pancake
+object: gummy bear
+object: jello | jelly
+object: pizza
+object: taco
+object: banana
+object: pineapple
+object: ice cube melting | ice cube;melting ice
+object: snow globe
+object: snowman melting | melting snowman;snowman
+object: icicle
+object: tornado
+object: volcano | volcano erupting
+object: earthquake
+object: lightning
+object: rainbow
+object: thunderstorm | storm
+object: ocean wave | wave;waves
+object: tree
+object: palm tree
+object: cactus
+object: sunflower
+object: venus flytrap | venus fly trap
+object: airplane | plane
+object: helicopter
+object: rocket | rocket ship;spaceship
+object: hot air balloon
+object: submarine
+object: sailboat
+object: train
+object: bulldozer
+object: crane
+object: tractor
+object: fire truck | fire engine
+object: ambulance
+object: motorcycle
+object: pogo stick
+object: skateboard
+object: windshield wipers | windscreen wipers
+object: traffic light | stoplight
+object: revolving door
+object: escalator
+object: elevator
+object: vending machine
+object: cash register
+object: gumball machine
+object: fire hydrant
+object: fire extinguisher
+object: mailbox
+object: flagpole | flag
+object: windmill
+object: lighthouse
+object: statue
+object: scarecrow
+object: mirror
+object: bow and arrow
+object: sword
+object: catapult
+object: cannon
+object: magnet
+object: hammer
+object: drill | jackhammer
+object: chainsaw
+object: saw
+object: screwdriver
+object: paintbrush
+object: key
+object: handcuffs
+object: crutches
+object: wheelchair
+object: toothbrush
+object: electric toothbrush
+object: toothpaste | toothpaste tube
+object: deodorant
+object: backpack
+object: mousetrap | mouse trap
+object: fishing rod | fishing pole
+object: bowling ball
+object: bowling pins | bowling pin
+object: trophy
+object: accordion
+object: bagpipes
+object: harp
+object: harmonica
+object: tuba
+object: saxophone
+object: cymbals
+object: maracas
+object: xylophone
+# Characters
+who: Santa Claus | santa;father christmas
+who: the Easter Bunny | easter bunny
+who: the Tooth Fairy | tooth fairy
+who: Cupid
+who: the Grinch | grinch
+who: Frosty the Snowman | frosty
+who: Rudolph the Red-Nosed Reindeer | rudolph
+who: Superman
+who: Batman
+who: Spider-Man | spiderman;spider man
+who: Wonder Woman
+who: the Hulk | hulk;incredible hulk
+who: Iron Man | ironman
+who: Thor
+who: Captain America
+who: Wolverine
+who: Black Panther
+who: Aquaman
+who: the Flash | flash
+who: the Joker | joker
+who: Darth Vader
+who: Yoda
+who: Chewbacca | chewie
+who: Princess Leia
+who: R2-D2 | r2d2;r2 d2
+who: Harry Potter
+who: Voldemort
+who: Gandalf
+who: Gollum
+who: Frodo
+who: Indiana Jones
+who: James Bond | 007;bond
+who: Sherlock Holmes | sherlock
+who: Robin Hood
+who: Zorro
+who: Tarzan
+who: King Kong
+who: Godzilla
+who: Dracula | vampire;count dracula
+who: Frankenstein's monster | frankenstein
+who: the Mummy | mummy
+who: a werewolf | werewolf
+who: a zombie | zombie
+who: a ghost | ghost
+who: a witch | witch
+who: a mermaid | mermaid
+who: a genie | genie
+who: a leprechaun | leprechaun
+who: a vampire | vampire;dracula
+who: a superhero | superhero
+who: an alien | alien
+who: Bigfoot | sasquatch
+who: the Loch Ness Monster | loch ness monster;nessie
+who: Medusa
+who: Cleopatra
+who: a caveman | caveman;cave man
+who: a Viking | viking
+who: Mickey Mouse | mickey
+who: Minnie Mouse
+who: Donald Duck
+who: Goofy
+who: Winnie the Pooh | pooh;pooh bear
+who: Tigger
+who: Peter Pan
+who: Tinker Bell | tinkerbell
+who: Captain Hook | hook
+who: Cinderella
+who: Snow White
+who: Sleeping Beauty
+who: Rapunzel
+who: Ariel | the little mermaid;little mermaid
+who: Elsa
+who: Olaf
+who: Moana
+who: Mulan
+who: Pocahontas
+who: Aladdin
+who: the Beast | beast
+who: Simba
+who: Dumbo
+who: Bambi
+who: Pinocchio
+who: Mary Poppins
+who: Buzz Lightyear
+who: Woody
+who: Shrek
+who: Donkey from Shrek | donkey
+who: Puss in Boots
+who: a Minion | minion;minions
+who: SpongeBob SquarePants | spongebob
+who: Patrick Star | patrick
+who: Squidward
+who: Homer Simpson | homer
+who: Bart Simpson | bart
+who: Scooby-Doo | scooby doo;scooby
+who: Shaggy
+who: Bugs Bunny
+who: Daffy Duck
+who: Tweety Bird | tweety
+who: Wile E. Coyote | wile e coyote;coyote
+who: the Road Runner | road runner;roadrunner
+who: Tom and Jerry
+who: Garfield
+who: Snoopy
+who: Charlie Brown
+who: Popeye
+who: the Pink Panther | pink panther
+who: Fred Flintstone
+who: Mario | super mario
+who: Luigi
+who: Yoshi
+who: Bowser
+who: Donkey Kong
+who: Pac-Man | pacman;pac man
+who: Sonic the Hedgehog | sonic
+who: Pikachu
+who: Kirby
+who: Kermit the Frog | kermit
+who: Miss Piggy
+who: Cookie Monster
+who: Elmo
+who: Oscar the Grouch
+who: Big Bird
+who: Barney | barney the dinosaur
+who: Dora the Explorer | dora
+who: the Cat in the Hat | cat in the hat
+who: Humpty Dumpty
+who: Little Red Riding Hood | red riding hood
+who: the Big Bad Wolf | big bad wolf
+who: Goldilocks
+who: Jack and the Beanstalk
+who: the Three Little Pigs | three little pigs
+who: the Mad Hatter | mad hatter
+who: the White Rabbit | white rabbit
+who: Alice in Wonderland | alice
+who: the Tin Man | tin man
+who: the Cowardly Lion | cowardly lion
+who: the Scarecrow | scarecrow
+who: the Wicked Witch | wicked witch;wicked witch of the west
+who: Willy Wonka
+who: Edward Scissorhands
+who: Forrest Gump
+who: Rocky Balboa | rocky
+who: the Terminator | terminator
+who: RoboCop
+who: E.T. | et;e t
+who: Marilyn Monroe
+who: Elvis Presley | elvis
+who: Michael Jackson
+who: Charlie Chaplin
+who: Mr. Bean | mr bean
+who: Bob Ross
+who: Bruce Lee
+who: Albert Einstein | einstein
+who: Mona Lisa | the mona lisa
+who: the Statue of Liberty | statue of liberty
+who: George Washington
+who: Abraham Lincoln | abe lincoln;lincoln
+# Movies and shows
+movie: Titanic
+movie: Jaws
+movie: Jurassic Park | jurassic world
+movie: Star Wars
+movie: E.T. the Extra-Terrestrial | et;e t;extra terrestrial
+movie: Back to the Future
+movie: Ghostbusters
+movie: Home Alone
+movie: Elf
+movie: The Polar Express
+movie: The Lion King
+movie: Frozen
+movie: Finding Nemo
+movie: Toy Story
+movie: Up
+movie: Cars
+movie: Ratatouille
+movie: The Incredibles | incredibles
+movie: Monsters, Inc. | monsters inc
+movie: Inside Out
+movie: Coco
+movie: Encanto
+movie: Tangled
+movie: Beauty and the Beast
+movie: The Little Mermaid
+movie: 101 Dalmatians | one hundred and one dalmatians;dalmatians
+movie: Lady and the Tramp
+movie: The Jungle Book
+movie: Kung Fu Panda
+movie: Madagascar
+movie: Ice Age
+movie: Despicable Me | minions
+movie: How to Train Your Dragon
+movie: Happy Feet
+movie: Zootopia
+movie: The Wizard of Oz | wizard of oz
+movie: The Sound of Music | sound of music
+movie: Singin' in the Rain | singing in the rain
+movie: Grease
+movie: Dirty Dancing
+movie: Footloose
+movie: Flashdance
+movie: Saturday Night Fever
+movie: Mamma Mia! | mamma mia
+movie: The Greatest Showman
+movie: High School Musical
+movie: Hairspray
+movie: Cats
+movie: Rocky
+movie: The Karate Kid | karate kid
+movie: Space Jam
+movie: The Matrix | matrix
+movie: Mission: Impossible | mission impossible
+movie: Top Gun
+movie: Men in Black
+movie: Terminator
+movie: Transformers
+movie: Pirates of the Caribbean
+movie: Raiders of the Lost Ark | indiana jones
+movie: The Lord of the Rings | lord of the rings
+movie: The Hunger Games | hunger games
+movie: Twilight
+movie: Night at the Museum
+movie: Jumanji
+movie: Ghost
+movie: Psycho
+movie: The Exorcist | exorcist
+movie: Scream
+movie: The Shining
+movie: A Quiet Place | quiet place
+movie: Bird Box
+movie: The Invisible Man
+movie: Gravity
+movie: Apollo 13
+movie: Cast Away | castaway
+movie: Life of Pi
+movie: Free Willy
+movie: Babe
+movie: Dances with Wolves
+movie: Snakes on a Plane
+movie: Sharknado
+movie: Speed
+movie: Cliffhanger
+movie: Fight Club
+movie: Sleepless in Seattle
+movie: The Princess Bride
+movie: The Devil Wears Prada
+movie: Legally Blonde
+movie: Mean Girls
+movie: Mrs. Doubtfire | mrs doubtfire
+movie: Freaky Friday
+movie: Big
+movie: Honey, I Shrunk the Kids | honey i shrunk the kids
+movie: Dumb and Dumber
+movie: The Hangover
+movie: Weekend at Bernie's
+movie: Groundhog Day
+movie: Barbie
+movie: Wicked
+movie: The Fast and the Furious | fast and furious
+movie: Gladiator
+movie: Braveheart
+movie: Avatar
+movie: The Avengers | avengers
+movie: Ant-Man | ant man;antman
+movie: Friends
+movie: Stranger Things
+movie: The Walking Dead | walking dead
+movie: Game of Thrones
+movie: Squid Game
+movie: The Simpsons | simpsons
+movie: Sesame Street
+movie: American Idol
+movie: The Voice
+movie: Dancing with the Stars
+movie: Wheel of Fortune
+movie: Jeopardy! | jeopardy
+movie: The Price Is Right | price is right
+movie: Survivor
+movie: The Bachelor | bachelor
+movie: Shark Tank
+movie: The Great British Bake Off | british bake off;great british baking show;bake off
+movie: The Masked Singer | masked singer
+movie: Baywatch
+movie: Breaking Bad
+movie: Bluey
+movie: Paw Patrol
+movie: Wednesday
+movie: The Office
+movie: Cheers
+movie: Seinfeld
+movie: The Muppets | muppets;muppet show
+# Holidays
+holiday: decorating a Christmas tree | decorating the tree;christmas tree;trimming the tree
+holiday: untangling Christmas lights | untangling lights;tangled christmas lights
+holiday: hanging Christmas lights | putting up christmas lights;christmas lights
+holiday: hanging up stockings | hanging a stocking;christmas stocking;stocking
+holiday: putting the star on the tree | star on the tree;tree topper
+holiday: wrapping Christmas presents | wrapping presents;wrapping gifts
+holiday: shaking a present to guess what it is | shaking a present;shaking a gift
+holiday: pretending to love a bad gift | bad gift;getting a bad gift;getting a bad present
+holiday: peeking at your presents | peeking at presents
+holiday: Santa stuck in a chimney | stuck in the chimney;santa in the chimney;santa coming down the chimney
+holiday: Santa eating cookies | santa eating milk and cookies;milk and cookies;eating cookies
+holiday: Santa checking his list | checking his list;naughty list;checking it twice
+holiday: Santa's sleigh | sleigh ride;sleigh;riding in a sleigh
+holiday: sitting on Santa's lap | santas lap;meeting santa
+holiday: elf making toys | elf;santas elf;elves making toys
+holiday: flying reindeer | reindeer;reindeer flying
+holiday: gingerbread man | gingerbread
+holiday: building a gingerbread house | gingerbread house
+holiday: baking Christmas cookies | baking cookies;making cookies
+holiday: nutcracker | the nutcracker
+holiday: Christmas caroling | caroling;carolers;singing carols;singing christmas carols
+holiday: ringing jingle bells | jingle bells;ringing bells
+holiday: kissing under the mistletoe | mistletoe
+holiday: wearing an ugly Christmas sweater | ugly sweater;ugly christmas sweater;christmas sweater
+holiday: drinking eggnog | eggnog
+holiday: drinking hot chocolate | hot chocolate;hot cocoa;drinking cocoa
+holiday: carrying a Christmas tree home | carrying a christmas tree
+holiday: chopping down a Christmas tree | cutting down a christmas tree;chopping down a tree
+holiday: Christmas tree falling over | tree falling over;tree falling down
+holiday: cat attacking the Christmas tree | cat climbing the christmas tree;cat in the christmas tree
+holiday: putting batteries in a toy | batteries;changing batteries
+holiday: stepping on a toy in the dark | stepping on a lego;stepping on a toy
+holiday: waking up on Christmas morning | christmas morning
+holiday: eating too much Christmas dinner | eating too much;christmas dinner;too full
+holiday: fighting over the last cookie | last cookie
+holiday: making a snow angel | snow angel
+holiday: catching snowflakes on your tongue | catching a snowflake;catching snowflakes;snowflake
+holiday: slipping on an icy sidewalk | slipping on ice
+holiday: Secret Santa | secret santa
+holiday: white elephant gift swap | white elephant;gift swap;yankee swap
+holiday: Elf on the Shelf | elf on the shelf
+holiday: lighting the menorah | menorah;lighting a menorah
+holiday: spinning a dreidel | dreidel
+holiday: New Year's Eve countdown | new years eve;new years countdown;countdown to midnight;counting down to midnight
+holiday: popping a champagne cork | opening champagne;popping champagne;champagne
+holiday: midnight kiss | new years kiss;kiss at midnight
+holiday: breaking a New Year's resolution | new years resolution;resolution
+holiday: watching fireworks | fireworks
+holiday: lighting a sparkler | sparkler
+holiday: setting off fireworks | lighting fireworks;fireworks
+holiday: sending a Valentine | valentine;valentines day
+holiday: giving someone roses | giving roses;giving flowers
+holiday: eating a box of chocolates | box of chocolates;eating chocolates
+holiday: Easter egg hunt | egg hunt;looking for easter eggs
+holiday: painting Easter eggs | dyeing easter eggs;easter eggs;coloring eggs
+holiday: biting the ears off a chocolate bunny | chocolate bunny;eating a chocolate bunny
+holiday: April Fools' prank | april fools;prank;pulling a prank
+holiday: grilling burgers on the Fourth of July | grilling;grilling burgers;fourth of july;barbecue
+holiday: trick-or-treating | trick or treating;trick or treat;halloween
+holiday: carving a pumpkin | pumpkin carving;jack o lantern
+holiday: bobbing for apples | bobbing apples
+holiday: haunted house | walking through a haunted house
+holiday: mummy | wrapping yourself in toilet paper
+holiday: black cat | halloween cat
+holiday: witch on a broomstick | witch;flying on a broom;riding a broom
+holiday: skeleton
+holiday: putting on a Halloween costume | halloween costume;putting on a costume
+holiday: carving the turkey | carving a turkey;cutting the turkey
+holiday: stuffing a turkey | stuffing the turkey
+holiday: breaking a wishbone | wishbone
+holiday: falling asleep after Thanksgiving dinner | sleeping after dinner;thanksgiving nap;food coma
+holiday: watching the parade | parade;thanksgiving parade
+holiday: Black Friday shopping | black friday
+holiday: blowing out birthday candles | birthday candles;blowing out candles
+holiday: jumping out of a birthday cake | jumping out of a cake
+holiday: hitting a pinata | pinata
+holiday: pin the tail on the donkey | pin the tail
+holiday: surprise party | surprise birthday party
+holiday: opening a birthday card with no money | birthday card
+holiday: singing Happy Birthday | happy birthday
+holiday: St. Patrick's Day parade | st patricks day;saint patricks day
+holiday: bride throwing the bouquet | throwing the bouquet;catching the bouquet;tossing the bouquet
+# Silly scenes
+silly: a penguin on a treadmill | penguin running;penguin treadmill
+silly: a cat driving a car | cat driving
+silly: a dog at the dentist | dog dentist
+silly: a cow doing ballet | cow ballet;ballet cow;cow dancing
+silly: a chicken crossing the road | chicken crossing road
+silly: a robot learning to dance | robot dancing;dancing robot
+silly: a robot running out of battery | robot dying;robot low battery;dead robot
+silly: a zombie doing yoga | zombie yoga
+silly: a zombie on a first date | zombie date
+silly: a vampire at the beach | vampire beach;vampire in the sun
+silly: a vampire brushing its teeth | vampire brushing teeth
+silly: a ghost who is afraid of people | scared ghost;ghost scared
+silly: a pirate looking for a parking spot | pirate parking;pirate driving
+silly: a ninja with the hiccups | ninja hiccups
+silly: a ninja sneaking a cookie | ninja cookie;ninja stealing a cookie
+silly: a superhero stuck in an elevator | superhero elevator;superhero stuck
+silly: a superhero whose cape is caught | superhero cape;cape stuck
+silly: a gorilla on a unicycle | gorilla unicycle
+silly: a giraffe with a sore throat | giraffe sore throat
+silly: an elephant on tiptoes | elephant tiptoeing;elephant sneaking
+silly: an elephant with a cold | elephant sneezing;sneezing elephant
+silly: a shark who lost its teeth | shark no teeth;toothless shark
+silly: an octopus putting on socks | octopus socks
+silly: an octopus playing the drums | octopus drums;octopus drumming
+silly: a sloth running a race | sloth running;sloth racing
+silly: a snail in a hurry | fast snail
+silly: a crab at a disco | dancing crab;crab dancing
+silly: a bear opening a picnic basket | bear picnic
+silly: a squirrel guarding its nuts | squirrel nuts;squirrel with nuts
+silly: a T. rex making a bed | t rex bed;dinosaur making a bed
+silly: a T. rex doing push-ups | t rex push ups;t rex pushups;dinosaur push ups
+silly: a T. rex trying to clap | t rex clapping;dinosaur clapping
+silly: a caveman using a phone | caveman phone
+silly: a caveman seeing fire | caveman fire;caveman discovering fire
+silly: a knight in a car wash | knight car wash
+silly: a mermaid trying to walk | mermaid walking
+silly: an astronaut eating soup | astronaut soup
+silly: an alien ordering pizza | alien pizza
+silly: an alien trying on hats | alien hats;alien hat
+silly: a baby lifting weights | baby weights;baby weightlifting
+silly: a baby running a meeting | baby boss;baby meeting
+silly: grandma at a rock concert | grandma rock concert;grandma rocking out
+silly: grandpa on a skateboard | grandpa skateboarding
+silly: a cowboy riding a chicken | riding a chicken;cowboy chicken
+silly: a cowboy riding a tiny horse | tiny horse;riding a tiny horse;cowboy pony
+silly: an opera singer with a bee nearby | opera singer bee
+silly: a mime stuck in a real box | mime in a box;mime stuck in a box
+silly: a clown who isn't funny | sad clown
+silly: a magician whose trick goes wrong | bad magician;magic trick gone wrong
+silly: a king who lost his crown | king lost crown;king looking for his crown
+silly: a queen eating a messy burger | queen burger;queen eating a burger
+silly: a wrestler folding laundry | wrestler laundry
+silly: a monster under the bed | monster under bed
+silly: a monster afraid of the dark | scared monster
+silly: brushing a crocodile's teeth | brushing crocodile teeth;brushing an alligators teeth
+silly: giving a cat a bath | bathing a cat;washing a cat;cat bath
+silly: giving an elephant a bath | washing an elephant;bathing an elephant
+silly: walking a very big dog | big dog;walking a big dog
+silly: walking an invisible dog | invisible dog
+silly: being chased by a goose | goose chasing you;chased by a goose;goose chase
+silly: being chased by a swarm of bees | chased by bees;swarm of bees;running from bees
+silly: being attacked by a seagull | seagull attack;seagull stealing food;seagull stealing fries
+silly: wrestling an alligator | alligator wrestling;wrestling a crocodile
+silly: milking a cow | cow milking
+silly: milking an angry goat | milking a goat
+silly: catching a slippery fish | slippery fish;catching a fish
+silly: swimming in jello | swimming in jelly
+silly: walking through deep mud | walking in mud;stuck in mud;stuck in the mud
+silly: walking on the moon | moonwalk;moon walking
+silly: walking on hot sand | hot sand
+silly: stuck in quicksand | quicksand;sinking in quicksand
+silly: trapped in a glass box | stuck in a box;trapped in a box;mime
+silly: trapped in a snow globe | stuck in a snow globe;snow globe
+silly: fighting with a folding chair | folding chair;opening a folding chair
+silly: fighting with a shopping cart with a bad wheel | bad shopping cart;shopping cart wheel;broken shopping cart
+silly: arguing with a vending machine | vending machine;fighting a vending machine
+silly: having spaghetti for hair | spaghetti hair
+silly: hair caught in a fan | hair stuck in a fan
+silly: sneezing while carrying a cake | sneezing on a cake;sneezing cake
+silly: dropping a wedding cake | dropping a cake;dropped cake
+silly: slipping on a banana peel | banana peel
+silly: getting a pie in the face | pie in the face
+silly: eating an ice cream that's melting too fast | melting ice cream
+silly: eating a sandwich as big as you | giant sandwich;big sandwich
+silly: trying not to laugh | holding in a laugh
+silly: holding in a sneeze | trying not to sneeze
+silly: needing the bathroom in a long line | needing to pee;needing the bathroom;bathroom line
+silly: dancing when nobody is watching | dancing alone;dancing
+silly: dancing with a broom | broom dancing
+silly: dancing on hot coals | hot coals;walking on hot coals
+silly: sitting on a cactus | sat on a cactus
+silly: sitting on wet paint | wet paint
+silly: putting pants on a snake | snake pants;snake wearing pants
+silly: teaching a fish to swim | fish swimming lesson
+silly: teaching a dog to drive | dog driving;dog driving lesson
+silly: taking a selfie with a bear | bear selfie;selfie with bear
+silly: taking a selfie while falling | falling selfie
+silly: a selfie stick that's too long | long selfie stick;selfie stick
+silly: hiding from your boss | hiding from the boss
+silly: waving at someone who wasn't waving at you | waving at the wrong person;awkward wave
+silly: forgetting someone's name | forgot a name
+silly: clapping at the wrong time | clapping
+silly: a statue with an itch | itchy statue;statue scratching
+silly: a human trampoline | trampoline
+silly: a tree on a windy day | windy tree;tree in the wind
+silly: a washing machine that's off balance | shaking washing machine;washing machine
+silly: popcorn about to pop | popcorn popping;popcorn
+silly: bacon in a frying pan | bacon;frying bacon
+silly: a balloon losing its air | balloon deflating;deflating balloon
