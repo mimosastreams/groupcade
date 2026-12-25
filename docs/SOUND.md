@@ -19,6 +19,11 @@ sets `navigator.audioSession.type = 'playback'` (iOS 17+, per WebKit bug 237322)
 screen still follows Silent Mode. Playback mode can pause music playing on the same phone. The TV
 screen also retries once a second if iOS pauses its sound. The app's native screens make no sound.
 
+Background music (1.16.7): quiet tunes (`TUNES` in sfx-engine.js, also made live) under the long silent
+parts: lobby; drawing, sketches and best-in-show; writing, voting and trivia questions over 20 s. Half
+volume in the last 20 s under the heartbeat, gone for the last 10. The mute button covers it. Not on the
+OBS overlay, where streamers have their own music. Overall level: `musBus.gain` in sfx-engine.js.
+
 Timer: heartbeat under the last 20 s (rounds of 12 s or more), ticks for the last 10, beeps for 3-2-1,
 buzzer at 0. Trivia reveal: every screen shows "And the answer is…" for `HOLD_MS` (1.8 s, in
 games/trivia/assets/app.html) while the TV plays a drum roll, then the right answer slams in.

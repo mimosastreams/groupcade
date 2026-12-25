@@ -127,9 +127,25 @@ function baloneyStep(st){
   P.step = k;
 }
 
+// Quiet music while everyone is busy on their phones: the lobby, drawing, writing, voting, looking at
+// sketches and long trivia questions. It drops under the heartbeat and stops for the last 10 seconds.
+// Not on the OBS overlay, where streamers have their own music.
+var TUNE = { lobby: 'lobby', draw: 'draw', show: 'draw', best: 'draw', write: 'think', vote: 'think', q: 'think' };
+function music(st){
+  var name = TUNE[st.phase] || '', level = 1;
+  if (CFG.stream) name = '';
+  if (name && TIMED[st.phase]) {
+    var t = srv(), left = st.t1 - t;
+    if (!st.t1 || t < st.t0 || st.t1 - st.t0 <= 20000 || left <= 10500) name = '';
+    else if (left <= 20000) level = 0.5;
+  }
+  X.music(name, level);
+}
+
 function tick(){
   place();
   var st = S.st;
+  if (st && S.code && live() && X.ready()) music(st); else X.music('');
   if (!st || !S.code || !live()) { if (!live()) X.rollKill(); if (st) remember(st, true); return; }
   if (!X.ready()) { remember(st, true); return; }
   var key = (st.code || '') + '|' + st.round + '|' + st.phase + '|' + (st.cur ? st.cur.k : '') + '|' + st.t0;
