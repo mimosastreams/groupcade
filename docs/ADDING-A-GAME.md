@@ -24,6 +24,7 @@ A folder `plugin/groupcade/games/<slug>/` with:
   - `due()` and `step()`: the timed phases
   - `player_action()`: what a player can send (Trivia: `answer`)
   - `host_action()`: start, settings, next, end, again (the core handles `kick`)
+  - The core counts down 10 seconds before it calls `host_action( 'start' )`. The room stays in `lobby` with `go` (ms) set.
   - `view()`: the JSON phones, the host and the TV get
   - `client_config()`: settings the web client and the iPhone app need (Trivia: categories, rounds, seconds)
 - `assets/app.html`: the web client. One self-contained page with player, host and TV views.

@@ -38,7 +38,7 @@ for (const n of names) {
 }
 let st = await state(code, H);
 ok(st.phase === 'lobby' && st.rounds === 1 && st.secs === 60, 'lobby with settings');
-await call('POST', `/rooms/${code}/host`, { action: 'start' }, H);
+await call('POST', `/rooms/${code}/host`, { action: 'start', now: 1 }, H);
 st = await waitPhase(code, 'draw', H);
 ok(!JSON.stringify(st).includes('"word"'), 'the TV and host do not see anyone\'s prompt');
 const words = [];

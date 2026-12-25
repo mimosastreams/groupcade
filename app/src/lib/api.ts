@@ -160,6 +160,8 @@ export type BaseState = {
   owned?: boolean;
   winners?: string[];
   stopped?: boolean;
+  /** Counting down to the game: when it starts (server ms). */
+  go?: number;
 };
 
 export type PointsPlayer = { id?: number; name: string; a?: 1; in: boolean; score: number; gain: number };

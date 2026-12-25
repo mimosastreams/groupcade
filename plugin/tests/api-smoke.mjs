@@ -57,7 +57,7 @@ async function game(mode) {
 
   const notHost = await call('POST', `/rooms/${code}/host`, { action: 'start' }, toks[0]);
   ok(notHost.status === 403, 'a player cannot start the game');
-  const st0 = await call('POST', `/rooms/${code}/host`, { action: 'start' }, H);
+  const st0 = await call('POST', `/rooms/${code}/host`, { action: 'start', now: 1 }, H);
   ok(st0.j.phase === 'cat', 'start goes to the category card');
 
   for (let round = 1; round <= 2; round++) {

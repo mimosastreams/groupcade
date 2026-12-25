@@ -46,7 +46,7 @@ ok(kick.status === 200 && kick.j.players.length === 50, 'host kicks a player');
 const tok = (await call('POST', `/rooms/${code}/join`, { name: 'Returner' })).j.token;
 st = (await call('POST', `/rooms/${code}/host`, { action: 'stream', fresh: true }, H)).j;
 ok(st.stream.fresh === true, 'host turns on New players each game');
-await call('POST', `/rooms/${code}/host`, { action: 'start' }, H);
+await call('POST', `/rooms/${code}/host`, { action: 'start', now: 1 }, H);
 await call('POST', `/rooms/${code}/host`, { action: 'end' }, H);
 const again = await call('POST', `/rooms/${code}/host`, { action: 'again' }, H);
 ok(again.status === 200 && again.j.phase === 'lobby' && again.j.players.length === 0, 'play again clears every player');

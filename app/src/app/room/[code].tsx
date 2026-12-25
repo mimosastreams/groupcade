@@ -17,6 +17,7 @@ import { useRoom } from '../../lib/useRoom';
 import { closeRoom } from '../../lib/closeRoom';
 import { Button, C, Card, H2, P, Screen, TopBar } from '../../ui/kit';
 import { NamePrompt } from '../../ui/NamePrompt';
+import { Countdown } from '../../ui/Countdown';
 
 export default function Room() {
   const { code } = useLocalSearchParams<{ code: string }>();
@@ -151,6 +152,12 @@ export default function Room() {
       ) : (
         <TriviaHost st={st as unknown as RoomState} {...common} />
       )}
+      <Countdown
+        go={askName === null && st.phase === 'lobby' ? st.go || 0 : 0}
+        now={now}
+        onStart={() => act('start', { now: 1 }).catch(() => refresh())}
+        onCancel={() => act('hold').catch(() => refresh())}
+      />
       <NamePrompt
         open={askName !== null}
         title="Play too"

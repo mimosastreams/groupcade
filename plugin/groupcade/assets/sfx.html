@@ -133,7 +133,7 @@ function baloneyStep(st){
 var TUNE = { lobby: 'lobby', draw: 'draw', show: 'draw', best: 'draw', write: 'think', vote: 'think', q: 'think' };
 function music(st){
   var name = TUNE[st.phase] || '', level = 1;
-  if (CFG.stream) name = '';
+  if (CFG.stream || st.go) name = '';
   if (name && TIMED[st.phase]) {
     var t = srv(), left = st.t1 - t;
     if (!st.t1 || t < st.t0 || st.t1 - st.t0 <= 20000 || left <= 10500) name = '';
@@ -173,6 +173,13 @@ function tick(){
     var stopAt = st.t0 + Math.min(2200, (st.t1 - st.t0) * 0.6);
     if (t >= stopAt) { X.play('land'); P.reel = 0; }
     else if (t >= P.reel) { X.play('click'); P.reel = t + 70 + 160 * Math.max(0, 1 - (stopAt - t) / 2200); }
+  }
+
+  // The countdown to the game: a tick a second, beeps for 3-2-1. The game's own start sound follows.
+  if (st.phase === 'lobby' && st.go) {
+    var n = Math.ceil((st.go - t) / 1000);
+    if (n > 0 && n <= 10 && n !== P.sec) { if (n <= 3) X.play('count', 0, n); else X.play('tick', 0, n % 2, n <= 5); }
+    P.sec = n;
   }
 
   // The clock: heartbeat under the last 20 s, ticks for the last 10, beeps for 3-2-1, buzzer at 0.
