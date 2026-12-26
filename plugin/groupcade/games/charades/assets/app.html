@@ -197,6 +197,7 @@ body.tv .reel{color:var(--gold)}
 @media (max-width:430px){.top{gap:8px;padding:12px}.top .logo{width:38px}.brand b{font-size:19px}.brand span{font-size:11px;letter-spacing:.05em;white-space:nowrap}.top .pill{padding:3px 9px;font-size:13px}.top .pill b{font-size:15px;letter-spacing:.08em}}
 /* A host who isn't in the game can join in at any point: a big button on a phone, a small one next to End game on a laptop. */
 .playnow,.startplay,.hosttools{display:none}
+.mirrornote ul{margin:8px 0 0;padding-left:20px;font-size:15px;font-weight:700;line-height:1.4}.mirrornote li+li{margin-top:6px}
 @media (max-width:820px){.playnow{display:flex;min-height:50px;font-size:19px}.startplay{display:flex;margin-bottom:12px}.playnow-sm{display:none!important}.hostview .meta .btn.sm.ghost{display:none}.hosttools{display:flex;justify-content:center;gap:4px;margin-top:4px;padding-top:12px;border-top:var(--bw) solid var(--soft)}.hosttools .btn{padding:0 14px;white-space:nowrap}}
 body.tv .foot{display:none}
 body.tv main{max-width:none;padding:3.4vh 4.4vw 4vh;gap:3vh}
@@ -746,11 +747,18 @@ function vLoading(){
   return '<div class="card center muted">Loading…</div>';
 }
 
+// Safari can only mirror the whole iPhone, so a host who plays would show everyone their screen (Elisha, 2026-12-25).
+function appLink(){ return CFG.iosApp ? '<a href="' + esc(CFG.iosApp) + '" target="_blank" rel="noopener">free Groupcade app</a>' : 'Groupcade app'; }
+function mirrorNote(){
+  if (!isApple || APP || !S.host) return '';
+  return '<div class="banner bad mirrornote">Using Screen Mirroring?<small>The TV will show your whole phone, even your secret prompts. To keep that private, do one of these:</small>' +
+    '<ul><li>Start a new game in the ' + appLink() + '. The TV only gets the game.</li><li>Or turn mirroring off, open <b>' + esc(CFG.tvLink.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</b> in the TV\'s browser or on a laptop plugged into it, and type <b>' + esc(S.code) + '</b>.</li></ul></div>';
+}
 function vJoin(){
   var st = S.st, who = '';
   if (st && st.players && st.players.length) who = '<p class="muted small" style="margin:10px 0 0">' + st.players.length + ' in: ' + st.players.slice(0, 12).map(function(p){ return pn(p); }).join(', ') + (st.players.length > 12 ? '…' : '') + '</p>';
   var playing = st && st.phase !== 'lobby' && st.phase !== 'end' ? '<div class="banner info">' + JOINMID + '</div>' : '';
-  return '<div class="card"><h1>Join game</h1><p class="muted" style="margin:6px 0 14px">Room <b class="stat" style="color:var(--text);letter-spacing:.12em">' + esc(S.code) + '</b></p>' +
+  return mirrorNote() + '<div class="card"><h1>Join game</h1><p class="muted" style="margin:6px 0 14px">Room <b class="stat" style="color:var(--text);letter-spacing:.12em">' + esc(S.code) + '</b></p>' +
     '<form id="joinf"><input type="hidden" id="jc" value="' + esc(S.code) + '">' + joinNameHtml(true) +
     '<div style="height:12px"></div><button class="btn go wide" ' + (S.busy || (S.err && !st) ? 'disabled' : '') + '>Join</button></form>' + who + '</div>' + (S.host ? '<button class="btn wide" data-act="hostscreen">Back to the host screen</button>' : '') + joinSaveHtml(S.code) + playing +
     '<div class="err" role="alert">' + esc(S.err) + '</div>' +
@@ -835,7 +843,7 @@ function tvSheet(){
   h += '<div class="opt"><b>TV browser or laptop</b><p>Open the web browser on your TV (or Silk on Fire TV, or a laptop plugged in with HDMI) and go to <b style="display:inline;color:var(--text)">' + esc(CFG.tvLink.replace(/^https?:\/\//,'')) + '</b> and type <b style="display:inline;color:var(--text);letter-spacing:.12em">' + esc(S.code) + '</b>. You keep running the game from this phone.</p></div>';
   if (APP && APP.tv && APP.os === 'android') h += '<div class="opt"><b>From the Groupcade app' + (APP.tvOn ? ' · TV connected' : '') + '</b><p>Tap Host screen, then Cast to Chromecast or Google TV, or plug into the TV with a USB-C to HDMI cable. The TV gets the big game screen and this phone stays your controller, so you can play too.</p></div>';
   else if (APP && APP.tv) h += '<div class="opt"><b>AirPlay from the Groupcade app' + (APP.tvOn ? ' · TV connected' : '') + '</b><p>Open Control Center, tap Screen Mirroring and pick your Apple TV or AirPlay TV. The TV gets the big game screen and this phone stays your controller, so you can play too.</p></div>';
-  else h += '<div class="opt"><b>' + (isApple ? 'AirPlay (Apple TV or AirPlay TV)' : 'Mirror your screen') + '</b><p>' + (isApple ? 'Open Control Center and tap Screen Mirroring.' : 'Use Cast screen or Smart View from your quick settings.') + ' Everyone sees your whole screen, so it works best if you are only hosting, not playing.</p></div>';
+  else h += '<div class="opt"><b>' + (isApple ? 'AirPlay (Apple TV or AirPlay TV)' : 'Mirror your screen') + '</b><p>' + (isApple ? 'Open Control Center and tap Screen Mirroring.' : 'Use Cast screen or Smart View from your quick settings.') + ' Everyone sees your whole screen, so it works best if you are only hosting, not playing.' + (isApple ? ' To play too, host in the ' + appLink() + ': the TV only gets the game.' : '') + '</p></div>';
   if (!Cast.ready && CFG.castApp && !isApple) h += '<p class="muted small" style="margin:0">No Cast button? Casting needs Chrome on Android or a computer, on the same Wi-Fi as the Chromecast.</p>';
   h += '<button class="btn wide" data-sheet="copytv">Copy TV link</button></div>';
   var d = document.createElement('div'); d.className = 'sheet'; d.id = 'sheet'; d.innerHTML = h;

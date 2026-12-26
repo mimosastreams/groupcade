@@ -141,6 +141,7 @@ class GC_Page {
 				'cast'     => (bool) $cast,
 				'castApp'  => preg_replace( '/[^A-Za-z0-9]/', '', (string) get_option( 'gc_cast_app', '' ) ),
 				'maxPlayers' => $game->max_players(),
+				'iosApp'   => esc_url_raw( GC_Home::store_url( 'ios' ) ),
 				'pickLink' => count( GC_Games::all() ) > 1 ? esc_url_raw( home_url( '/host/' ) ) : '',
 			),
 			$game->client_config()
