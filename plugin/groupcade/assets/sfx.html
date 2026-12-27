@@ -85,7 +85,7 @@ function place(){
 
 // ---------------------------------------------------------------- what to play, and when
 var TIMED = { q: 1, write: 1, vote: 1, draw: 1, show: 1, best: 1 };
-var P = { key: '', phase: '', players: -1, locked: -1, got: -1, step: -99, sec: -1, beat: 0, up: false, revealed: false, reel: 0, ended: '' };
+var P = { key: '', phase: '', players: -1, locked: -1, got: -1, step: -99, sec: -1, beat: 0, up: false, revealed: false, reel: 0, ended: '', wait: false };
 
 function phaseIn(st, prev){
   var g = st.game || CFG.game, ph = st.phase;
@@ -94,6 +94,7 @@ function phaseIn(st, prev){
   if (ph === 'q') { X.play('question'); return; }
   if (ph === 'write' || ph === 'draw') { X.play('go'); return; }
   if (ph === 'vote' || ph === 'best') { X.play('question'); return; }
+  if (ph === 'show' && g !== 'charades' && st.go > srv()) return; // Counting down first: tick() plays it at 0.
   if (ph === 'ready' || (ph === 'show' && g !== 'charades')) { X.play('whoosh'); X.play('land', 0.3); return; }
   if (ph === 'show') { X.play('go'); return; }
   if (ph === 'srev') { X.play('reveal'); return; }
@@ -176,8 +177,11 @@ function tick(){
     else if (t >= P.reel) { X.play('click'); P.reel = t + 70 + 160 * Math.max(0, 1 - (stopAt - t) / 2200); }
   }
 
-  // The countdown to the game: a tick a second, beeps for 3-2-1. The game's own start sound follows.
-  if (st.phase === 'lobby' && st.go) {
+  // Countdown to the game or to the first sketch: a tick a second, beeps for 3-2-1. The start sound follows.
+  if (P.wait && st.phase === 'show' && t >= st.t0) { P.wait = false; X.play('whoosh'); X.play('land', 0.3); }
+  if (st.phase !== 'show') P.wait = false;
+  if (st.go > t) {
+    if (st.phase === 'show') P.wait = true;
     var n = Math.ceil((st.go - t) / 1000);
     if (n > 0 && n <= 10 && n !== P.sec) { if (n <= 3) X.play('count', 0, n); else X.play('tick', 0, n % 2, n <= 5); }
     P.sec = n;

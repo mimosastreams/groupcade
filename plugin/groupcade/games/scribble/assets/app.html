@@ -980,6 +980,7 @@ function delay(){
   if (document.hidden) return 6000;
   var left = st.t1 ? st.t1 - nowS() : 99999;
   var base = { lobby: 2000, draw: 2000, show: 900, srev: 1200, board: 1500, best: 1500, end: 3000 }[st.phase] || 2000;
+  if (st.phase === 'draw' && (S.mode !== 'play' || (st.me && st.me.done))) base = 1000; // Catch the countdown to the guessing early.
   if (S.mode === 'play' && st.stream && st.stream.on) base *= 2; // Up to 200 phones in a stream room: check half as often.
   if (st.phase === 'draw' || st.phase === 'best') left += st.grace;
   if (left > 0 && left < base) return Math.max(150, left + 150);

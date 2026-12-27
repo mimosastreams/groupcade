@@ -156,10 +156,11 @@ export default function Room() {
         <TriviaHost st={st as unknown as RoomState} {...common} />
       )}
       <Countdown
-        go={askName === null && st.phase === 'lobby' ? st.go || 0 : 0}
+        go={askName === null ? st.go || 0 : 0}
+        title={st.phase === 'lobby' ? 'Get ready!' : 'Pencils down! Get ready to guess'}
         now={now}
-        onStart={() => act('start', { now: 1 }).catch(() => refresh())}
-        onCancel={() => act('hold').catch(() => refresh())}
+        onStart={() => (st.phase === 'lobby' ? act('start', { now: 1 }) : act('next')).catch(() => refresh())}
+        onCancel={st.phase === 'lobby' ? () => act('hold').catch(() => refresh()) : undefined}
       />
       <NamePrompt
         open={askName !== null}

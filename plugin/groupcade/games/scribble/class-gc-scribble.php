@@ -21,6 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class GC_Scribble extends GC_Game {
 
+	const LOOK_MS    = 5000;  // Countdown between the last drawing and the first guess, so everyone can look up (Dylan, 2026-12-24).
 	const SHOW_MS    = 45000;
 	const MISS_PTS    = 200;   // What the artist loses when nobody guesses the sketch (each right guess earns them 200).
 	const SREV_MS    = 6500;
@@ -474,7 +475,7 @@ class GC_Scribble extends GC_Game {
 			$this->after_round( $room, GC_Room::now_ms() );
 			return;
 		}
-		$this->show( $room, 0, GC_Room::now_ms() );
+		$this->show( $room, 0, GC_Room::now_ms() + self::LOOK_MS );
 	}
 
 	private function show( &$room, $k, $at ) {
@@ -691,6 +692,9 @@ class GC_Scribble extends GC_Game {
 				if ( 'show' !== $s['phase'] || (int) $s['round'] !== $round || (int) $s['k'] !== $k || $now > (int) $s['t1'] ) {
 					return new WP_Error( 'closed', 'Too late for that one.', array( 'status' => 409 ) );
 				}
+				if ( $now < (int) $s['t0'] ) {
+					return new WP_Error( 'early', 'Hold on, guessing starts in a moment.', array( 'status' => 409 ) );
+				}
 				$q = $s['queue'][ $k ];
 				if ( (int) $q['id'] === $id ) {
 					return new WP_Error( 'yours', 'That\'s your drawing! Watch them guess.', array( 'status' => 409 ) );
@@ -789,7 +793,11 @@ class GC_Scribble extends GC_Game {
 				return true;
 			case 'next':
 				// Skip ahead: end the drawing clock, the guessing, the answer or the scores.
-				if ( in_array( $s['phase'], array( 'show', 'srev', 'board' ), true ) ) {
+				if ( 'show' === $s['phase'] && GC_Room::now_ms() < (int) $s['t0'] ) {
+					$s['t0'] = GC_Room::now_ms(); // Still counting down: start the guessing now.
+					$s['t1'] = $s['t0'] + self::SHOW_MS;
+					GC_Room::save( $room );
+				} elseif ( in_array( $s['phase'], array( 'show', 'srev', 'board' ), true ) ) {
 					$s['t1'] = GC_Room::now_ms();
 					GC_Room::save( $room );
 				} elseif ( in_array( $s['phase'], array( 'draw', 'best' ), true ) ) {
@@ -886,6 +894,9 @@ class GC_Scribble extends GC_Game {
 			'owned'   => ! empty( $room['owner_id'] ),
 			'mode'    => 'points',
 		);
+		if ( 'show' === $phase && GC_Room::now_ms() < (int) $s['t0'] ) {
+			$out['go'] = (int) $s['t0']; // Every screen counts down to the first sketch.
+		}
 		if ( 'draw' === $phase ) {
 			$out['drawers'] = count( (array) ( $s['asg'] ?? array() ) );
 		}

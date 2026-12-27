@@ -57,6 +57,21 @@ async function shots() {
   ok(!(await pages.phone.isVisible('[data-go=now]')), 'players get no Start now button');
   await pages.host.click('[data-go=now]'); await sleep(2500);
   for (const k in pages) ok(!(await pages[k].evaluate(() => document.body.classList.contains('gcgo'))), `${k}: the countdown is gone once the game starts`);
+  // Scribble Squad: everyone done drawing, then a shorter countdown before the guessing.
+  await call('POST', `/rooms/${code}/action`, { type: 'draw', round: 1, strokes: [{ c: '#1B1F3B', w: 10, p: '100,100,900,100,900,700,100,700,100,100' }], done: true }, { 'X-Party-Token': tok });
+  for (let i = 0; i < 40 && (await call('GET', `/rooms/${code}`)).j.phase !== 'show'; i++) await sleep(100);
+  await sleep(2100); // Phones check every 2 seconds while drawing.
+  for (const k in pages) { const t = await pages[k].evaluate(() => document.body.classList.contains('gcgo') && document.querySelector('#gcgo .t').textContent + ' ' + document.querySelector('#gcgo .n').textContent); ok(/^Pencils down.* [2-4]$/.test(t), `${k} before the guessing: ${t}`); if (OUT) await pages[k].screenshot({ path: `${OUT}/guess-${k}.png` }); }
+  ok(await pages.host.isVisible('[data-go=now]') && !(await pages.host.isVisible('[data-go=hold]')), 'the host can start the guessing now, with no Cancel');
+  const go2 = (await call('GET', `/rooms/${code}`)).j;
+  const t = Date.now();
+  const [res] = await Promise.all([pages.host.waitForResponse((r) => r.url().includes('/host')), pages.host.click('[data-go=now]')]);
+  console.log(`       (the server took ${Date.now() - t} ms, HTTP ${res.status()})`);
+  await sleep(1500);
+  const g = (await call('GET', `/rooms/${code}`)).j;
+  ok(g.phase === 'show' && !g.go && g.t1 - g.t0 === 45000, `Start now opens the guessing with the full time (${go2.phase} ${go2.go - go2.now} left, then ${g.phase} ${g.go} ${g.t1 - g.t0})`);
+  for (const k in pages) ok(!(await pages[k].evaluate(() => document.body.classList.contains('gcgo'))), `${k}: the guessing is on screen`);
+  if (OUT) { await sleep(2500); await pages.tv.screenshot({ path: `${OUT}/guess-tv-after.png` }); }
   await b.close();
 }
 await Promise.all([...Object.keys(first).map(run), shots()]);

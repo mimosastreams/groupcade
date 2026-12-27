@@ -64,7 +64,13 @@ for (let i = 0; i < 3; i++) {
   ok(r.status === 200, `${names[i]} sent a sketch`);
 }
 st = await waitPhase(code, 'show', H, 6000);
-ok(st.cur && st.cur.sketch.length === 2 && st.cur.n === 3, 'everyone done: the first sketch is on the TV');
+ok(st.cur && st.cur.sketch.length === 2 && st.cur.n === 3, 'everyone done: the first sketch is up next');
+ok(st.go === st.t0 && st.go - st.now > 3000 && st.t1 - st.t0 === 45000, `a countdown comes first (${((st.go - st.now) / 1000).toFixed(1)} s left), with the full 45 s to guess after it`);
+const early = await call('POST', `/rooms/${code}/action`, { type: 'guess', round: 1, k: 0, text: words[names.indexOf(st.cur.artist)] }, P[names.findIndex((n) => n !== st.cur.artist)]);
+ok(early.status === 409 && early.j.code === 'early', 'no guessing during the countdown');
+await sleep(st.go - st.now + 100);
+st = await state(code, H);
+ok(st.phase === 'show' && !st.go, 'the guessing opens at 0');
 ok(!st.cur.word && /^[_ \-']+$/.test(st.cur.mask), `TV sees only the mask "${st.cur.mask}"`);
 const artist = names.indexOf(st.cur.artist);
 const word = words[artist];
