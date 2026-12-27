@@ -1,40 +1,43 @@
-<!-- The 10 second countdown before a game starts, over every screen. Added to every game page by GC_Page::html(). -->
+<!-- Countdowns over every screen: 10 seconds before a game starts, and before the guessing in Scribble Squad (st.go). Added to every game page by GC_Page::html(). -->
 <style>
 #gcgo{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:20px;text-align:center;background:rgba(27,31,59,.93);color:#fff;font-family:"Nunito",system-ui,sans-serif}
 body.gcgo #gcgo{display:flex}
 #gcgo .t{font-weight:800;font-size:clamp(20px,4.4vh,60px);margin:0}
-#gcgo .n{font-family:"Baloo 2","Nunito",system-ui,sans-serif;font-weight:800;font-size:min(46vh,60vw);line-height:1;color:#FFC93C;font-variant-numeric:tabular-nums}
+#gcgo .n{pointer-events:none;font-family:"Baloo 2","Nunito",system-ui,sans-serif;font-weight:800;font-size:min(46vh,60vw);line-height:1;color:#FFC93C;font-variant-numeric:tabular-nums}
 #gcgo.hot .n{color:#FF6B4A}
 #gcgo .n.pop{animation:gcgo .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes gcgo{from{transform:scale(1.35);opacity:.3}to{transform:none;opacity:1}}
-#gcgo .b{display:none;gap:12px;flex-wrap:wrap;justify-content:center}
+#gcgo .b{position:relative;z-index:1;display:none;gap:12px;flex-wrap:wrap;justify-content:center}
 body.gcgo-host #gcgo .b{display:flex}
+#gcgo.mid [data-go=hold]{display:none}
 #gcgo button{min-height:52px;padding:8px 22px;border-radius:999px;border:3px solid #fff;background:transparent;color:#fff;font:800 18px "Nunito",system-ui,sans-serif;cursor:pointer}
 #gcgo button.go{background:#3ED68C;border-color:#3ED68C;color:#1B1F3B}
 @media (prefers-reduced-motion:reduce){#gcgo .n.pop{animation:none}}
 </style>
-<div id="gcgo" role="timer" aria-label="The game is about to start"><p class="t">Get ready!</p><div class="n"></div><div class="b"><button type="button" class="go" data-go="now">Start now</button><button type="button" data-go="hold">Cancel</button></div></div>
+<div id="gcgo" role="timer" aria-label="Starting soon"><p class="t">Get ready!</p><div class="n"></div><div class="b"><button type="button" class="go" data-go="now">Start now</button><button type="button" data-go="hold">Cancel</button></div></div>
 <script>
 (function(){
 "use strict";
 var H = window.GCHooks || {}, S = H.S, box = document.getElementById('gcgo');
 if (!S || !box) return;
-var num = box.querySelector('.n'), last = null;
+var num = box.querySelector('.n'), title = box.querySelector('.t'), last = null;
 function draw(){
-  var st = S.st, on = !!(st && S.code && st.phase === 'lobby' && st.go);
+  var st = S.st, left = st && st.go ? st.go - (H.now ? H.now() : Date.now()) : 0, lobby = !!st && st.phase === 'lobby';
+  // From the lobby it stays up ("Go!") until the game is on; mid-game it lifts right at 0.
+  var on = !!(st && S.code && st.go && (lobby || left > 0));
   document.body.classList.toggle('gcgo', on);
   document.body.classList.toggle('gcgo-host', on && S.mode === 'host');
   if (!on) { last = null; return; }
-  var n = Math.min(10, Math.ceil((st.go - (H.now ? H.now() : Date.now())) / 1000)), t = n > 0 ? String(n) : 'Go!';
+  var n = Math.min(10, Math.ceil(left / 1000)), t = n > 0 ? String(n) : 'Go!';
   if (t === last) return;
-  last = t; num.textContent = t;
+  last = t; title.textContent = lobby ? 'Get ready!' : 'Pencils down! Get ready to guess'; box.classList.toggle('mid', !lobby); num.textContent = t;
   box.classList.toggle('hot', n <= 3);
   num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop');
 }
 box.addEventListener('click', function(e){
   var a = e.target.getAttribute && e.target.getAttribute('data-go');
   if (!a || !H.hostDo) return;
-  if (a === 'now') H.hostDo('start', { now: 1 }); else H.hostDo('hold');
+  if (a === 'now') { if (S.st && S.st.phase === 'lobby') H.hostDo('start', { now: 1 }); else H.hostDo('next'); } else H.hostDo('hold');
 });
 setInterval(draw, 100);
 })();

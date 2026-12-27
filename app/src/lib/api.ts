@@ -160,7 +160,7 @@ export type BaseState = {
   owned?: boolean;
   winners?: string[];
   stopped?: boolean;
-  /** Counting down to the game: when it starts (server ms). */
+  /** Counting down to the game, or to the first sketch: when it starts (server ms). */
   go?: number;
 };
 

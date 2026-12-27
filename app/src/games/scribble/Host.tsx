@@ -282,7 +282,7 @@ function ShowStep({ st, me, send }: { st: ScribbleState; me: ScribbleState['me']
         <Tag text={`Sketch ${cur.k + 1} of ${cur.n}`} bg={C.white} />
         <Tag text={`By ${cur.artist}`} bg={C.goldTint} />
       </Row>
-      <Sketch strokes={cur.sketch} label={`${cur.artist}'s sketch`} />
+      <Sketch strokes={st.go ? [] : cur.sketch} label={`${cur.artist}'s sketch`} />
       <Card tint={reveal ? C.mintTint : C.white} style={{ alignItems: 'center', gap: 2, paddingVertical: 10 }}>
         {reveal || cur.word ? (
           <>
