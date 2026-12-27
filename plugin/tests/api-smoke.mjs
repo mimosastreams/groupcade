@@ -60,6 +60,7 @@ async function game(mode) {
   const st0 = await call('POST', `/rooms/${code}/host`, { action: 'start', now: 1 }, H);
   ok(st0.j.phase === 'cat', 'start goes to the category card');
 
+  let before = 0; // Scores carry over from round to round.
   for (let round = 1; round <= 2; round++) {
     const q = await waitPhase(code, 'q', toks[0]);
     ok(q.round === round && q.choices.length === 4 && ['Movies', 'Music'].includes(q.cat), `round ${round}: question in ${q.cat}`);
@@ -87,7 +88,8 @@ async function game(mode) {
       }
     } else {
       const sum = rev.players.reduce((n, p) => n + p.score, 0);
-      ok(rev.last.right > 2 ? sum === 0 : sum >= 500, 'points awarded for the right answer only');
+      ok(rev.last.right > 2 ? sum === before : sum >= before + 500, 'points awarded for the right answer only');
+      before = sum;
     }
     if (rev.phase === 'rev' && mode === 'survive' && rev.alive <= 1) break; // Game over.
     await call('POST', `/rooms/${code}/host`, { action: 'next' }, H);
