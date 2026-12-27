@@ -40,13 +40,11 @@ Hard | Food & Drink | What is the scale used to measure how hot a chili pepper i
 Hard | Food & Drink | Which spirit is made from the blue agave plant? | Tequila | Rum | Gin | Vodka
 Hard | Food & Drink | What kind of nut is used to make traditional pesto alla genovese? | Pine nuts | Walnuts | Almonds | Pistachios
 Hard | Food & Drink | Which country invented the sandwich known as the "banh mi"? | Vietnam | France | China | Thailand
-Hard | Brunch | What is the classic ratio of a traditional mimosa? | Equal parts champagne and orange juice | 3 parts juice to 1 champagne | 2 parts vodka to 1 juice | 4 parts champagne to 1 juice
-Hard | Brunch | Which New York restaurant is often credited with inventing eggs Benedict? | Delmonico's | Katz's Deli | Tavern on the Green | The Plaza
-Hard | Brunch | What is the French name for a croissant filled with almond cream? | Croissant aux amandes | Pain aux raisins | Chausson | Brioche feuilletee
-Hard | Brunch | Which hotel is credited with the mimosa's creation, according to one popular story? | The Ritz in Paris | The Savoy in London | The Waldorf Astoria | The Plaza Hotel
-Hard | Brunch | What is a "Michelada" mainly made with? | Beer and lime | Tequila and grapefruit | Vodka and tomato | Rum and coconut
-Hard | Brunch | What is the Dutch baby? | A big oven-baked pancake | A small Dutch waffle | A cheese omelet | A mini doughnut
-Hard | Brunch | What is the name of a mimosa made with beer instead of champagne? | Beermosa | Shandy | Radler | Snakebite
+Hard | Food & Drink | Which New York restaurant is often credited with inventing eggs Benedict? | Delmonico's | Katz's Deli | Tavern on the Green | The Plaza
+Hard | Food & Drink | What is the French name for a croissant filled with almond cream? | Croissant aux amandes | Pain aux raisins | Chausson | Brioche feuilletee
+Hard | Food & Drink | Which hotel is credited with the mimosa's creation, according to one popular story? | The Ritz in Paris | The Savoy in London | The Waldorf Astoria | The Plaza Hotel
+Hard | Food & Drink | What is a "Michelada" mainly made with? | Beer and lime | Tequila and grapefruit | Vodka and tomato | Rum and coconut
+Hard | Food & Drink | What is the Dutch baby? | A big oven-baked pancake | A small Dutch waffle | A cheese omelet | A mini doughnut
 Hard | Geography | What is the capital of Canada's province of British Columbia? | Victoria | Vancouver | Kelowna | Surrey
 Hard | Geography | Which country has the longest coastline in the world? | Canada | Russia | Australia | Indonesia
 Hard | Geography | What is the deepest lake in the world? | Lake Baikal | Lake Tanganyika | Lake Superior | Caspian Sea
@@ -224,31 +222,29 @@ Medium | Food & Drink | The hamburger is named after a city in which country? | 
 Easy | Food & Drink | What kind of drink is an espresso? | Coffee | Tea | Hot chocolate | Liqueur
 Easy | Food & Drink | Which cheese is traditionally used on a classic margherita pizza? | Mozzarella | Cheddar | Parmesan | Provolone
 Easy | Food & Drink | What does the "BLT" sandwich stand for? | Bacon, lettuce, tomato | Beef, lettuce, tomato | Bacon, lemon, turkey | Brisket, lettuce, toast
-Easy | Brunch | What two ingredients make a classic mimosa? | Champagne and orange juice | Vodka and orange juice | Prosecco and grapefruit juice | Champagne and peach juice
-Easy | Brunch | Which brunch cocktail is made with champagne and peach puree? | Bellini | Mimosa | Kir Royale | French 75
-Medium | Brunch | What is the brunch drink "Buck's Fizz" closest to? | A mimosa | A Bloody Mary | A screwdriver | A margarita
-Easy | Brunch | What sauce goes on eggs Benedict? | Hollandaise | Bearnaise | Alfredo | Gravy
-Easy | Brunch | What type of bread is eggs Benedict usually served on? | English muffin | Bagel | Croissant | Sourdough toast
-Medium | Brunch | What is a "shakshuka"? | Eggs poached in tomato sauce | A sweet pancake | A type of bagel | Fried potatoes
-Easy | Brunch | Which country is the Belgian waffle named after? | Belgium | France | Netherlands | Germany
-Easy | Brunch | What is French toast dipped in before frying? | Egg and milk | Pancake batter | Orange juice | Butter only
-Easy | Brunch | Which vodka cocktail is made with tomato juice? | Bloody Mary | Screwdriver | Cosmopolitan | Moscow Mule
-Easy | Brunch | What is a "screwdriver" cocktail made of? | Vodka and orange juice | Gin and orange juice | Rum and pineapple | Vodka and cranberry
-Easy | Brunch | Which syrup is made from the sap of trees? | Maple syrup | Corn syrup | Agave syrup | Golden syrup
-Medium | Brunch | What is the Mexican breakfast of fried tortillas in salsa called? | Chilaquiles | Enchiladas | Tamales | Quesadillas
-Easy | Brunch | What is the word "brunch" a mix of? | Breakfast and lunch | Bread and lunch | Brew and lunch | Brunette and munch
-Easy | Brunch | Champagne must come from which country to be called champagne? | France | Italy | Spain | Germany
-Medium | Brunch | What is the Italian sparkling wine often used in cheap mimosas? | Prosecco | Cava | Lambrusco | Moscato
-Medium | Brunch | Which sparkling wine comes from Spain? | Cava | Prosecco | Champagne | Sekt
-Easy | Brunch | What is the name of a stack of pancakes in diner slang? | A short stack | A tall boy | A pile up | A flap stack
-Easy | Brunch | Which fruit is in a traditional mimosa? | Orange | Grapefruit | Peach | Mango
-Easy | Brunch | What do you call eggs cooked in simmering water without the shell? | Poached | Coddled | Shirred | Scrambled
-Medium | Brunch | What is a "Monte Cristo"? | A fried ham and cheese sandwich | A coffee drink | A fruit tart | An omelette
-Easy | Brunch | What is avocado toast often topped with for crunch and heat? | Red pepper flakes | Sugar | Gummy bears | Ketchup
-Easy | Brunch | Which country does the breakfast pastry "pain au chocolat" come from? | France | Belgium | Switzerland | Austria
-Easy | Brunch | What is a frittata? | An Italian egg dish | A fried dough | A fruit salad | A type of bacon
-Easy | Brunch | What is the main ingredient in hash browns? | Potatoes | Onions | Cabbage | Corn
-Medium | Brunch | What do you call eggs Benedict made with spinach instead of ham? | Eggs Florentine | Eggs Royale | Eggs Neptune | Eggs Sardou
+Easy | Food & Drink | What two ingredients make a classic mimosa? | Champagne and orange juice | Vodka and orange juice | Prosecco and grapefruit juice | Champagne and peach juice
+Easy | Food & Drink | Which cocktail is made with champagne and peach puree? | Bellini | Mimosa | Kir Royale | French 75
+Medium | Food & Drink | What is the brunch drink "Buck's Fizz" closest to? | A mimosa | A Bloody Mary | A screwdriver | A margarita
+Easy | Food & Drink | What sauce goes on eggs Benedict? | Hollandaise | Bearnaise | Alfredo | Gravy
+Easy | Food & Drink | What type of bread is eggs Benedict usually served on? | English muffin | Bagel | Croissant | Sourdough toast
+Medium | Food & Drink | What is a "shakshuka"? | Eggs poached in tomato sauce | A sweet pancake | A type of bagel | Fried potatoes
+Easy | Food & Drink | Which country is the Belgian waffle named after? | Belgium | France | Netherlands | Germany
+Easy | Food & Drink | What is French toast dipped in before frying? | Egg and milk | Pancake batter | Orange juice | Butter only
+Easy | Food & Drink | Which vodka cocktail is made with tomato juice? | Bloody Mary | Screwdriver | Cosmopolitan | Moscow Mule
+Easy | Food & Drink | What is a "screwdriver" cocktail made of? | Vodka and orange juice | Gin and orange juice | Rum and pineapple | Vodka and cranberry
+Easy | Food & Drink | Which syrup is made from the sap of trees? | Maple syrup | Corn syrup | Agave syrup | Golden syrup
+Medium | Food & Drink | What is the Mexican breakfast of fried tortillas in salsa called? | Chilaquiles | Enchiladas | Tamales | Quesadillas
+Easy | Food & Drink | What is the word "brunch" a mix of? | Breakfast and lunch | Bread and lunch | Brew and lunch | Brunette and munch
+Easy | Food & Drink | Champagne must come from which country to be called champagne? | France | Italy | Spain | Germany
+Medium | Food & Drink | Which sparkling wine comes from Spain? | Cava | Prosecco | Champagne | Sekt
+Easy | Food & Drink | What is the name of a stack of pancakes in diner slang? | A short stack | A tall boy | A pile up | A flap stack
+Easy | Food & Drink | What do you call eggs cooked in simmering water without the shell? | Poached | Coddled | Shirred | Scrambled
+Medium | Food & Drink | What is a "Monte Cristo"? | A fried ham and cheese sandwich | A coffee drink | A fruit tart | An omelette
+Easy | Food & Drink | What is avocado toast often topped with for crunch and heat? | Red pepper flakes | Sugar | Gummy bears | Ketchup
+Easy | Food & Drink | Which country does the breakfast pastry "pain au chocolat" come from? | France | Belgium | Switzerland | Austria
+Easy | Food & Drink | What is a frittata? | An Italian egg dish | A fried dough | A fruit salad | A type of bacon
+Easy | Food & Drink | What is the main ingredient in hash browns? | Potatoes | Onions | Cabbage | Corn
+Medium | Food & Drink | What do you call eggs Benedict made with spinach instead of ham? | Eggs Florentine | Eggs Royale | Eggs Neptune | Eggs Sardou
 Medium | Geography | What is the capital of Australia? | Canberra | Sydney | Melbourne | Perth
 Easy | Geography | Which is the largest ocean on Earth? | Pacific Ocean | Atlantic Ocean | Indian Ocean | Arctic Ocean
 Easy | Geography | What is the longest river in South America? | Amazon | Parana | Orinoco | Magdalena
@@ -579,31 +575,28 @@ Hard | Food & Drink | Which French sauce is made of butter, egg yolks and lemon 
 Hard | Food & Drink | What is the main ingredient in the Middle Eastern dip baba ghanoush? | Eggplant | Chickpeas | Yogurt | Peppers
 Hard | Food & Drink | Which spirit is used in a classic Moscow Mule? | Vodka | Gin | Rum | Whiskey
 Hard | Food & Drink | What type of pastry is a baklava made with? | Phyllo | Puff pastry | Shortcrust | Choux
-Easy | Brunch | What is the main ingredient in pancakes besides eggs and milk? | Flour | Rice | Sugar | Cornstarch
-Easy | Brunch | What fruit juice is in a classic mimosa? | Orange juice | Apple juice | Grape juice | Cranberry juice
-Easy | Brunch | Which breakfast food has square pockets that hold syrup? | Waffles | Pancakes | Crepes | French toast
-Easy | Brunch | What is bacon usually made from? | Pork | Beef | Chicken | Lamb
-Easy | Brunch | What do you call eggs cooked with the yolk runny and facing up? | Sunny side up | Scrambled | Poached | Hard boiled
-Easy | Brunch | What is a bagel with cream cheese and smoked salmon often called? | Lox bagel | Club bagel | Reuben | BLT
-Easy | Brunch | Which hot drink is made with espresso and steamed milk foam? | Cappuccino | Hot chocolate | Chai | Green tea
-Easy | Brunch | What meal is eaten between breakfast and lunch? | Brunch | Dinner | Supper | Snack
-Easy | Brunch | What is a thin French pancake called? | Crepe | Waffle | Blini | Scone
-Easy | Brunch | What is a bagel boiled before? | Baking | Frying | Grilling | Freezing
-Medium | Brunch | What is the name of eggs Benedict made with smoked salmon? | Eggs Royale | Eggs Florentine | Eggs Sardou | Eggs Hussarde
-Medium | Brunch | Which country is the origin of the croque monsieur? | France | Italy | Belgium | Switzerland
-Medium | Brunch | What is a croque madame? | A croque monsieur with a fried egg on top | A sweet crepe | A ham omelet | A cheese croissant
-Medium | Brunch | Which country does the dish "huevos rancheros" come from? | Mexico | Spain | Cuba | Argentina
-Medium | Brunch | What is a "flat white"? | An espresso drink with steamed milk | Iced tea | A white wine | A vanilla milkshake
-Medium | Brunch | What is a Bellini traditionally made with? | Prosecco and peach puree | Champagne and orange juice | Vodka and tomato | Gin and lemon
-Medium | Brunch | Which British dish is a full plate of eggs, bacon, sausage, beans and toast? | A full English breakfast | A ploughman's lunch | Bubble and squeak | A Sunday roast
-Medium | Brunch | What does a "mimosa bar" let guests do? | Mix their own mimosas | Order brunch food | Play games | Pour coffee
-Medium | Brunch | Which breakfast meat comes in links or patties? | Sausage | Bacon | Ham | Salami
-Hard | Brunch | In the 1920s, which bartender is said to have invented the mimosa at the Ritz in Paris? | Frank Meier | Harry MacElhone | Jerry Thomas | Ernest Hemingway
-Hard | Brunch | What is the Turkish breakfast dish of eggs cooked with tomatoes and peppers? | Menemen | Shakshuka | Borek | Simit
-Hard | Brunch | What is "kedgeree"? | A rice dish with fish and eggs | A sweet pastry | A potato pancake | A breakfast sausage
-Hard | Brunch | What is the name of the Spanish potato and egg omelet? | Tortilla espanola | Frittata | Quiche | Huevos rotos
-Hard | Brunch | What is a "Kir Royale" made of? | Champagne and blackcurrant liqueur | Prosecco and peach | Wine and soda | Gin and tonic
-Hard | Brunch | What is the name of the Belgian waffle style made with pearl sugar? | Liege waffle | Brussels waffle | Stroopwafel | Hong Kong waffle
+Easy | Food & Drink | What is the main ingredient in pancakes besides eggs and milk? | Flour | Rice | Sugar | Cornstarch
+Easy | Food & Drink | Which breakfast food has square pockets that hold syrup? | Waffles | Pancakes | Crepes | French toast
+Easy | Food & Drink | What is bacon usually made from? | Pork | Beef | Chicken | Lamb
+Easy | Food & Drink | What do you call eggs cooked with the yolk runny and facing up? | Sunny side up | Scrambled | Poached | Hard boiled
+Easy | Food & Drink | What is a bagel with cream cheese and smoked salmon often called? | Lox bagel | Club bagel | Reuben | BLT
+Easy | Food & Drink | Which hot drink is made with espresso and steamed milk foam? | Cappuccino | Hot chocolate | Chai | Green tea
+Easy | Food & Drink | What meal is eaten between breakfast and lunch? | Brunch | Dinner | Supper | Snack
+Easy | Food & Drink | What is a thin French pancake called? | Crepe | Waffle | Blini | Scone
+Easy | Food & Drink | What is a bagel boiled before? | Baking | Frying | Grilling | Freezing
+Medium | Food & Drink | What is the name of eggs Benedict made with smoked salmon? | Eggs Royale | Eggs Florentine | Eggs Sardou | Eggs Hussarde
+Medium | Food & Drink | Which country is the origin of the croque monsieur? | France | Italy | Belgium | Switzerland
+Medium | Food & Drink | What is a croque madame? | A croque monsieur with a fried egg on top | A sweet crepe | A ham omelet | A cheese croissant
+Medium | Food & Drink | Which country does the dish "huevos rancheros" come from? | Mexico | Spain | Cuba | Argentina
+Medium | Food & Drink | What is a "flat white"? | An espresso drink with steamed milk | Iced tea | A white wine | A vanilla milkshake
+Medium | Food & Drink | What is a Bellini traditionally made with? | Prosecco and peach puree | Champagne and orange juice | Vodka and tomato | Gin and lemon
+Medium | Food & Drink | Which British dish is a full plate of eggs, bacon, sausage, beans and toast? | A full English breakfast | A ploughman's lunch | Bubble and squeak | A Sunday roast
+Medium | Food & Drink | Which breakfast meat comes in links or patties? | Sausage | Bacon | Ham | Salami
+Hard | Food & Drink | What is the Turkish breakfast dish of eggs cooked with tomatoes and peppers? | Menemen | Shakshuka | Borek | Simit
+Hard | Food & Drink | What is "kedgeree"? | A rice dish with fish and eggs | A sweet pastry | A potato pancake | A breakfast sausage
+Hard | Food & Drink | What is the name of the Spanish potato and egg omelet? | Tortilla espanola | Frittata | Quiche | Huevos rotos
+Hard | Food & Drink | What is a "Kir Royale" made of? | Champagne and blackcurrant liqueur | Prosecco and peach | Wine and soda | Gin and tonic
+Hard | Food & Drink | What is the name of the Belgian waffle style made with pearl sugar? | Liege waffle | Brussels waffle | Stroopwafel | Hong Kong waffle
 Easy | Geography | What is the capital of France? | Paris | Lyon | Marseille | Nice
 Easy | Geography | Which continent is Egypt in? | Africa | Asia | Europe | South America
 Easy | Geography | What is the capital of Italy? | Rome | Milan | Venice | Naples
@@ -951,127 +944,118 @@ Medium | Animals | Which African animal looks like a zebra-giraffe mix? | Okapi 
 Medium | Animals | What is another name for a wildebeest? | Gnu | Eland | Ibex | Oryx
 Hard | Animals | Which bird is famous for its mimicry, including chainsaws and camera shutters? | Lyrebird | Mockingbird | Parrot | Myna
 Hard | Animals | What type of animal is a gharial? | Crocodilian | Lizard | Fish | Bird
-Easy | Brunch | What do you usually pour on pancakes? | Syrup | Ketchup | Gravy | Mustard
-Easy | Brunch | What is a croissant shaped like? | A crescent | A circle | A square | A star
-Easy | Brunch | What fruit is mashed to make guacamole? | Avocado | Banana | Mango | Pear
-Easy | Brunch | What is a bagel shaped like? | A ring | A triangle | A square | A stick
-Easy | Brunch | What are scrambled eggs cooked in? | A pan | An oven | A toaster | A blender
-Easy | Brunch | Which spread is made from crushed peanuts? | Peanut butter | Jam | Nutella | Margarine
-Easy | Brunch | What is jam made from? | Fruit and sugar | Milk and eggs | Nuts and oil | Flour and water
-Easy | Brunch | What is a breakfast burrito wrapped in? | A tortilla | A crepe | A bun | Lettuce
-Easy | Brunch | What is yogurt layered with fruit and granola called? | A parfait | A smoothie | A sundae | A trifle
-Easy | Brunch | What is a smoothie made in? | A blender | An oven | A toaster | A waffle iron
-Easy | Brunch | What machine makes toast? | A toaster | A blender | A kettle | A microwave
-Easy | Brunch | What color is the yolk of an egg? | Yellow | White | Green | Brown
-Easy | Brunch | Which hot drink is often served with a tea bag? | Tea | Coffee | Cocoa | Cider
-Easy | Brunch | What is a cinnamon roll shaped like? | A spiral | A square | A star | A heart
-Easy | Brunch | What kind of food is a muffin? | A small baked cake or bread | A fried egg | A meat patty | A drink
-Easy | Brunch | Which breakfast cereal grain is used in oatmeal? | Oats | Rice | Corn | Wheat
-Easy | Brunch | What is melted on top of a cheese omelet? | Cheese | Butter only | Syrup | Jam
-Easy | Brunch | What do you call bread that has been browned with heat? | Toast | Crouton | Biscuit | Bun
-Easy | Brunch | What is a doughnut usually cooked in? | Hot oil | A toaster | Boiling water | A blender
-Easy | Brunch | Which juice is made from apples? | Apple juice | Cider vinegar | Lemonade | Grape juice
-Easy | Brunch | What is the hole in the middle of a doughnut famous for? | Being empty | Holding jam | Holding cream | Holding fruit
-Easy | Brunch | What is iced coffee served with? | Ice | Hot milk only | Soup | Syrup only
-Easy | Brunch | Which breakfast dish is a thick slice of bread soaked and fried? | French toast | Grilled cheese | Garlic bread | Crostini
-Easy | Brunch | What is a latte mostly made of? | Espresso and steamed milk | Tea and water | Juice and soda | Cocoa and cream
-Easy | Brunch | What fruit is often sliced on top of a waffle with whipped cream? | Strawberries | Onions | Olives | Tomatoes
-Easy | Brunch | What is a hard-boiled egg cooked in? | Boiling water | Hot oil | An oven | A toaster
-Easy | Brunch | Which spread is made by churning cream? | Butter | Jam | Honey | Mayonnaise
-Easy | Brunch | Which breakfast item is a flat round fried patty of potatoes or a whole fried egg on a muffin? | Breakfast sandwich | Pancake | Crepe | Scone
-Easy | Brunch | What is a "bottomless" mimosa deal? | Unlimited refills | No glass | No orange juice | A free meal
-Easy | Brunch | What gas makes champagne bubbly? | Carbon dioxide | Oxygen | Helium | Nitrogen
-Easy | Brunch | What is a hot chocolate often topped with? | Marshmallows | Pickles | Cheese | Croutons
-Easy | Brunch | What is usually inside a jelly doughnut? | Jelly or jam | Cheese | Meat | Eggs
-Medium | Brunch | What is a "Bloody Maria"? | A Bloody Mary made with tequila | A Bloody Mary with beer | A mimosa with tomato | A margarita with juice
-Medium | Brunch | What is a "Red Snapper" cocktail? | A Bloody Mary made with gin | A rum punch | A Bellini with cherries | A spritz
-Medium | Brunch | What is a "Bloody Caesar" made with instead of plain tomato juice? | Clamato | V8 | Orange juice | Beer
-Medium | Brunch | Which country is the Bloody Caesar most associated with? | Canada | Mexico | Ireland | Australia
-Medium | Brunch | What is an Aperol spritz made with besides Aperol and soda? | Prosecco | Orange juice | Gin | Beer
-Medium | Brunch | What is a "Poinsettia" cocktail? | Champagne and cranberry juice | Vodka and grapefruit | Rum and pineapple | Beer and lime
-Medium | Brunch | What is a "Rossini" cocktail made with? | Sparkling wine and strawberry puree | Champagne and peach | Prosecco and orange | Gin and lemon
-Medium | Brunch | What is a "Greyhound" cocktail? | Vodka and grapefruit juice | Gin and tonic | Rum and cola | Tequila and orange
-Medium | Brunch | What is a "Salty Dog"? | A Greyhound with a salted rim | A margarita with beer | A Bloody Mary with clams | A spritz with olives
-Medium | Brunch | What is an "Irish coffee" spiked with? | Irish whiskey | Rum | Vodka | Gin
-Medium | Brunch | What is "cold brew" coffee? | Coffee steeped in cold water for hours | Espresso poured over ice | Instant coffee | Coffee with ice cream
-Medium | Brunch | What is an "affogato"? | Espresso poured over ice cream | Iced latte | Coffee with whiskey | Milk with chocolate
-Medium | Brunch | What is a "cortado"? | Espresso cut with a little warm milk | A large iced coffee | A tea latte | Coffee with orange
-Medium | Brunch | What is a "macchiato" in Italian coffee terms? | Espresso marked with a little foam | A big milky coffee | Coffee with chocolate | Iced espresso
-Medium | Brunch | What is a "mocha"? | Coffee with chocolate | Coffee with cinnamon | Tea with milk | Coffee with orange
-Medium | Brunch | What is a "chai latte" made from? | Spiced tea and milk | Espresso and milk | Cocoa and cream | Green tea and juice
-Medium | Brunch | What is "matcha"? | Powdered green tea | Roasted barley tea | Black tea leaves | Coffee extract
-Medium | Brunch | What is a "scone" traditionally served with in Britain? | Clotted cream and jam | Gravy | Maple syrup | Hot sauce
-Medium | Brunch | What is "biscuits and gravy" gravy usually made with? | Sausage | Beef | Mushroom | Chicken
-Medium | Brunch | What is "eggs in a basket"? | An egg fried in a hole in toast | Eggs in a bread bowl | Deviled eggs | Eggs in pastry
-Medium | Brunch | What is a "Scotch egg"? | A boiled egg wrapped in sausage and fried | An egg in whisky sauce | A pickled egg | Eggs on oatcakes
-Medium | Brunch | What are "deviled eggs"? | Halved boiled eggs with seasoned yolk filling | Spicy scrambled eggs | Fried eggs with chili | Eggs in hot sauce
-Medium | Brunch | What is a "quiche"? | A savory egg and cream tart | A sweet custard | A fried bread | A potato pancake
-Medium | Brunch | What country is the quiche Lorraine from? | France | Germany | Belgium | Switzerland
-Medium | Brunch | What is a "Belgian waffle" known for compared to regular waffles? | Bigger, deeper pockets | Being square and thin | Having no sugar | Being fried
-Medium | Brunch | What are "silver dollar" pancakes? | Very small pancakes | Pancakes with coins | Silver colored pancakes | Pancakes with nuts
-Medium | Brunch | What is "chicken and waffles" most associated with? | Southern US soul food | French bistros | Japanese cafes | Mexican street food
-Medium | Brunch | What is a "Dutch oven" commonly used for at brunch? | Baking bread and casseroles | Making coffee | Toasting bagels | Blending smoothies
-Medium | Brunch | What is a "frappe" in Greek cafes? | Foamy iced instant coffee | Hot tea | A wine drink | A yogurt
-Medium | Brunch | What is "granola" mainly made of? | Rolled oats | Rice | Corn flakes | Bread crumbs
-Medium | Brunch | What is "muesli"? | A raw oat and fruit cereal from Switzerland | A Greek yogurt | A fried pastry | A cheese
-Medium | Brunch | What is "porridge" made by cooking? | Oats in milk or water | Rice in oil | Corn in syrup | Bread in eggs
-Medium | Brunch | What are "grits" made from? | Ground corn | Oats | Rice | Wheat
-Medium | Brunch | What is a "bagel and schmear"? | A bagel with cream cheese | A bagel with butter and jam | A toasted bagel with egg | A bagel with lox only
-Medium | Brunch | What is "lox"? | Cured salmon | Smoked trout | Pickled herring | Tuna salad
-Medium | Brunch | What is a "danish"? | A sweet filled pastry | A savory pie | A rye bread | A cheese omelet
-Medium | Brunch | What is "pain perdu", French for "lost bread"? | French toast | Croutons | Bread pudding | Garlic bread
-Medium | Brunch | What is a "breakfast hash" usually made of? | Chopped potatoes and meat | Rice and beans | Bread and eggs | Oats and fruit
-Medium | Brunch | What is "corned beef hash"? | Chopped corned beef fried with potatoes | Beef stew with corn | A beef sandwich | Beef pancakes
-Medium | Brunch | What is "Canadian bacon" in the US? | Lean back bacon like ham | Bacon with maple | Turkey bacon | Thick pork belly
-Medium | Brunch | What is "black pudding" in a full English breakfast? | A blood sausage | A chocolate dessert | A black bean dish | A burnt toast
-Medium | Brunch | What is "bubble and squeak"? | Fried leftover potatoes and cabbage | A fizzy drink | A kind of sausage | A mushy pea dish
-Medium | Brunch | What is a "Belgian beer mimosa" more commonly called? | A beermosa | A shandy | A radler | A michelada
-Medium | Brunch | What is a "shandy"? | Beer mixed with lemonade | Wine with soda | Cider with juice | Gin with tonic
-Medium | Brunch | What is a "Mimosa" called in the UK when made with more champagne? | Buck's Fizz | Bellini | Kir | Spritz
-Medium | Brunch | What is a "Mimosa" glass usually called? | A champagne flute | A coupe | A tumbler | A snifter
-Medium | Brunch | What is the name of champagne made only from white grapes? | Blanc de blancs | Blanc de noirs | Rose | Brut nature
-Medium | Brunch | On a champagne label, which of these means the driest? | Brut | Doux | Demi-sec | Sec
-Medium | Brunch | What is a "magnum" of champagne? | A 1.5 liter bottle | A single glass | A half bottle | A 3 liter bottle
-Hard | Brunch | What is "Eggs Sardou"? | Poached eggs on artichoke and creamed spinach | Eggs on crab cakes | Eggs with caviar | Eggs on steak
-Hard | Brunch | Which New Orleans restaurant is famous for creating Eggs Sardou? | Antoine's | Commander's Palace | Cafe du Monde | Brennan's
-Hard | Brunch | Which New Orleans restaurant is famous for Bananas Foster at brunch? | Brennan's | Antoine's | Galatoire's | Cafe du Monde
-Hard | Brunch | What are the fried square doughnuts at Cafe du Monde called? | Beignets | Churros | Zeppole | Sopapillas
-Hard | Brunch | What is a "Ramos Gin Fizz" famous for? | Being shaken for a very long time | Being served hot | Using no ice | Being blue
-Hard | Brunch | Which city is the Ramos Gin Fizz from? | New Orleans | London | Havana | New York
-Hard | Brunch | What is "Hollandaise" sauce mainly made of? | Egg yolks, butter and lemon | Cream and flour | Mayonnaise and mustard | Milk and cheese
-Hard | Brunch | Which sauce is hollandaise with tarragon and shallots? | Bearnaise | Bechamel | Veloute | Mornay
-Hard | Brunch | Hollandaise is considered one of the French "mother sauces" listed by which chef? | Auguste Escoffier | Julia Child | Paul Bocuse | Marie-Antoine Careme only
-Hard | Brunch | What is "Turkish eggs" or "cilbir"? | Poached eggs on garlic yogurt with chili butter | Eggs in tomato sauce | Fried eggs with lamb | Scrambled eggs with feta
-Hard | Brunch | What is "khachapuri"? | A Georgian cheese bread with egg | A Turkish yogurt soup | A Russian pancake | An Armenian sausage
-Hard | Brunch | What is "congee"? | A rice porridge | A noodle soup | A steamed bun | A tofu dish
-Hard | Brunch | What is "dim sum" traditionally served with? | Tea | Coffee | Beer | Orange juice
-Hard | Brunch | What is "yum cha" in Cantonese culture? | Drinking tea with dim sum | A noodle festival | A tea ceremony only | A New Year dish
-Hard | Brunch | What is "Ful medames"? | A dish of stewed fava beans | A lentil soup | A chickpea dip | A rice pudding
-Hard | Brunch | What are "Swedish pancakes" most like? | Thin crepes | Thick fluffy pancakes | Potato pancakes | Waffles
-Hard | Brunch | What is "Aebleskiver"? | Danish round pancake puffs | Swedish meatballs | Norwegian waffles | Dutch cookies
-Hard | Brunch | What are "poffertjes"? | Tiny Dutch pancakes | Belgian waffles | German doughnuts | Swiss rolls
-Hard | Brunch | What is "Kaiserschmarrn"? | Austrian shredded pancake | German sausage | Swiss cheese toast | Hungarian stew
-Hard | Brunch | What are "migas" in Tex-Mex cooking? | Eggs scrambled with tortilla strips | Fried beans | A corn drink | Grilled peppers
-Hard | Brunch | What is "Hangtown fry"? | An omelet with oysters and bacon | A fried chicken dish | A potato pancake | A fried bread
-Hard | Brunch | Which California Gold Rush town gave the Hangtown fry its name? | Placerville | Sacramento | San Francisco | Sutter's Mill
-Hard | Brunch | What is "Champagne" required by law to undergo in the bottle to get its bubbles? | A second fermentation | Carbonation by tank | Freezing | Pasteurization
-Hard | Brunch | What is the traditional method of making champagne called? | Methode champenoise | Charmat method | Tank method | Solera method
-Hard | Brunch | Prosecco is usually made using which method? | Charmat (tank) method | Methode champenoise | Solera method | Carbonation injection
-Hard | Brunch | Which grape is Prosecco mainly made from? | Glera | Chardonnay | Pinot Noir | Riesling
-Hard | Brunch | Which three grapes are most used in champagne? | Chardonnay, Pinot Noir and Pinot Meunier | Merlot, Cabernet and Syrah | Riesling, Glera and Muscat | Sauvignon, Malbec and Grenache
-Hard | Brunch | What is a "Jeroboam" of champagne? | A 3 liter bottle | A 1.5 liter bottle | A half bottle | A 15 liter bottle
-Hard | Brunch | What is "sabrage"? | Opening champagne with a saber | Pouring champagne in a tower | Chilling champagne in snow | Mixing champagne with juice
-Hard | Brunch | Which monk is often (wrongly) credited with inventing champagne? | Dom Perignon | Saint Benedict | Brother Juniper | Friar Tuck
-Hard | Brunch | Which Italian city did the Bellini cocktail come from? | Venice | Rome | Milan | Florence
-Hard | Brunch | In which Venice bar was the Bellini invented? | Harry's Bar | Caffe Florian | Bar Basso | Danieli Bar
-Hard | Brunch | What painter is the Bellini named after? | Giovanni Bellini | Titian | Caravaggio | Botticelli
-Hard | Brunch | What is "Pimm's Cup" made with? | Pimm's No. 1 and lemonade with fruit | Gin and tonic | Rum and cola | Vodka and juice
-Hard | Brunch | What is "Cafe de olla"? | Mexican coffee spiced with cinnamon and piloncillo | Cuban espresso | Spanish coffee with brandy | Colombian iced coffee
-Hard | Brunch | What is a "cafecito" in Cuban culture? | A sweet shot of espresso | A big milky coffee | Coffee with rum | An iced coffee
-Hard | Brunch | What is "Vietnamese coffee" usually sweetened with? | Sweetened condensed milk | Honey | Maple syrup | Brown sugar
-Hard | Brunch | What is "dalgona coffee"? | Whipped instant coffee on milk | Coffee with cheese | Coffee with egg yolk | Coffee with butter
-Hard | Brunch | What is "bulletproof coffee" made with? | Butter and oil | Whiskey | Egg | Chocolate
-Hard | Brunch | Which country is famous for "egg coffee" made with whipped egg yolk? | Vietnam | Sweden | Italy | Brazil
+Easy | Food & Drink | What do you usually pour on pancakes? | Syrup | Ketchup | Gravy | Mustard
+Easy | Food & Drink | What is a croissant shaped like? | A crescent | A circle | A square | A star
+Easy | Food & Drink | What is a bagel shaped like? | A ring | A triangle | A square | A stick
+Easy | Food & Drink | What are scrambled eggs cooked in? | A pan | An oven | A toaster | A blender
+Easy | Food & Drink | What is jam made from? | Fruit and sugar | Milk and eggs | Nuts and oil | Flour and water
+Easy | Food & Drink | What is a breakfast burrito wrapped in? | A tortilla | A crepe | A bun | Lettuce
+Easy | Food & Drink | What is yogurt layered with fruit and granola called? | A parfait | A smoothie | A sundae | A trifle
+Easy | Food & Drink | What is a smoothie made in? | A blender | An oven | A toaster | A waffle iron
+Easy | Food & Drink | What machine makes toast? | A toaster | A blender | A kettle | A microwave
+Easy | Food & Drink | What color is the yolk of an egg? | Yellow | White | Green | Brown
+Easy | Food & Drink | Which hot drink is often served with a tea bag? | Tea | Coffee | Cocoa | Cider
+Easy | Food & Drink | What is a cinnamon roll shaped like? | A spiral | A square | A star | A heart
+Easy | Food & Drink | What kind of food is a muffin? | A small baked cake or bread | A fried egg | A meat patty | A drink
+Easy | Food & Drink | Which breakfast cereal grain is used in oatmeal? | Oats | Rice | Corn | Wheat
+Easy | Food & Drink | What is melted on top of a cheese omelet? | Cheese | Butter only | Syrup | Jam
+Easy | Food & Drink | What do you call bread that has been browned with heat? | Toast | Crouton | Biscuit | Bun
+Easy | Food & Drink | What is a doughnut usually cooked in? | Hot oil | A toaster | Boiling water | A blender
+Easy | Food & Drink | Which juice is made from apples? | Apple juice | Cider vinegar | Lemonade | Grape juice
+Easy | Food & Drink | What is iced coffee served with? | Ice | Hot milk only | Soup | Syrup only
+Easy | Food & Drink | Which breakfast dish is a thick slice of bread soaked and fried? | French toast | Grilled cheese | Garlic bread | Crostini
+Easy | Food & Drink | What is a latte mostly made of? | Espresso and steamed milk | Tea and water | Juice and soda | Cocoa and cream
+Easy | Food & Drink | What fruit is often sliced on top of a waffle with whipped cream? | Strawberries | Onions | Olives | Tomatoes
+Easy | Food & Drink | What is a hard-boiled egg cooked in? | Boiling water | Hot oil | An oven | A toaster
+Easy | Food & Drink | Which spread is made by churning cream? | Butter | Jam | Honey | Mayonnaise
+Easy | Food & Drink | What gas makes champagne bubbly? | Carbon dioxide | Oxygen | Helium | Nitrogen
+Easy | Food & Drink | What is a hot chocolate often topped with? | Marshmallows | Pickles | Cheese | Croutons
+Easy | Food & Drink | What is usually inside a jelly doughnut? | Jelly or jam | Cheese | Meat | Eggs
+Medium | Food & Drink | What is a "Bloody Maria"? | A Bloody Mary made with tequila | A Bloody Mary with beer | A mimosa with tomato | A margarita with juice
+Medium | Food & Drink | What is a "Red Snapper" cocktail? | A Bloody Mary made with gin | A rum punch | A Bellini with cherries | A spritz
+Medium | Food & Drink | What is a "Bloody Caesar" made with instead of plain tomato juice? | Clamato | V8 | Orange juice | Beer
+Medium | Food & Drink | Which country is the Bloody Caesar most associated with? | Canada | Mexico | Ireland | Australia
+Medium | Food & Drink | What is an Aperol spritz made with besides Aperol and soda? | Prosecco | Orange juice | Gin | Beer
+Medium | Food & Drink | What is a "Poinsettia" cocktail? | Champagne and cranberry juice | Vodka and grapefruit | Rum and pineapple | Beer and lime
+Medium | Food & Drink | What is a "Rossini" cocktail made with? | Sparkling wine and strawberry puree | Champagne and peach | Prosecco and orange | Gin and lemon
+Medium | Food & Drink | What is a "Greyhound" cocktail? | Vodka and grapefruit juice | Gin and tonic | Rum and cola | Tequila and orange
+Medium | Food & Drink | What is a "Salty Dog"? | A Greyhound with a salted rim | A margarita with beer | A Bloody Mary with clams | A spritz with olives
+Medium | Food & Drink | What is an "Irish coffee" spiked with? | Irish whiskey | Rum | Vodka | Gin
+Medium | Food & Drink | What is "cold brew" coffee? | Coffee steeped in cold water for hours | Espresso poured over ice | Instant coffee | Coffee with ice cream
+Medium | Food & Drink | What is an "affogato"? | Espresso poured over ice cream | Iced latte | Coffee with whiskey | Milk with chocolate
+Medium | Food & Drink | What is a "cortado"? | Espresso cut with a little warm milk | A large iced coffee | A tea latte | Coffee with orange
+Medium | Food & Drink | What is a "macchiato" in Italian coffee terms? | Espresso marked with a little foam | A big milky coffee | Coffee with chocolate | Iced espresso
+Medium | Food & Drink | What is a "mocha"? | Coffee with chocolate | Coffee with cinnamon | Tea with milk | Coffee with orange
+Medium | Food & Drink | What is a "chai latte" made from? | Spiced tea and milk | Espresso and milk | Cocoa and cream | Green tea and juice
+Medium | Food & Drink | What is "matcha"? | Powdered green tea | Roasted barley tea | Black tea leaves | Coffee extract
+Medium | Food & Drink | What is a "scone" traditionally served with in Britain? | Clotted cream and jam | Gravy | Maple syrup | Hot sauce
+Medium | Food & Drink | What is "biscuits and gravy" gravy usually made with? | Sausage | Beef | Mushroom | Chicken
+Medium | Food & Drink | What is "eggs in a basket"? | An egg fried in a hole in toast | Eggs in a bread bowl | Deviled eggs | Eggs in pastry
+Medium | Food & Drink | What is a "Scotch egg"? | A boiled egg wrapped in sausage and fried | An egg in whisky sauce | A pickled egg | Eggs on oatcakes
+Medium | Food & Drink | What are "deviled eggs"? | Halved boiled eggs with seasoned yolk filling | Spicy scrambled eggs | Fried eggs with chili | Eggs in hot sauce
+Medium | Food & Drink | What is a "quiche"? | A savory egg and cream tart | A sweet custard | A fried bread | A potato pancake
+Medium | Food & Drink | What country is the quiche Lorraine from? | France | Germany | Belgium | Switzerland
+Medium | Food & Drink | What is a "Belgian waffle" known for compared to regular waffles? | Bigger, deeper pockets | Being square and thin | Having no sugar | Being fried
+Medium | Food & Drink | What are "silver dollar" pancakes? | Very small pancakes | Pancakes with coins | Silver colored pancakes | Pancakes with nuts
+Medium | Food & Drink | What is "chicken and waffles" most associated with? | Southern US soul food | French bistros | Japanese cafes | Mexican street food
+Medium | Food & Drink | What is a Dutch oven? | A heavy lidded cooking pot | A Dutch bakery | A waffle iron | A pizza oven
+Medium | Food & Drink | What is a "frappe" in Greek cafes? | Foamy iced instant coffee | Hot tea | A wine drink | A yogurt
+Medium | Food & Drink | What is "granola" mainly made of? | Rolled oats | Rice | Corn flakes | Bread crumbs
+Medium | Food & Drink | What is "muesli"? | A raw oat and fruit cereal from Switzerland | A Greek yogurt | A fried pastry | A cheese
+Medium | Food & Drink | What is "porridge" made by cooking? | Oats in milk or water | Rice in oil | Corn in syrup | Bread in eggs
+Medium | Food & Drink | What are "grits" made from? | Ground corn | Oats | Rice | Wheat
+Medium | Food & Drink | What is a "bagel and schmear"? | A bagel with cream cheese | A bagel with butter and jam | A toasted bagel with egg | A bagel with lox only
+Medium | Food & Drink | What is "lox"? | Cured salmon | Smoked trout | Pickled herring | Tuna salad
+Medium | Food & Drink | What is a "danish"? | A sweet filled pastry | A savory pie | A rye bread | A cheese omelet
+Medium | Food & Drink | What is "pain perdu", French for "lost bread"? | French toast | Croutons | Bread pudding | Garlic bread
+Medium | Food & Drink | What is a "breakfast hash" usually made of? | Chopped potatoes and meat | Rice and beans | Bread and eggs | Oats and fruit
+Medium | Food & Drink | What is "corned beef hash"? | Chopped corned beef fried with potatoes | Beef stew with corn | A beef sandwich | Beef pancakes
+Medium | Food & Drink | What is "Canadian bacon" in the US? | Lean back bacon like ham | Bacon with maple | Turkey bacon | Thick pork belly
+Medium | Food & Drink | What is "black pudding" in a full English breakfast? | A blood sausage | A chocolate dessert | A black bean dish | A burnt toast
+Medium | Food & Drink | What is "bubble and squeak"? | Fried leftover potatoes and cabbage | A fizzy drink | A kind of sausage | A mushy pea dish
+Medium | Food & Drink | What is a "shandy"? | Beer mixed with lemonade | Wine with soda | Cider with juice | Gin with tonic
+Medium | Food & Drink | What is a tall, narrow champagne glass called? | A champagne flute | A coupe | A tumbler | A snifter
+Medium | Food & Drink | What is the name of champagne made only from white grapes? | Blanc de blancs | Blanc de noirs | Rose | Brut nature
+Medium | Food & Drink | What is a "magnum" of champagne? | A 1.5 liter bottle | A single glass | A half bottle | A 3 liter bottle
+Hard | Food & Drink | What is "Eggs Sardou"? | Poached eggs on artichoke and creamed spinach | Eggs on crab cakes | Eggs with caviar | Eggs on steak
+Hard | Food & Drink | Which New Orleans restaurant is famous for creating Eggs Sardou? | Antoine's | Commander's Palace | Cafe du Monde | Brennan's
+Hard | Food & Drink | Which New Orleans restaurant is famous for Bananas Foster at brunch? | Brennan's | Antoine's | Galatoire's | Cafe du Monde
+Hard | Food & Drink | What are the fried square doughnuts at Cafe du Monde called? | Beignets | Churros | Zeppole | Sopapillas
+Hard | Food & Drink | What is a "Ramos Gin Fizz" famous for? | Being shaken for a very long time | Being served hot | Using no ice | Being blue
+Hard | Food & Drink | Which city is the Ramos Gin Fizz from? | New Orleans | London | Havana | New York
+Hard | Food & Drink | Which sauce is hollandaise with tarragon and shallots? | Bearnaise | Bechamel | Veloute | Mornay
+Hard | Food & Drink | Hollandaise is considered one of the French "mother sauces" listed by which chef? | Auguste Escoffier | Julia Child | Paul Bocuse | Marie-Antoine Careme only
+Hard | Food & Drink | What is "Turkish eggs" or "cilbir"? | Poached eggs on garlic yogurt with chili butter | Eggs in tomato sauce | Fried eggs with lamb | Scrambled eggs with feta
+Hard | Food & Drink | What is "khachapuri"? | A Georgian cheese bread with egg | A Turkish yogurt soup | A Russian pancake | An Armenian sausage
+Hard | Food & Drink | What is "congee"? | A rice porridge | A noodle soup | A steamed bun | A tofu dish
+Hard | Food & Drink | What is "dim sum" traditionally served with? | Tea | Coffee | Beer | Orange juice
+Hard | Food & Drink | What is "yum cha" in Cantonese culture? | Drinking tea with dim sum | A noodle festival | A tea ceremony only | A New Year dish
+Hard | Food & Drink | What is "Ful medames"? | A dish of stewed fava beans | A lentil soup | A chickpea dip | A rice pudding
+Hard | Food & Drink | What are "Swedish pancakes" most like? | Thin crepes | Thick fluffy pancakes | Potato pancakes | Waffles
+Hard | Food & Drink | What is "Aebleskiver"? | Danish round pancake puffs | Swedish meatballs | Norwegian waffles | Dutch cookies
+Hard | Food & Drink | What are "poffertjes"? | Tiny Dutch pancakes | Belgian waffles | German doughnuts | Swiss rolls
+Hard | Food & Drink | What is "Kaiserschmarrn"? | Austrian shredded pancake | German sausage | Swiss cheese toast | Hungarian stew
+Hard | Food & Drink | What are "migas" in Tex-Mex cooking? | Eggs scrambled with tortilla strips | Fried beans | A corn drink | Grilled peppers
+Hard | Food & Drink | What is "Hangtown fry"? | An omelet with oysters and bacon | A fried chicken dish | A potato pancake | A fried bread
+Hard | Food & Drink | Which California Gold Rush town gave the Hangtown fry its name? | Placerville | Sacramento | San Francisco | Sutter's Mill
+Hard | Food & Drink | What is "Champagne" required by law to undergo in the bottle to get its bubbles? | A second fermentation | Carbonation by tank | Freezing | Pasteurization
+Hard | Food & Drink | What is the traditional method of making champagne called? | Methode champenoise | Charmat method | Tank method | Solera method
+Hard | Food & Drink | Prosecco is usually made using which method? | Charmat (tank) method | Methode champenoise | Solera method | Carbonation injection
+Hard | Food & Drink | Which grape is Prosecco mainly made from? | Glera | Chardonnay | Pinot Noir | Riesling
+Hard | Food & Drink | Which three grapes are most used in champagne? | Chardonnay, Pinot Noir and Pinot Meunier | Merlot, Cabernet and Syrah | Riesling, Glera and Muscat | Sauvignon, Malbec and Grenache
+Hard | Food & Drink | What is a "Jeroboam" of champagne? | A 3 liter bottle | A 1.5 liter bottle | A half bottle | A 15 liter bottle
+Hard | Food & Drink | What is "sabrage"? | Opening champagne with a saber | Pouring champagne in a tower | Chilling champagne in snow | Mixing champagne with juice
+Hard | Food & Drink | Which monk is often (wrongly) credited with inventing champagne? | Dom Perignon | Saint Benedict | Brother Juniper | Friar Tuck
+Hard | Food & Drink | Which Italian city did the Bellini cocktail come from? | Venice | Rome | Milan | Florence
+Hard | Food & Drink | In which Venice bar was the Bellini invented? | Harry's Bar | Caffe Florian | Bar Basso | Danieli Bar
+Hard | Food & Drink | What painter is the Bellini named after? | Giovanni Bellini | Titian | Caravaggio | Botticelli
+Hard | Food & Drink | What is "Pimm's Cup" made with? | Pimm's No. 1 and lemonade with fruit | Gin and tonic | Rum and cola | Vodka and juice
+Hard | Food & Drink | What is "Cafe de olla"? | Mexican coffee spiced with cinnamon and piloncillo | Cuban espresso | Spanish coffee with brandy | Colombian iced coffee
+Hard | Food & Drink | What is a "cafecito" in Cuban culture? | A sweet shot of espresso | A big milky coffee | Coffee with rum | An iced coffee
+Hard | Food & Drink | What is "Vietnamese coffee" usually sweetened with? | Sweetened condensed milk | Honey | Maple syrup | Brown sugar
+Hard | Food & Drink | What is "dalgona coffee"? | Whipped instant coffee on milk | Coffee with cheese | Coffee with egg yolk | Coffee with butter
+Hard | Food & Drink | What is "bulletproof coffee" made with? | Butter and oil | Whiskey | Egg | Chocolate
+Hard | Food & Drink | Which country is famous for "egg coffee" made with whipped egg yolk? | Vietnam | Sweden | Italy | Brazil
 Easy | Food & Drink | Which fruit is used to make wine? | Grapes | Apples | Oranges | Cherries
 Easy | Food & Drink | What is the main ingredient in ketchup? | Tomatoes | Peppers | Carrots | Beets
 Easy | Food & Drink | Which vegetable makes you cry when you cut it? | Onion | Carrot | Potato | Celery
