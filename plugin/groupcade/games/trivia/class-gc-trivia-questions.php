@@ -9,6 +9,8 @@
  * - On first run the questions in data/questions.txt are imported, a few hundred per page load
  *   (admin or WP-Cron), so the upgrade never times out. Games keep using the text file until the
  *   import is done.
+ * - Later batches of changes ship as data/update-N.txt and are applied to the posts once, the same
+ *   way. Questions edited in the admin are left as they are.
  * - GC_Trivia_Bank reads everything from one cached option (gc_trivia_bank), rebuilt after any
  *   question or category changes.
  */
@@ -24,6 +26,8 @@ class GC_Trivia_Questions {
 	const CACHE  = 'gc_trivia_bank';
 	const IMPORT = 'gc_trivia_import'; // Next line to import, or 'done'.
 	const BATCH  = 300;
+	const UPDATE = 'gc_trivia_update'; // 'N:line' while data/update-N.txt is being applied, 'N' when it's done.
+	const LATEST = 1;                  // Newest data/update-N.txt. questions.txt already includes it.
 	const LEVELS = array(
 		'easy'   => 'Easy',
 		'medium' => 'Medium',
@@ -35,6 +39,9 @@ class GC_Trivia_Questions {
 		add_action( 'admin_init', array( __CLASS__, 'import_step' ) );
 		add_action( 'gc_trivia_import', array( __CLASS__, 'import_step' ) );
 		add_action( 'init', array( __CLASS__, 'schedule_import' ), 40 );
+		add_action( 'admin_init', array( __CLASS__, 'update_step' ) );
+		add_action( 'gc_trivia_update', array( __CLASS__, 'update_step' ) );
+		add_action( 'init', array( __CLASS__, 'schedule_update' ), 40 );
 		add_action( 'add_meta_boxes_' . self::TYPE, array( __CLASS__, 'meta_box' ) );
 		add_action( 'save_post_' . self::TYPE, array( __CLASS__, 'save' ), 10, 2 );
 		add_filter( 'enter_title_here', array( __CLASS__, 'title_hint' ), 10, 2 );
@@ -269,6 +276,9 @@ class GC_Trivia_Questions {
 		$lines = @file( GC_DIR . 'games/trivia/data/questions.txt', FILE_IGNORE_NEW_LINES ); // phpcs:ignore
 		$lines = $lines ? $lines : array();
 		$from  = (int) get_option( self::IMPORT, 0 );
+		if ( 0 === $from ) {
+			update_option( self::UPDATE, (string) self::LATEST ); // A new site gets the up-to-date list.
+		}
 		$to    = min( count( $lines ), $from + self::BATCH );
 
 		wp_defer_term_counting( true );
@@ -333,6 +343,133 @@ class GC_Trivia_Questions {
 			}
 		}
 		delete_transient( 'gc_trivia_importing' );
+	}
+
+	/* ---------- Later changes, from data/update-N.txt ---------- */
+
+	/** @return array [update number to apply (0 = none), line to start at] */
+	private static function next_update() {
+		if ( ! self::imported() ) {
+			return array( 0, 0 );
+		}
+		$at = explode( ':', (string) get_option( self::UPDATE, '0' ) );
+		if ( isset( $at[1] ) ) {
+			return array( (int) $at[0], (int) $at[1] );
+		}
+		return (int) $at[0] < self::LATEST ? array( (int) $at[0] + 1, 0 ) : array( 0, 0 );
+	}
+
+	public static function schedule_update() {
+		if ( self::next_update()[0] && ! wp_next_scheduled( 'gc_trivia_update' ) ) {
+			wp_schedule_single_event( time() + 5, 'gc_trivia_update' );
+		}
+	}
+
+	private static function key( $question ) {
+		return GC_Trivia_Bank::norm( $question );
+	}
+
+	public static function update_step() {
+		list( $num, $from ) = self::next_update();
+		if ( ! $num || get_transient( 'gc_trivia_importing' ) ) {
+			return;
+		}
+		set_transient( 'gc_trivia_importing', 1, 60 );
+
+		$lines = @file( GC_DIR . 'games/trivia/data/update-' . $num . '.txt', FILE_IGNORE_NEW_LINES ); // phpcs:ignore
+		$lines = $lines ? $lines : array();
+		$to    = min( count( $lines ), $from + self::BATCH );
+
+		// Every question already there, drafts and private ones too, so none is added twice.
+		global $wpdb;
+		$have = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = %s AND post_status NOT IN ('trash','auto-draft') ORDER BY ID", self::TYPE ), ARRAY_A ) as $r ) { // phpcs:ignore
+			$have[ self::key( wp_specialchars_decode( $r['post_title'], ENT_QUOTES ) ) ][] = (int) $r['ID'];
+		}
+		$order = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(menu_order) FROM {$wpdb->posts} WHERE post_type = %s", self::TYPE ) ); // phpcs:ignore
+		$find  = function ( $question, $right ) use ( &$have ) {
+			$k = self::key( $question );
+			foreach ( isset( $have[ $k ] ) ? $have[ $k ] : array() as $id ) {
+				if ( trim( (string) get_post_meta( $id, 'gc_right', true ) ) === $right ) {
+					return $id;
+				}
+			}
+			return 0;
+		};
+
+		wp_defer_term_counting( true );
+		$terms = array();
+		for ( $n = $from; $n < $to; $n++ ) {
+			$f  = array_map( 'trim', explode( '|', $lines[ $n ] ) );
+			$op = $f[0];
+			if ( 'LEVEL' === $op && 5 === count( $f ) ) {
+				$id = $find( $f[3], $f[4] );
+				if ( $id && strtolower( $f[1] ) === get_post_meta( $id, 'gc_level', true ) ) {
+					update_post_meta( $id, 'gc_level', strtolower( $f[2] ) );
+				}
+			} elseif ( 'DROP' === $op && 3 === count( $f ) ) {
+				$id = $find( $f[1], $f[2] );
+				if ( $id ) {
+					wp_trash_post( $id );
+				}
+			} elseif ( 'EDIT' === $op && 9 === count( $f ) ) {
+				$id = $find( $f[1], $f[2] );
+				if ( $id ) {
+					wp_update_post( wp_slash( array( 'ID' => $id, 'post_title' => $f[4], 'meta_input' => self::fields( $f[3], array_slice( $f, 5 ) ) ) ) );
+				}
+			} elseif ( 'ADD' === $op && 8 === count( $f ) ) {
+				$k = self::key( $f[3] );
+				if ( ! empty( $have[ $k ] ) && wp_get_object_terms( $have[ $k ][0], self::TAX, array( 'fields' => 'ids' ) ) ) {
+					continue; // Already there.
+				}
+				if ( ! isset( $terms[ $f[2] ] ) ) {
+					$t = term_exists( $f[2], self::TAX );
+					if ( ! $t ) {
+						$t = wp_insert_term( $f[2], self::TAX );
+					}
+					$terms[ $f[2] ] = is_wp_error( $t ) ? 0 : (int) $t['term_id'];
+				}
+				if ( ! empty( $have[ $k ] ) ) {
+					$id = $have[ $k ][0]; // Added by a step that was cut off before the category.
+				} else {
+					$id = wp_insert_post(
+						wp_slash(
+							array(
+								'post_type'   => self::TYPE,
+								'post_status' => 'publish',
+								'post_title'  => $f[3],
+								'menu_order'  => ++$order,
+								'meta_input'  => self::fields( $f[1], array_slice( $f, 4 ) ),
+							)
+						),
+						true
+					);
+				}
+				if ( ! is_wp_error( $id ) ) {
+					$have[ $k ][] = $id;
+					if ( $terms[ $f[2] ] ) {
+						wp_set_object_terms( $id, array( $terms[ $f[2] ] ), self::TAX );
+					}
+				}
+			}
+		}
+		wp_defer_term_counting( false );
+
+		$done = $to >= count( $lines );
+		update_option( self::UPDATE, $done ? (string) $num : $num . ':' . $to );
+		self::flush(); // Changing only a level doesn't clear the cache by itself.
+		delete_transient( 'gc_trivia_importing' );
+		self::schedule_update(); // The next lines, or the next file.
+	}
+
+	private static function fields( $level, $answers ) {
+		return array(
+			'gc_level'  => strtolower( $level ),
+			'gc_right'  => $answers[0],
+			'gc_wrong1' => $answers[1],
+			'gc_wrong2' => $answers[2],
+			'gc_wrong3' => $answers[3],
+		);
 	}
 
 	public static function import_notice() {

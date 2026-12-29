@@ -51,6 +51,10 @@
   (`GC_Home::fields()` lists them; `GC_Home_Fields` builds the ACF field group from that list).
 - **Admin (plugin 1.3.0):** a top-level Groupcade menu: Questions (post type `gc_question`,
   categories `gc_question_cat`), Analytics and Settings. Trivia reads questions from there.
+  - Later question batches (plugin 1.18.6): `games/trivia/data/update-N.txt`, applied once to the posts by
+    `GC_Trivia_Questions::update_step()`. Raise `LATEST` for a new file, and put the same changes in
+    `questions.txt` for new sites. Questions edited in the admin are skipped.
+  - Levels: Easy means about three in four people at a party get it, Medium about half, Hard under 40%.
 - **Games two and three (plugin 1.6.0, 2026-11-28):** Phony Baloney (`games/baloney/`, page
   `/baloney/`) and Scribble Squad (`games/scribble/`, page `/scribble/`), from the mockups Dylan
   approved. Both work with the same room codes, `/tv/`, Chromecast and AirPlay mirroring as Trivia.
