@@ -151,8 +151,8 @@ class GC_Trivia_Bank {
 		update_option( 'gc_trivia_recent', array_slice( $r, -350 ), false );
 	}
 
-	/** Specialty categories: off unless the host turns them on. */
-	const SPECIALTY = array( 'Christmas Movies' );
+	/** Specialty categories: off for every new room unless the host turns them on. */
+	const SPECIALTY = array( 'Christmas Movies', 'Video Games' );
 
 	/** Regular categories (what "all" means). */
 	public static function categories() {

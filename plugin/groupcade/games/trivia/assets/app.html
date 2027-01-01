@@ -582,7 +582,8 @@ function createRoom(rounds, secs, mode){
   var pack = S.user ? +(sget('gc_pack') || 0) : 0;
   if (pack && !(S.packs || []).some(function(k){ return k.id === pack; })) pack = 0;
   api('POST', '/rooms', { rounds: rounds, secs: secs, cats: cats, mode: mode || 'survive', pack: pack || undefined }).then(function(r){
-    if (S.user) savePrefs(rounds, secs, cats, mode || 'survive', pack);
+    if (S.user) savePrefs(rounds, secs, regCats(cats), mode || 'survive', pack);
+    S.spec = [];
     sset('gc_host_' + r.code, r.host); S.busy = false; enterRoom(r.code, true);
   }).catch(function(e){ S.busy = false; S.err = e.message; render(true); });
 }
@@ -858,16 +859,19 @@ function vHome(){
   '<div class="card"><h2 style="font-size:17px">How it works</h2><ul class="rules"><li>Each round lands on a category, then a question with 4 answers.</li><li>Wrong answer, or no answer in time, and you\'re out.</li><li>If everyone still standing misses, nobody is out.</li><li>Questions start easy and get harder.</li><li>Last one standing wins. If several make it through the last round, they all win.</li></ul></div>';
 }
 
+// Specialty picks are never remembered (Dylan, 2027-01-01): they live in S.spec until the room is made.
+function regCats(c){ return c.filter(function(x){ return (CFG.specCats || []).indexOf(x) < 0; }); }
 function homeSel(){
-  var all = CFG.cats || [], sp = CFG.specCats || [], sv = null;
+  var all = CFG.cats || [], sv = null;
   try { sv = JSON.parse(sget('gc_cats') || 'null'); } catch(e){}
-  var on = Array.isArray(sv) ? sv.filter(function(c){ return all.indexOf(c) >= 0 || sp.indexOf(c) >= 0; }) : [];
+  var on = (Array.isArray(sv) ? sv.filter(function(c){ return all.indexOf(c) >= 0; }) : all).concat(S.spec || []);
   return on.length ? on : all.slice();
 }
+var SPEC_ICON = { 'Christmas Movies': '🎄', 'Video Games': '🎮' };
 function specRow(sp, on, attr){
   if (!sp || !sp.length) return '';
   return '<div style="height:12px"></div><label style="margin:0">Specialty <span class="muted" style="font-weight:600">(off unless you turn them on)</span></label><div style="height:8px"></div><div class="seg">' +
-    sp.map(function(c){ return '<button type="button" ' + attr + '="' + esc(c) + '" data-spec="1" class="' + (on.indexOf(c) >= 0 ? 'on' : '') + '">🎄 ' + esc(c) + '</button>'; }).join('') + '</div>';
+    sp.map(function(c){ return '<button type="button" ' + attr + '="' + esc(c) + '" data-spec="1" class="' + (on.indexOf(c) >= 0 ? 'on' : '') + '">' + (SPEC_ICON[c] ? SPEC_ICON[c] + ' ' : '') + esc(c) + '</button>'; }).join('') + '</div>';
 }
 function countTxt(on, all){ var r = on.filter(function(c){ return all.indexOf(c) >= 0; }).length, x = on.length - r; return '(' + r + ' of ' + all.length + (x ? ' + ' + x + ' specialty' : '') + ')'; }
 function homeCats(){
@@ -1391,7 +1395,8 @@ function wire(){
   });
   var saveH = function(){
     var on = []; app.querySelectorAll('[data-hcat].on').forEach(function(x){ on.push(x.getAttribute('data-hcat')); });
-    sset('gc_cats', JSON.stringify(on)); var n = document.getElementById('hcn'); if (n) n.textContent = countTxt(on, CFG.cats || []);
+    var reg = regCats(on); S.spec = on.filter(function(c){ return reg.indexOf(c) < 0; });
+    sset('gc_cats', JSON.stringify(reg)); var n = document.getElementById('hcn'); if (n) n.textContent = countTxt(on, CFG.cats || []);
     var cb = app.querySelector('[data-act=create]'); if (cb) cb.disabled = !on.length;
   };
   app.querySelectorAll('[data-mode]').forEach(function(b){ b.addEventListener('click', function(){ var m = b.getAttribute('data-mode'); sset('gc_mode', m); sset('gc_rounds2', m === 'points' ? 15 : 0); S.sig = ''; render(true); }); });
