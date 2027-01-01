@@ -16,7 +16,8 @@ const screens = {
 };
 const browser = await pw.chromium.launch();
 await Promise.all(Object.entries(screens).flatMap(([scr, [game, state, need, box]]) => [false, true].map(async (host) => {
-  const cfg = { api: 'http://gc.test/wp-json/groupcade/v1', game, gameName: game, party: `http://gc.test/${game}/`, site: 'http://gc.test/', tvLink: 'http://gc.test/tv/', code: 'NCWDKD', ver: 'x', tv: false, stream: false, cast: false, castApp: '', maxPlayers: 50, pickLink: '' };
+  const colors = [...new Set(rd('games/scribble/class-gc-scribble.php').match(/const COLORS\s*=.*/)[0].match(/#\w{6}/g))];
+  const cfg = { colors, api: 'http://gc.test/wp-json/groupcade/v1', game, gameName: game, party: `http://gc.test/${game}/`, site: 'http://gc.test/', tvLink: 'http://gc.test/tv/', code: 'NCWDKD', ver: 'x', tv: false, stream: false, cast: false, castApp: '', maxPlayers: 50, pickLink: '' };
   const html = rd(`games/${game}/assets/app.html`).split('{{QRLIB}}').join(rd('assets/qrcode.js')).split('{{CONFIG}}').join(JSON.stringify(cfg)).split('{{LOGO}}').join(rd('assets/groupcade-logo.svg')).replace(/\{\{(LOGOTV|MASCOT)\}\}/g, '');
   for (const [size, [w, h, kb]] of Object.entries(sizes)) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true }), p = await ctx.newPage(), errs = [], t = Date.now(), name = `${scr} ${size}${host ? ' host playing' : ''}`;
@@ -29,6 +30,7 @@ await Promise.all(Object.entries(screens).flatMap(([scr, [game, state, need, box
       return u.startsWith('http://gc.test') ? r.fulfill({ contentType: 'text/html', body: html }) : r.abort();
     });
     await p.goto(`http://gc.test/${game}/NCWDKD?play=1`); await p.waitForSelector(need[0], { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(250);
+    if (scr === 'draw') ok(`${name}: all ${colors.length} colors show`, colors.length > 1 && await p.locator('[data-col]').count() === colors.length);
     const look = (need) => p.evaluate((need) => {
       const miss = [], st = document.querySelector('.hoststrip'), end = innerHeight - (st ? st.offsetHeight : 0);
       need.forEach((s) => { const els = [...document.querySelectorAll(s)]; if (!els.length) miss.push(s + ' is missing');
