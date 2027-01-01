@@ -337,6 +337,25 @@ body.tv input.field{border-color:var(--text)}
 .qcard.mini{padding:12px 14px}
 .qcard.mini .ptitle{font-size:26px}.qcard.mini .pq{font-size:17px}.qcard.mini .pimg{max-width:84px}
 textarea.field{display:block;width:100%;min-height:92px;border-radius:18px;border:var(--bw) solid var(--ol);background:var(--surf);color:var(--ink);padding:12px 16px;font:800 20px/1.3 var(--body);resize:none;outline:none}
+/* Writing a fake or voting on a phone: no header or footer, so the button and more of the answers are on screen. */
+body.gfit .top,body.gfit .foot{display:none}
+body.gfit main{padding:10px 14px 16px;gap:10px}
+body.gfit .card.qcard{padding:12px 14px}
+body.gfit #fakef{padding:12px 14px}
+body.gfit #fakef .err:empty{display:none}
+body.gfit #fakef .row{margin-top:10px}
+/* The keyboard is open. */
+body.gfit.kb main{padding:6px 10px;gap:8px}
+body.gfit.kb main>.meta,body.gfit.kb #fakef label,body.gfit.kb .qcard .cat{display:none}
+body.gfit.kb .card.qcard,body.gfit.kb #fakef{padding:8px 12px;transform:none}
+body.gfit.kb .qcard>div[style*="height"]{height:4px!important}
+body.gfit.kb .qcard .ptitle{font-size:24px}
+body.gfit.kb #fk{min-height:0;height:58px;padding:6px 12px;font-size:17px}
+body.gfit.kb #fakef .row{margin-top:6px}
+body.gfit .answers{gap:8px}
+body.gfit .ans.vopt{min-height:54px;padding:4px 12px 4px 6px}
+body.gfit .ans.vopt .L{width:38px;height:38px;border-radius:12px}
+body.gfit .swipehint{margin:0}
 textarea.field:focus{box-shadow:0 0 0 3px var(--gold)}
 .ans.vopt::after,html.coarse .ans.vopt::after{content:none!important}
 .ans.vopt{background:var(--surf)}
@@ -1041,7 +1060,16 @@ function gameSig(st){
 }
 // Don't redraw the page under someone who is typing their fake.
 function holdRender(st){ return !!(S.typing && st && st.phase === 'write' && st.round === S.typing); }
+function kbFit(){ // Writing with the keyboard up: keep the prompt, the box and the button above it.
+  var vv = window.visualViewport, a = document.activeElement, room = Math.min(window.innerHeight, vv && vv.scale < 1.05 ? vv.height : 1e5);
+  document.body.classList.toggle('kb', document.body.classList.contains('gfit') && !!a && a.id === 'fk' && room < 460);
+}
+addEventListener('resize', kbFit);
+if (window.visualViewport) visualViewport.addEventListener('resize', kbFit);
 function afterRender(st){
+  var b = document.body, was = b.classList.contains('gfit'), on = !!(coarse && S.mode === 'play' && !S.mirror && st && (st.phase === 'vote' || document.getElementById('fk')));
+  b.classList.toggle('gfit', on); if (on && !was) window.scrollTo(0, 0);
+  kbFit();
   if (st && st.phase === 'cat') spinReel(st);
   var fk = document.getElementById('fk');
   if (fk) countFake(fk);

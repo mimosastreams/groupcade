@@ -340,6 +340,28 @@ html,body{overscroll-behavior:none}
 .sz i{display:block;border-radius:50%;background:var(--ink)}
 .sz.on{border-color:var(--ol);background:var(--gold-t)}
 .tools .sp{flex:1}
+/* Drawing and guessing on a phone: no header or footer, and fitPlay() sizes the picture, so the colors,
+   the brushes and "I'm done" (or the guess box and the sketch) are on screen at once. */
+body.gfit .top,body.gfit .foot{display:none}
+body.gfit main{padding:10px 14px;gap:10px}
+body.gfit .padwrap,body.gfit .skbox .sk{width:100%;margin-left:auto;margin-right:auto}
+body.gfit .drawcard,body.gfit #guessf{padding:8px 14px!important}
+body.gfit #guessf .err:empty{display:none}
+body.gfit .colors{flex-wrap:nowrap;justify-content:space-between;gap:6px;padding:0 3px}
+body.gfit .sw{width:min(34px,calc((100% - 48px)/9));height:auto;aspect-ratio:1}
+body.gfit .brushes{flex-wrap:nowrap;gap:6px}
+body.gfit .brushes .btn{padding:0 12px}
+body.gfit .skbox{padding:8px!important}
+body.gfit.tight .drawcard p{display:none}
+/* The keyboard is open: leave as much room as possible for the sketch they're guessing. */
+body.gfit.kb main{gap:6px;padding:6px 10px}
+body.gfit.kb main>.meta{display:none}
+body.gfit.kb #guessf{padding:4px 8px 8px!important}
+body.gfit.kb #guessf input.field{height:46px}
+body.gfit.kb #guessf .mask{font-size:22px}
+body.gfit.kb .skbox{padding:5px!important}
+body.gfit.tight .drawword{font-size:24px}
+body.gfit.tight main{gap:8px;padding:8px 14px}
 .mask{font-family:var(--display);font-weight:800;font-size:clamp(24px,7vw,34px);letter-spacing:.18em;color:var(--ink);text-align:center;white-space:pre-wrap;word-break:break-word}
 .feed{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;max-height:220px;overflow:hidden}
 .feed div{background:var(--surf);border:2px solid var(--ol);border-radius:14px;padding:4px 10px;color:var(--ink)}
@@ -679,7 +701,7 @@ function talkBtn(){
   var b = el('talkbtn', 'button', '💬<span class="ub"></span>');
   if (!b.dataset.w) { b.dataset.w = 1; b.setAttribute('aria-label', 'Trash talk'); b.addEventListener('click', function(){ openTalk(true); }); }
   var on = S.mode === 'play' && !S.mirror && !!S.token && !!S.st && !talk.open;
-  if (on && coarse && (S.st.phase === 'draw' && S.st.me && S.st.me.word && !S.st.me.done || S.st.phase === 'best' && S.st.me && !S.st.me.bv)) on = false; // Not on top of the buttons they need.
+  if (on && coarse && (S.st.phase === 'draw' && S.st.me && S.st.me.word && !S.st.me.done || S.st.phase === 'best' && S.st.me && !S.st.me.bv || S.st.phase === 'show' && S.st.me && !S.st.me.got && !S.st.me.artist)) on = false; // Not on top of the buttons they need.
   b.style.display = on ? 'flex' : 'none';
   var ub = b.querySelector('.ub'); ub.textContent = talk.unread > 9 ? '9+' : talk.unread; ub.style.display = talk.unread ? 'block' : 'none';
 }
@@ -1035,7 +1057,30 @@ function holdRender(st){
   if (st.phase === 'show' && S.typing && document.getElementById('gq') && !(st.me && st.me.got)) return true;
   return false;
 }
+// Phones: the colors, brushes and "I'm done" were below the edge of the screen, and a finger on the pad
+// draws instead of scrolling. Make the picture as big as it can be with everything else on screen too.
+function fitPlay(st){
+  var b = document.body, was = b.classList.contains('gfit'), draw = document.getElementById('pad');
+  var on = !!(coarse && S.mode === 'play' && !S.mirror && st && (draw || st.phase === 'show'));
+  b.classList.toggle('gfit', on); b.classList.remove('tight', 'kb');
+  var box = draw ? app.querySelector('.padwrap') : app.querySelector('.skbox .sk'); if (!box) return;
+  box.style.maxWidth = ''; if (!on) return;
+  if (!was) window.scrollTo(0, 0);
+  var vv = window.visualViewport, room = Math.min(window.innerHeight, document.documentElement.clientHeight || 1e5) - (strip.firstChild ? strip.firstChild.offsetHeight : 0);
+  if (vv && vv.scale < 1.05) room = Math.min(room, vv.height); // The keyboard is up: keep the sketch above it.
+  var typing = !draw && room < 460 && document.activeElement && document.activeElement.id === 'gq';
+  if (typing) b.classList.add('kb');
+  var end = draw ? app.lastElementChild : typing ? box : box.parentNode;
+  var over = function(){ return end.getBoundingClientRect().bottom + window.scrollY + (typing ? 4 : 8) - room; };
+  if (draw && over() > 0) b.classList.add('tight');
+  if (over() > 0) box.style.maxWidth = Math.floor(Math.max(draw ? 220 : 150, (box.offsetHeight - over()) * 4 / 3)) + 'px';
+}
+function refit(){ if (!document.body.classList.contains('gfit')) return; fitPlay(S.st); padRepaint(); }
+addEventListener('resize', refit); // Also browser bars sliding in and out, or the phone turning.
+if (window.visualViewport) visualViewport.addEventListener('resize', refit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 function afterRender(st){
+  fitPlay(st);
   if (st && st.phase === 'draw' && document.getElementById('pad')) padInit(st);
   drawGuard(!!document.getElementById('pad'));
   live(st);
@@ -1458,10 +1503,10 @@ function vPlay(st){
       return head + '<div class="banner good pop">Sent! Nice work.<small>Waiting for the others… <span id="dcount">' + st.locked + ' of ' + (st.drawers || st.alive) + ' done</span></small></div>' +
         '<div class="card" style="padding:12px">' + skCanvas('mine', padJson()) + '</div><button class="btn wide sm" data-act="redraw">Keep drawing</button>';
     }
-    return head + '<div class="card" style="padding:14px"><div class="meta"><span>Draw this</span><span class="sp"></span><span class="secs" id="tsec"></span></div><div class="drawword">' + esc(me.word) + '</div><p class="muted small" style="margin:4px 0 0">Shh, it\'s a secret. No letters or numbers!</p></div>' +
+    return head + '<div class="card drawcard" style="padding:14px"><div class="meta"><span>Draw this</span><span class="sp"></span><span class="secs" id="tsec"></span></div><div class="drawword">' + esc(me.word) + '</div><p class="muted small" style="margin:4px 0 0">Shh, it\'s a secret. No letters or numbers!</p></div>' +
       '<div class="padwrap"><canvas class="sk" id="pad" aria-label="Drawing pad"></canvas></div>' +
-      '<div class="tools">' + COLORS.map(function(c){ return '<button type="button" class="sw" data-col="' + c + '" style="background:' + c + '" aria-label="Color ' + c + (c === '#FFFFFF' ? ' (eraser)' : '') + '"></button>'; }).join('') + '</div>' +
-      '<div class="tools">' + WIDTHS.map(function(w){ var d = Math.max(4, Math.round(w * 0.6)); return '<button type="button" class="sz" data-wid="' + w + '" aria-label="Brush size ' + w + '"><i style="width:' + d + 'px;height:' + d + 'px"></i></button>'; }).join('') +
+      '<div class="tools colors">' + COLORS.map(function(c){ return '<button type="button" class="sw" data-col="' + c + '" style="background:' + c + '" aria-label="Color ' + c + (c === '#FFFFFF' ? ' (eraser)' : '') + '"></button>'; }).join('') + '</div>' +
+      '<div class="tools brushes">' + WIDTHS.map(function(w){ var d = Math.max(4, Math.round(w * 0.6)); return '<button type="button" class="sz" data-wid="' + w + '" aria-label="Brush size ' + w + '"><i style="width:' + d + 'px;height:' + d + 'px"></i></button>'; }).join('') +
       '<span class="sp"></span><button type="button" class="btn sm" data-act="undo">Undo</button><button type="button" class="btn sm ghost" data-act="clear">Clear</button></div>' +
       '<button class="btn go wide" data-act="drawdone">I\'m done</button><p class="muted small center" style="margin:0" id="dcount">' + st.locked + ' of ' + (st.drawers || st.alive) + ' done</p>';
   }
@@ -1470,7 +1515,7 @@ function vPlay(st){
     if (me.artist) top = '<div class="banner info">This is your drawing! Watch them guess.<small>' + esc(c.word || '') + '</small></div>';
     else if (me.got) top = '<div class="banner good pop">You got it! +' + num(me.got) + '<small>It\'s ' + esc(c.word || '') + '</small></div>';
     else top = '<form id="guessf" class="card" style="padding:12px"><div class="mask" id="mask">' + esc(c.mask) + '</div><div style="height:10px"></div><div class="guessrow"><input id="gq" class="field" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="send" placeholder="Type a guess"><button class="btn go sm">Guess</button></div><div class="err" id="gnote" style="margin-top:6px">' + esc(S.guessNote || '') + '</div></form>';
-    return head + top + '<div class="card" style="padding:10px">' + skCanvas('cur', c.sketch, st.t0) + '<div style="height:10px"></div>' + timerHtml(st) + '</div>' +
+    return head + top + '<div class="card skbox" style="padding:10px">' + skCanvas('cur', c.sketch, st.t0) + '<div style="height:10px"></div>' + timerHtml(st) + '</div>' +
       '<p class="muted small" style="margin:0;font-weight:800">' + sketchTitle(st) + ' · by ' + esc(c.artist) + '</p><div class="feed" id="feed">' + feedHtml(st) + '</div>';
   }
   if (st.phase === 'srev') {
