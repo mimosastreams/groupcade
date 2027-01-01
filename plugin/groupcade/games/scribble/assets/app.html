@@ -996,7 +996,7 @@ function gameSig(st){
 // Keep the drawing pad (and a guess being typed) on screen while polls come in.
 function holdRender(st){
   if (!st) return false;
-  if (st.phase === 'draw' && S.padRound === st.round && document.getElementById('pad')) return true;
+  if (st.phase === 'draw' && S.padT0 === st.t0 && document.getElementById('pad')) return true;
   if (st.phase === 'show' && S.typing && document.getElementById('gq') && !(st.me && st.me.got)) return true;
   return false;
 }
@@ -1047,11 +1047,13 @@ function drawAll(){
 function skCanvas(id, sk, anim){ SK[id] = sk || []; return '<canvas class="sk" data-sk="' + id + '"' + (anim ? ' data-anim="' + anim + '"' : '') + '></canvas>'; }
 
 // ---------------------------------------------------------------- the drawing pad
-var pad = { round: 0, strokes: [], col: COLORS[0], wid: WIDTHS[1], dirty: false, sentAt: 0, sending: false };
+// A pad belongs to one drawing turn, told apart by when its clock started (t0). The round number isn't
+// enough: a new game in the same room starts at round 1 again.
+var pad = { t0: 0, strokes: [], col: COLORS[0], wid: WIDTHS[1], dirty: false, sentAt: 0, sending: false };
 function padInit(st){
   var cv = document.getElementById('pad'); if (!cv) return;
-  if (pad.round !== st.round) { pad = { round: st.round, strokes: [], col: COLORS[0], wid: WIDTHS[1], dirty: false, sentAt: 0, sending: false, auto: false }; }
-  S.padRound = st.round;
+  if (pad.t0 !== st.t0) { pad = { t0: st.t0, strokes: [], col: COLORS[0], wid: WIDTHS[1], dirty: false, sentAt: 0, sending: false, auto: false }; }
+  S.padT0 = st.t0;
   var cur = null;
   var at = function(e){ var r = cv.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(999, (e.clientX - r.left) / r.width * 1000))), Math.round(Math.max(0, Math.min(749, (e.clientY - r.top) / r.height * 750)))]; };
   var seg = function(s, k){
@@ -1108,18 +1110,18 @@ function padRepaint(){ var cv = document.getElementById('pad'); if (cv) paint(cv
 function padJson(){ return pad.strokes.map(function(s){ return { c: s.c, w: s.w, p: s.a.join(',') }; }); }
 function sendSketch(done){
   var st = S.st; if (!st || st.phase !== 'draw' || !pad.strokes.length || pad.sending) return;
-  pad.sending = true; pad.dirty = false;
-  var round = st.round;
+  var mine = pad, round = st.round; // A late reply mustn't mark a newer pad as sent.
+  mine.sending = true; mine.dirty = false;
   api('POST', '/rooms/' + S.code + '/action', { type: 'draw', round: round, strokes: padJson(), done: !!done }).then(function(){
-    pad.sending = false; pad.sentAt = nowS();
-    if (done) { pad.done = round; if (S.st && S.st.me) S.st.me.done = true; S.padRound = 0; render(true); }
+    mine.sending = false; mine.sentAt = nowS();
+    if (done && mine === pad && S.st && S.st.t0 === mine.t0) { mine.done = true; if (S.st.me) S.st.me.done = true; S.padT0 = 0; render(true); }
     poll();
-  }).catch(function(e){ pad.sending = false; pad.dirty = true; if (done) alertMsg(e.message); });
+  }).catch(function(e){ mine.sending = false; mine.dirty = true; if (done) alertMsg(e.message); });
 }
 // Save the sketch now and then, and send it as the clock runs out, so nothing drawn is lost.
 setInterval(function(){
   var st = S.st;
-  if (!st || st.phase !== 'draw' || S.mode !== 'play' || !st.me || !st.me.word || pad.round !== st.round || pad.done === st.round) return;
+  if (!st || st.phase !== 'draw' || S.mode !== 'play' || !st.me || !st.me.word || pad.t0 !== st.t0 || pad.done) return;
   var left = st.t1 - nowS();
   if (left < 900 && !pad.auto && pad.strokes.length) { pad.auto = true; sendSketch(false); return; }
   if (pad.dirty && nowS() - pad.sentAt > 8000) sendSketch(false);
@@ -1397,7 +1399,7 @@ function vPlay(st){
   var head = '<div class="meta"><span>' + roundTxt(st) + '</span><span class="sp"></span><span><span class="stat" style="color:var(--text)">' + num(me.score) + '</span> pts · ' + ord(rankOf(st, me.name) || 1) + '</span></div>';
   if (st.phase === 'draw') {
     if (!me.word) return head + '<div class="card center"><h2>Everyone\'s drawing</h2><p class="muted" style="margin:8px 0 0">You joined mid-round, so you\'ll draw next round. Get ready to guess!</p></div>';
-    if (me.done && pad.done === st.round) {
+    if (me.done && pad.done && pad.t0 === st.t0) {
       return head + '<div class="banner good pop">Sent! Nice work.<small>Waiting for the others… <span id="dcount">' + st.locked + ' of ' + (st.drawers || st.alive) + ' done</span></small></div>' +
         '<div class="card" style="padding:12px">' + skCanvas('mine', padJson()) + '</div><button class="btn wide sm" data-act="redraw">Keep drawing</button>';
     }
@@ -1482,7 +1484,7 @@ function wire(){
       else if (a === 'undo') { pad.strokes.pop(); pad.dirty = true; padRepaint(); }
       else if (a === 'clear') { if (b.getAttribute('data-sure')) { pad.strokes = []; pad.dirty = true; padRepaint(); b.removeAttribute('data-sure'); b.textContent = 'Clear'; } else { b.setAttribute('data-sure', '1'); b.textContent = 'Tap to clear'; setTimeout(function(){ if (b.isConnected) { b.removeAttribute('data-sure'); b.textContent = 'Clear'; } }, 2500); } }
       else if (a === 'drawdone') { if (!pad.strokes.length) { alertMsg('Draw something first!'); return; } b.disabled = true; sendSketch(true); }
-      else if (a === 'redraw') { pad.done = 0; S.sig = ''; render(true); }
+      else if (a === 'redraw') { pad.done = false; S.sig = ''; render(true); }
       else if (a === 'playhere') {
         if (window.innerWidth > 820) window.open(link(S.code) + '?play=1', '_blank', 'noopener');
         else if (inGame()) enterRoom(S.code, false);

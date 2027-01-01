@@ -54,7 +54,7 @@
   - Later question batches (plugin 1.18.6): `games/trivia/data/update-N.txt`, applied once to the posts by
     `GC_Trivia_Questions::update_step()`. Raise `LATEST` for a new file, and put the same changes in
     `questions.txt` for new sites. Questions edited in the admin are skipped.
-  - Specialty categories (plugin 1.19.1): Christmas Movies and Video Games, listed in `GC_Trivia_Bank::SPECIALTY`.
+  - Specialty categories (plugin 1.19.3): Christmas Movies and Video Games, listed in `GC_Trivia_Bank::SPECIALTY`.
     They start off for every new room, even if the host used them last time, and "All" leaves them alone.
   - Levels: Easy means about three in four people at a party get it, Medium about half, Hard under 40%.
   - Real answers (plugin 1.19.0, Dylan 2027-01-01): `GC_Trivia_Ratings` adds up right, wrong and no answer
