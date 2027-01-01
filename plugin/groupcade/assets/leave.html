@@ -1,0 +1,43 @@
+<!-- The host leaves a room: ask first, then close it, which sends everyone else to the code screen (Dylan, 2027-01-01).
+     Added to every game page by GC_Page::html(), except TV, Chromecast and OBS pages. Only choosing to leave counts:
+     a locked phone, a refresh, a closed tab or a lost connection looks the same as coming back in a second, so it never closes the room. -->
+<script>
+(function(){
+"use strict";
+var H = window.GCHooks || {}, S = H.S, C = H.cfg || {}, box = null, busy = false;
+if (!S || !H.home) return;
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function shut(){ if (box) box.remove(); box = null; busy = false; }
+function forget(code){ ['gc_host_', 'gc_tok_'].forEach(function(k){ try { localStorage.removeItem(k + code); } catch(e){} }); }
+function ask(what){
+  shut();
+  var code = S.code, host = S.host, fresh = what === 'newroom';
+  box = document.createElement('div'); box.className = 'sheet'; box.id = 'gcleave'; box.style.zIndex = 70;
+  box.innerHTML = '<div class="card" role="alertdialog" aria-modal="true" aria-labelledby="gcl-h" aria-describedby="gcl-p"><h2 id="gcl-h">' + (fresh ? 'Close this room and make a new one?' : 'Leave this room?') + '</h2>' +
+    '<p id="gcl-p" style="margin:0">You\'re the host, so this closes room <b>' + esc(code) + '</b> and sends everyone back to the code screen.</p><div class="err" role="alert"></div>' +
+    '<button type="button" class="btn go wide" data-l="yes">' + (fresh ? 'Close and make a new room' : 'Leave and close room') + '</button><button type="button" class="btn wide" data-l="no">Stay</button></div>';
+  box.addEventListener('click', function(e){
+    var a = e.target.getAttribute('data-l');
+    if (busy) return;
+    if (e.target === box || a === 'no') return shut();
+    if (a !== 'yes') return;
+    var yes = e.target, err = box.querySelector('.err'); busy = true; yes.disabled = true; err.textContent = '';
+    fetch(C.api + '/rooms/' + code + '/host', { method: 'POST', cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Groupcade': '1', 'X-Party-Host': host }, body: '{"action":"close"}' }).then(function(r){
+      if (!r.ok && r.status !== 404) throw 0; // 404: it's already gone.
+      forget(code); shut(); H.home();
+      if (what === 'site') location.href = C.site;
+    }).catch(function(){ busy = false; yes.disabled = false; err.textContent = 'Could not close the room. Check your connection and try again.'; });
+  });
+  document.body.appendChild(box); box.querySelector('[data-l=no]').focus();
+}
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && box && !busy) shut(); });
+// First in line, so the page's own leave buttons don't run for a host. Players leave as before.
+document.addEventListener('click', function(e){
+  if (!S.host || !S.code || !S.st || S.st.gone || ['host', 'play', 'join'].indexOf(S.mode) < 0) return;
+  var t = e.target.closest && e.target.closest('#home-link,#site-link,[data-act="leave"],[data-act="newroom"]');
+  if (!t || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); e.stopPropagation();
+  ask(t.id === 'site-link' ? 'site' : t.getAttribute('data-act') === 'newroom' ? 'newroom' : 'leave');
+}, true);
+})();
+</script>

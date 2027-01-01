@@ -1,20 +1,21 @@
-// Closing a room from the phone: stop any game in progress, so players land on the results
-// screen, then forget the room here and send the TV back to its idle screen. The site drops
-// the room on its own 2 hours after its last activity.
+// The host leaves a room: the site closes it, and everyone else goes back to typing a code. Then
+// forget the room here and send the TV back to its idle screen.
 import { setTvRoomUrl } from '../../modules/groupcade-tv';
-import { api } from './api';
+import { api, type ApiError } from './api';
 import { setCastRoom } from './cast';
 import { store, type SavedRoom } from './store';
 
-export async function closeRoom(room: SavedRoom) {
+/** False when the site could not be reached: the room is still open, and still remembered here. */
+export async function closeRoom(room: SavedRoom): Promise<boolean> {
   try {
-    const st = await api.state(room.code, room.host);
-    if (st.host && ['cat', 'q', 'rev'].includes(st.phase)) await api.host(room.code, room.host, 'end');
-  } catch {
-    // Offline or already gone: forgetting it here is what matters.
+    await api.host(room.code, room.host, 'close');
+  } catch (e) {
+    const status = (e as ApiError).status;
+    if (status !== 404 && status !== 403) return false; // 404: already gone.
   }
   await store.savePlayerToken(room.code, null);
   await store.clearRoom();
   setTvRoomUrl(null);
   setCastRoom(null);
+  return true;
 }

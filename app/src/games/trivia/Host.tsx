@@ -25,7 +25,7 @@ type Props = {
   myToken: string | null; // Their player token, so they can answer right here.
   onAnswered: () => void;
   onPlayToo: () => void;
-  onLeave: () => void; // Back to home; the room stays open.
+  onLeave: () => void; // Back to home; closes the room (asks first).
   onClose: () => void; // Close the room (asks first).
   onNewRoom: () => void; // Close this room and set up a new one (asks first).
 };

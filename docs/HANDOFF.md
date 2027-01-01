@@ -98,5 +98,10 @@
   open at deploy time keep working until they expire; new rooms are always 6. The app's join box
   changed too, so it needs a new EAS build.
 - **Dark mode (plugin 1.20.0, Dylan 2027-01-01):** game pages and the app, see `docs/DARK-MODE.md`.
+- **The host leaves (plugin 1.21.0, Dylan 2027-01-01):** when the host chooses to leave (logo, footer link, Leave and
+  close room, New room, or the app's back and close buttons), we ask first, then the room closes (`GC_Room::close`) and
+  every player lands on a code screen. A game in progress is ended first, so its result is saved. A locked phone, a
+  refresh, a closed tab or a lost connection never closes the room, because the site can't tell those from a host who is
+  coming right back. Page part: `assets/leave.html` and `askCode()` in each game. Test: `plugin/tests/host-leaves.mjs`.
 - **Still open:** free or a one-time unlock; an Apple TV or AirPlay TV to test on; which Apple
   developer account.
