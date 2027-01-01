@@ -242,7 +242,7 @@ body.tv .top{display:none}
 .tiles span{flex:1 1 0;min-width:0;max-width:10.4vh;height:12.4vh;border:.55vh solid var(--ink);border-radius:2.8vh;box-shadow:.55vh .55vh 0 var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:8.2vh;font-size:min(8.2vh,11.5cqi);line-height:1}
 .tiles span:nth-child(1){background:var(--coral)}.tiles span:nth-child(2){background:var(--gold)}.tiles span:nth-child(3){background:var(--mint)}.tiles span:nth-child(4){background:#fff}.tiles span:nth-child(5){background:var(--coral)}.tiles span:nth-child(6){background:var(--gold)}
 .qrrow{display:flex;align-items:center;gap:2.5vh;margin-top:auto}
-.qrrow .qr{width:16.4vh;height:16.4vh;padding:1.4vh;border:0;border-radius:2.5vh}
+.qrrow .qr{flex:none;width:25vh;height:25vh;padding:1.4vh;border:0;border-radius:2.5vh}
 .qrrow p{margin:0;font-size:3vh;font-weight:700;color:var(--mist);line-height:1.3}
 .tvh{display:flex;align-items:baseline;justify-content:space-between;padding-top:1.4vh}
 .tvh h1{font-size:7vh}
@@ -416,7 +416,7 @@ function api(method, path, body){
   var o = { method: method, headers: h, cache: 'no-store', credentials: 'same-origin' }; // Sends the host's account cookie, if any.
   if (body) { h['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
   var url = CFG.api + path + (method === 'GET' ? (path.indexOf('?') < 0 ? '?' : '&') + '_=' + Date.now() : '');
-  return fetch(url, o).then(function(r){
+  return fetch(url, o).catch(function(){ var e = new Error('No connection. Check your internet and try again.'); e.code = 'offline'; throw e; }).then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(j){
       if (!r.ok) { var e = new Error(j.message || ('Error ' + r.status)); e.status = r.status; e.code = j.code; throw e; }
       return j;
@@ -430,7 +430,10 @@ function api(method, path, body){
 // as window.GROUPCADE_SESSION; the website uses the account cookie.
 var SESSION = String(window.GROUPCADE_SESSION || '');
 var TICK = '<span class="ck" title="Signed in" aria-label="(signed in)">\u2713</span>';
-function pn(p){ return p && p.a ? '<span style="white-space:nowrap">' + esc(p.name) + TICK + '</span>' : esc(p.name); }
+function pn(p){ return p && p.a ? '<span style="white-space:nowrap">' + esc(p.name) + TICK + '</span>' + zz(p) : esc(p && p.name) + zz(p); }
+function nextLabel(st){ return st.over ? 'See the winner' : 'Next round'; }
+function zz(p){ return p && p.z ? ' <span role="img" title="Phone asleep or closed. The game won\'t wait for them." aria-label="phone asleep">💤</span>' : ''; } // Only the host gets this.
+function asleep(st){ return st.players.filter(function(p){ return p.z; }).length; }
 function joinAs(){ return S.user && S.user.username && !S.asGuest ? S.user.username : ''; }
 function playerSignIn(path){ return accountLink('?for=player&next=' + encodeURIComponent(path)); }
 // The name field, or "Playing as <username>" when signed in.
@@ -573,6 +576,7 @@ function poll(){
     if (S.pend && st.phase === 'q' && st.round === S.pend.round) { if (st.me && !st.me.ans) st.me.ans = S.pend.ans; }
     else S.pend = null;
     S.st = st; render(false);
+    if (playing()) wake(); // A phone that locks mid-game misses its turn.
     if (window.GCStream) GCStream.state(st);
     if (my === pollSeq) S.timer = setTimeout(poll, delay());
   }).catch(function(e){
@@ -584,7 +588,8 @@ function poll(){
     if (my === pollSeq) S.timer = setTimeout(poll, 3000);
   });
 }
-document.addEventListener('visibilitychange', function(){ if (!document.hidden && S.code && S.mode !== 'home' && S.mode !== 'join') { poll(); if (S.mode === 'tv' || S.mode === 'host') wake(); } });
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && S.code && S.mode !== 'home' && S.mode !== 'join') { poll(); if (S.mode === 'tv' || S.mode === 'host' || playing()) wake(); } });
+function playing(){ return S.mode === 'play' && !!S.st && S.st.phase !== 'lobby' && S.st.phase !== 'end'; }
 
 // ---------------------------------------------------------------- actions
 function createRoom(rounds, secs, mode){
@@ -613,8 +618,8 @@ function loadAccount(){
       api('GET', '/me/prefs?game=' + CFG.game).then(function(p){
         var v = p.settings; if (!v) return;
         if (v.mode) sset('gc_mode', v.mode === 'points' ? 'points' : 'survive');
-        if (v.rounds !== undefined) sset('gc_rounds', +v.rounds);
-        if (v.secs) sset('gc_secs', +v.secs);
+        if (v.rounds !== undefined) sset('gc_rounds2', +v.rounds);
+        if (v.secs) sset('gc_secs2', +v.secs);
         if (Array.isArray(v.cats)) sset('gc_cats', v.cats.length ? JSON.stringify(v.cats) : null);
         sset('gc_pack', v.pack ? +v.pack : null);
       }).catch(function(){}),
@@ -654,6 +659,7 @@ function joinRoom(code, name){
 }
 function hostDo(action, extra){
   var b = extra || {}; b.action = action;
+  if (action === 'next' && S.st) b.t0 = S.st.t0; // The step we're looking at, so a double tap doesn't skip two.
   return api('POST', '/rooms/' + S.code + '/host', b).then(function(st){ S.offset = st.now - Date.now();
     if (st.code && st.code !== S.code) { sset('gc_host_' + st.code, S.host); S.code = st.code; S.token = null; setUrl(st.code); } /* Streamer mode gave the room a new code. */
     if (S.mode === 'host') { S.st = st; render(true); } poll(); })
@@ -739,7 +745,7 @@ function render(force){
   if (!S.net) pill = '<span class="pill warn">Reconnecting…</span>';
   if (topPill.innerHTML !== pill) topPill.innerHTML = pill;
 
-  var sig = S.mode + (S.mirror ? 'M' : '') + '|' + S.err + '|' + S.busy + '|' + (st ? [st.ver, st.phase, st.round, st.locked, st.alive, st.players.length, st.me ? st.me.ans + ':' + st.me.alive : '', (st.only || []).join(','), st.mode, st.me ? st.me.score : ''].join(':') : '-');
+  var sig = S.mode + (S.mirror ? 'M' : '') + '|' + S.err + '|' + S.busy + '|' + (st ? [st.ver, asleep(st), st.phase, st.round, st.locked, st.alive, st.players.length, st.me ? st.me.ans + ':' + st.me.alive : '', (st.only || []).join(','), st.mode, st.me ? st.me.score : ''].join(':') : '-');
   if (S.drag && !force) { tickTimer(); return; }
   if (!force && sig === S.sig) { tickTimer(); return; }
   S.sig = sig;
@@ -1078,7 +1084,7 @@ function vHost(st, tv){
   if (st.phase === 'rev') {
     return head + '<div class="card"><div class="cat">' + esc(st.cat) + '</div><div style="height:8px"></div><div class="q">' + esc(st.q) + '</div></div>' +
       answersHtml(st, { counts: true }) + '<div class="card">' + verdictHtml(st) + (isPts(st) ? '<div style="height:10px"></div>' + scoreboard(st, 5) : '') + '</div>' +
-      (tv ? '' : '<div class="row" style="justify-content:flex-end"><button class="btn sm" data-act="next">' + ((isPts(st) ? st.round >= st.rounds : (st.last && st.alive <= 1 && st.players.length > 1)) ? 'See the winner' : 'Next round') + ' →</button></div>');
+      (tv ? '' : '<div class="row" style="justify-content:flex-end"><button class="btn sm" data-act="next">' + nextLabel(st) + ' →</button></div>');
   }
   // end
   return '<div class="card center pop" style="padding:32px 18px"><p class="muted" style="margin:0 0 8px;font-weight:800;letter-spacing:.14em;text-transform:uppercase">' + ((st.winners || []).length > 1 ? 'Winners' : ((st.winners || []).length ? 'Winner' : '')) + '</p><div class="win">' + winnersTxt(st) + '</div>' +
@@ -1157,7 +1163,7 @@ function vTv(st){
   return '<div class="tvwin"><div class="hero"><div class="lab">' + (w.length > 1 ? 'Winners' : w.length ? 'Winner' : (st.stopped ? 'Game over' : 'No winner')) + '</div>' +
     '<div class="disc pop">' + (w.length ? buddySvg(wi, true) : '<span class="m" style="height:24vh;display:block">' + mascotHtml() + '</span>') + '</div>' +
     '<div class="win">' + (w.length === 1 ? esc(w[0]) + ' wins!' : winnersTxt(st)) + '</div>' +
-    '<div class="sub">' + (st.round ? (pts ? 'Most points after ' : (w.length ? 'Last one standing after ' : 'After ')) + st.round + ' round' + (st.round === 1 ? '' : 's') : '') + '</div></div>' +
+    '<div class="sub">' + (st.round ? (pts ? 'Most points after ' : (w.length === 1 && !st.stopped ? 'Last one standing after ' : 'After ')) + st.round + ' round' + (st.round === 1 ? '' : 's') : '') + '</div></div>' +
     '<div class="board"><h2>Standings</h2>' + standingsHtml(st, '', 6) + '<p class="tvwait" style="margin:1vh 0 0">Waiting for the host to start the next game…</p></div></div>';
 }
 function catsHtml(st){
@@ -1229,7 +1235,7 @@ function vPlay(st){
   var won = st.winners && st.winners.indexOf(me.name) >= 0 && (me.alive || isPts(st));
   return '<div class="card center pop" style="padding:28px 16px">' + (won ? '<p style="margin:0 0 6px;font-weight:800;color:var(--gold);letter-spacing:.14em;text-transform:uppercase">You won!</p>' : '<p class="muted" style="margin:0 0 6px;font-weight:800;letter-spacing:.14em;text-transform:uppercase">' + ((st.winners || []).length > 1 ? 'Winners' : ((st.winners || []).length ? 'Winner' : '')) + '</p>') +
     '<div class="win" style="font-size:clamp(30px,9vw,48px)">' + winnersTxt(st) + '</div>' +
-    '<p class="muted" style="margin:12px 0 0">' + (isPts(st) ? 'You finished ' + ord(rankOf(st, me.name) || 1) + ' with ' + num(me.score) + ' points.' : won ? 'Last one standing. Nice.' : (me.ko ? 'You were out in round ' + me.ko + '.' : (me.best ? 'You survived ' + me.best + ' rounds.' : ''))) + '</p></div>' +
+    '<p class="muted" style="margin:12px 0 0">' + (isPts(st) ? 'You finished ' + ord(rankOf(st, me.name) || 1) + ' with ' + num(me.score) + ' points.' : won ? (st.stopped || (st.winners || []).length > 1 ? 'Still standing at the end. Nice.' : 'Last one standing. Nice.') : (me.ko ? 'You were out in round ' + me.ko + '.' : (me.best ? 'You survived ' + me.best + ' rounds.' : ''))) + '</p></div>' +
     '<p class="muted center small" style="margin:0">Waiting for the host to start the next game…</p>' + playerSaveCard(st) +
     '<div class="card">' + standingsHtml(st, me.name) + '</div>' +
     '<button class="btn ghost wide sm" data-act="leave">Leave room</button>';
@@ -1239,7 +1245,7 @@ function vPlay(st){
 function vStrip(st, mirror){
   var b = '';
   if (st.phase === 'lobby') b = '<button class="btn go sm" data-act="start"' + (st.players.length ? '' : ' disabled') + '>Start game · ' + st.players.length + '</button>';
-  else if (st.phase === 'rev') b = '<button class="btn sm" data-act="next">Next round</button><button class="btn sm ghost" data-act="end">End game</button>';
+  else if (st.phase === 'rev') b = '<button class="btn sm" data-act="next">' + nextLabel(st) + '</button><button class="btn sm ghost" data-act="end">End game</button>';
   else if (st.phase === 'end') b = '<button class="btn go sm" data-act="again">Play again</button>';
   else b = '<button class="btn sm ghost" data-act="end">End game</button>';
   if (mirror) return '<div class="hoststrip mini">' + b + '<button class="btn sm ghost" data-act="mirroroff">Exit TV mode</button></div>';

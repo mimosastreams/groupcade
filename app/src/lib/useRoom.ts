@@ -68,7 +68,9 @@ export function useRoom<T extends BaseState & { me?: unknown } = RoomState>(code
   const act = useCallback(
     async (action: string, extra: object = {}) => {
       if (!host) return;
-      const r = (await api.host(code, host, action, extra)) as unknown as T;
+      // Next says which step it was tapped on, so a double tap doesn't skip the one after it too (plugin 1.22.0).
+      const sent = action === 'next' && latest.current ? { t0: latest.current.t0, ...extra } : extra;
+      const r = (await api.host(code, host, action, sent)) as unknown as T;
       // Host replies don't carry the host's own player; keep it while the round is the same.
       const prev = latest.current;
       const s = r.me || !prev?.me || prev.round !== r.round ? r : { ...r, me: prev.me };

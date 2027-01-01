@@ -1,0 +1,25 @@
+<!-- Anonymous notes for Groupcade > Analytics (GC_Health): script errors, and that a TV is showing a room.
+     In every game page's <head>, so it also catches errors while the page starts. Sends no names or codes, except
+     the room a TV shows, which only ticks a box on that room's stats row. -->
+<script>
+(function(api, game, ver){
+var left = 5, sent = {};
+function send(b){ try { fetch(api + '/note', { method: 'POST', keepalive: true, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Groupcade': '1' }, body: JSON.stringify(b) }).catch(function(){}); } catch (e) {} }
+function oops(msg, where){
+  msg = String(msg || '').slice(0, 180);
+  // "Script error." is another site's script (a browser add-on); aborted loads are someone leaving the page.
+  if (!msg || left < 1 || sent[msg] || /^Script error|ResizeObserver|AbortError|extension:/i.test(msg + where)) return;
+  sent[msg] = 1; left--;
+  var S = (window.GCHooks || {}).S || {};
+  send({ k: 'err', msg: msg + (where ? ' @' + where : ''), game: game, ver: ver, screen: S.mode || 'start', phase: S.st ? S.st.phase : '' });
+}
+window.addEventListener('error', function(e){ if (e.message) oops(e.message, (/extension:/.test(e.filename || '') ? 'extension:' : '') + (e.lineno || '') + ':' + (e.colno || '')); });
+window.addEventListener('unhandledrejection', function(e){ var r = e.reason; oops('Promise: ' + (r && r.message || r), ''); });
+var tv = '';
+setInterval(function(){
+  var S = (window.GCHooks || {}).S;
+  if (!S || S.mode !== 'tv' || !S.st || !S.code || tv === S.code) return;
+  tv = S.code; send({ k: 'tv', code: tv });
+}, 4000);
+})({{API}}, {{GAME}}, {{VER}});
+</script>

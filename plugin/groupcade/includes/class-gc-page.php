@@ -161,6 +161,18 @@ class GC_Page {
 				}
 			}
 		}
+		$at = stripos( $tpl, '<meta charset="utf-8">' );
+		if ( false !== $at ) {
+			$notes = strtr(
+				(string) file_get_contents( GC_DIR . 'assets/health.html' ), // phpcs:ignore
+				array(
+					'{{API}}'  => wp_json_encode( $cfg['api'] ),
+					'{{GAME}}' => wp_json_encode( $cfg['game'] ),
+					'{{VER}}'  => wp_json_encode( GC_VERSION ),
+				)
+			);
+			$tpl = substr_replace( $tpl, $notes, $at + 22, 0 );
+		}
 		// Sounds (timer, reveals, fanfares) on the TV, the OBS overlay and the host's screen.
 		$at = strripos( $tpl, '</body>' );
 		if ( false !== $at ) {

@@ -7,6 +7,8 @@
  * - Apple and Google keys come from wp-content/gc-test-jwks.json (the test writes it), and the
  *   test client IDs are set.
  * - GET /wp-json/gctest/v1/code?email=... returns the last code sent to that address.
+ * - POST /wp-json/gctest/v1/sleep {code, name} makes a player's phone look asleep, and GET /gctest/v1/stats
+ *   {code} returns the room's stats rows, prompts and errors (robust.mjs).
  * - POST /wp-json/gctest/v1/score {code, name, score} sets a player's score (player-stats-smoke.mjs).
  */
 
@@ -38,6 +40,29 @@ add_action( 'rest_api_init', function () {
 			global $wpdb;
 			$room = GC_Room::load( (string) $r['code'] );
 			return array( 'ok' => (bool) $wpdb->update( GC_DB::players(), array( 'score' => (int) $r['score'] ), array( 'room_id' => (int) $room['id'], 'name' => (string) $r['name'] ) ) ); // phpcs:ignore
+		},
+	) );
+	register_rest_route( 'gctest/v1', '/sleep', array(
+		'methods'             => 'POST',
+		'permission_callback' => '__return_true',
+		'callback'            => function ( $r ) {
+			global $wpdb;
+			$room = GC_Room::load( (string) $r['code'] );
+			return array( 'ok' => (bool) $wpdb->update( GC_DB::players(), array( 'seen' => time() - 300 ), array( 'room_id' => (int) $room['id'], 'name' => (string) $r['name'] ) ) ); // phpcs:ignore
+		},
+	) );
+	register_rest_route( 'gctest/v1', '/stats', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'callback'            => function ( $r ) {
+			global $wpdb;
+			$c = (string) $r['code'];
+			return array(
+				'room'    => $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . GC_DB::room_log() . ' WHERE room_code = %s', $c ) ), // phpcs:ignore
+				'match'   => $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . GC_DB::matches() . ' WHERE room_code = %s ORDER BY id DESC', $c ) ), // phpcs:ignore
+				'prompts' => $wpdb->get_results( 'SELECT * FROM ' . GC_Health::prompts() ), // phpcs:ignore
+				'errors'  => $wpdb->get_results( 'SELECT * FROM ' . GC_Health::errors() ), // phpcs:ignore
+			);
 		},
 	) );
 } );

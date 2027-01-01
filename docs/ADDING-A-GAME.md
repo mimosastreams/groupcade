@@ -65,3 +65,9 @@ store build.
 Add the same kind of script for a new game.
 
 Dark mode: use the color names in `docs/DARK-MODE.md` instead of fixed colors, so the new game works in both.
+
+## People who leave or fall asleep
+
+- Override `player_gone( $room )` and re-check "is everyone in?" there, so nobody waits for someone who left.
+- In that check, skip rows where `GC_Room::away( $row )` is true (or add `GC_Room::here_sql()` to the query).
+- Call `GC_Health::prompt( slug, prompt, category, got, tries )` when a prompt is over, to see which are too hard or easy.

@@ -106,5 +106,16 @@
 - **"Go!" never traps anyone (plugin 1.21.1, 2027-01-01):** the countdown doesn't cover the join form (that page reads
   the room once and doesn't follow it, so "Go!" never lifted there), "Go!" lifts after 4 seconds at most, and a room check
   with no answer is asked again after 8 seconds. Test: `plugin/tests/stuck-go.mjs`.
+- **Full audit (plugin 1.22.0, 2027-01-01):**
+  - Host actions run under the room lock on a fresh copy (`GC_Rest::host`), so a tap never wipes out a guess or phase
+    change. `GC_Room::lock()` can be taken again in the same request.
+  - `next` carries `t0`, the start of the step the host was looking at; a stale one is ignored. Without it (older apps)
+    it works as before.
+  - Players' phones check in (`seen` in the players table, written at most every 15 s). After 40 s of silence a phone is
+    away: the host sees 💤, no phase waits for it, and in Charades that player goes last in the round.
+  - When someone leaves mid-step the game re-checks whether everyone is in (`GC_Game::player_gone`).
+  - Anonymous stats and script errors for Groupcade > Analytics: `GC_Health` and `assets/health.html`.
+  - Test: `plugin/tests/robust.mjs` (needs `gc-test-helpers.php`). Tests are safe to run side by side on MySQL or
+    MariaDB; on SQLite, writes at the same moment can fail with "database is locked", which the live site never has.
 - **Still open:** free or a one-time unlock; an Apple TV or AirPlay TV to test on; which Apple
   developer account.

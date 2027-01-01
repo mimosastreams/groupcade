@@ -3,7 +3,7 @@
  * Plugin Name: Groupcade
  * Plugin URI:  https://groupcade.com/
  * Description: Party games for the big screen. A host makes a room and gets a code, link and QR; players join on their phones and play there, and the TV shows the big screen. Games: Trivia (/trivia/), Phony Baloney (/baloney/), Scribble Squad (/scribble/) and Charades (/charades/). TV view: /tv/. Also serves the site's home page.
- * Version:     1.21.2
+ * Version:     1.22.0
  * Author:      Groupcade
  * Requires PHP: 7.4
  * Text Domain: groupcade
@@ -13,8 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GC_VERSION', '1.21.2' );
-define( 'GC_DB_VERSION', '10' ); // Bump to re-run dbDelta and re-flush rewrite rules.
+define( 'GC_VERSION', '1.22.0' );
+define( 'GC_DB_VERSION', '11' ); // Bump to re-run dbDelta and re-flush rewrite rules.
 define( 'GC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GC_FILE', __FILE__ );
 
@@ -25,6 +25,7 @@ require_once GC_DIR . 'includes/class-gc-db.php';
 require_once GC_DIR . 'includes/class-gc-filter.php';
 require_once GC_DIR . 'includes/class-gc-limits.php';
 require_once GC_DIR . 'includes/class-gc-room.php';
+require_once GC_DIR . 'includes/class-gc-health.php';
 require_once GC_DIR . 'includes/class-gc-chat.php';
 require_once GC_DIR . 'includes/class-gc-rest.php';
 require_once GC_DIR . 'includes/class-gc-fast.php';
@@ -71,6 +72,7 @@ add_action( 'init', array( 'GC_Accounts', 'wp_bridge' ), 30 ); // WordPress sign
 add_action( 'rest_api_init', array( 'GC_Rest', 'routes' ) );
 add_action( 'rest_api_init', array( 'GC_Account_Rest', 'routes' ) );
 add_action( 'rest_api_init', array( 'GC_Stream', 'routes' ) );
+add_action( 'rest_api_init', array( 'GC_Health', 'routes' ) );
 add_action( 'gc_cleanup', array( 'GC_DB', 'cleanup' ) );
 GC_Page::init();
 GC_Account_Page::init();

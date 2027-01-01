@@ -224,7 +224,7 @@ body.tv .top{display:none}
 .tiles span{flex:1 1 0;min-width:0;max-width:10.4vh;height:12.4vh;border:.55vh solid var(--ink);border-radius:2.8vh;box-shadow:.55vh .55vh 0 var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:8.2vh;font-size:min(8.2vh,11.5cqi);line-height:1}
 .tiles span:nth-child(1){background:var(--coral)}.tiles span:nth-child(2){background:var(--gold)}.tiles span:nth-child(3){background:var(--mint)}.tiles span:nth-child(4){background:#fff}.tiles span:nth-child(5){background:var(--coral)}.tiles span:nth-child(6){background:var(--gold)}
 .qrrow{display:flex;align-items:center;gap:2.5vh;margin-top:auto}
-.qrrow .qr{width:16.4vh;height:16.4vh;padding:1.4vh;border:0;border-radius:2.5vh}
+.qrrow .qr{flex:none;width:25vh;height:25vh;padding:1.4vh;border:0;border-radius:2.5vh}
 .qrrow p{margin:0;font-size:3vh;font-weight:700;color:var(--mist);line-height:1.3}
 .tvh{display:flex;align-items:baseline;justify-content:space-between;padding-top:1.4vh}
 .tvh h1{font-size:7vh}
@@ -462,7 +462,7 @@ function api(method, path, body){
   var o = { method: method, headers: h, cache: 'no-store', credentials: 'same-origin' }; // Sends the host's account cookie, if any.
   if (body) { h['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
   var url = CFG.api + path + (method === 'GET' ? (path.indexOf('?') < 0 ? '?' : '&') + '_=' + Date.now() : '');
-  return fetch(url, o).then(function(r){
+  return fetch(url, o).catch(function(){ var e = new Error('No connection. Check your internet and try again.'); e.code = 'offline'; throw e; }).then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(j){
       if (!r.ok) { var e = new Error(j.message || ('Error ' + r.status)); e.status = r.status; e.code = j.code; throw e; }
       return j;
@@ -476,7 +476,9 @@ function api(method, path, body){
 // as window.GROUPCADE_SESSION; the website uses the account cookie.
 var SESSION = String(window.GROUPCADE_SESSION || '');
 var TICK = '<span class="ck" title="Signed in" aria-label="(signed in)">\u2713</span>';
-function pn(p){ return p && p.a ? '<span style="white-space:nowrap">' + esc(p.name) + TICK + '</span>' : esc(p.name); }
+function pn(p){ return p && p.a ? '<span style="white-space:nowrap">' + esc(p.name) + TICK + '</span>' + zz(p) : esc(p && p.name) + zz(p); }
+function zz(p){ return p && p.z ? ' <span role="img" title="Phone asleep or closed. The game won\'t wait for them." aria-label="phone asleep">💤</span>' : ''; } // Only the host gets this.
+function asleep(st){ return st.players.filter(function(p){ return p.z; }).length; }
 function joinAs(){ return S.user && S.user.username && !S.asGuest ? S.user.username : ''; }
 function playerSignIn(path){ return accountLink('?for=player&next=' + encodeURIComponent(path)); }
 // The name field, or "Playing as <username>" when signed in.
@@ -607,6 +609,7 @@ function poll(){
     }
     fixPend(st);
     S.st = st; render(false);
+    if (playing()) wake(); // A phone that locks mid-game misses its turn.
     if (window.GCStream) GCStream.state(st);
     if (my === pollSeq) S.timer = setTimeout(poll, delay());
   }).catch(function(e){
@@ -618,7 +621,8 @@ function poll(){
     if (my === pollSeq) S.timer = setTimeout(poll, 3000);
   });
 }
-document.addEventListener('visibilitychange', function(){ if (!document.hidden && S.code && S.mode !== 'home' && S.mode !== 'join') { poll(); if (S.mode === 'tv' || S.mode === 'host') wake(); } });
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && S.code && S.mode !== 'home' && S.mode !== 'join') { poll(); if (S.mode === 'tv' || S.mode === 'host' || playing()) wake(); } });
+function playing(){ return S.mode === 'play' && !!S.st && S.st.phase !== 'lobby' && S.st.phase !== 'end'; }
 
 function accountLink(extra){ return CFG.site + 'account/' + (extra || ''); }
 function saveCard(st){
@@ -644,6 +648,7 @@ function joinRoom(code, name){
 }
 function hostDo(action, extra){
   var b = extra || {}; b.action = action;
+  if (action === 'next' && S.st) b.t0 = S.st.t0; // The step we're looking at, so a double tap doesn't skip two.
   return api('POST', '/rooms/' + S.code + '/host', b).then(function(st){ S.offset = st.now - Date.now();
     if (st.code && st.code !== S.code) { sset('gc_host_' + st.code, S.host); S.code = st.code; S.token = null; setUrl(st.code); } /* Streamer mode gave the room a new code. */
     if (S.mode === 'host') { S.st = st; render(true); } poll(); })
@@ -674,6 +679,7 @@ function talkBtn(){
   var b = el('talkbtn', 'button', '💬<span class="ub"></span>');
   if (!b.dataset.w) { b.dataset.w = 1; b.setAttribute('aria-label', 'Trash talk'); b.addEventListener('click', function(){ openTalk(true); }); }
   var on = S.mode === 'play' && !S.mirror && !!S.token && !!S.st && !talk.open;
+  if (on && coarse && (S.st.phase === 'draw' && S.st.me && S.st.me.word && !S.st.me.done || S.st.phase === 'best' && S.st.me && !S.st.me.bv)) on = false; // Not on top of the buttons they need.
   b.style.display = on ? 'flex' : 'none';
   var ub = b.querySelector('.ub'); ub.textContent = talk.unread > 9 ? '9+' : talk.unread; ub.style.display = talk.unread ? 'block' : 'none';
 }
@@ -1008,7 +1014,7 @@ function fixPend(st){
 }
 function gameSig(st){
   var me = st.me || {}, c = st.cur || {};
-  return [st.ver, st.phase, st.round, st.locked, st.alive, st.players.length, me.score, me.done, me.got, me.bv, me.word, c.k, c.mask, (c.got || []).length, (st.feed || []).length, st.rounds, st.secs].join(':');
+  return [st.ver, asleep(st), st.phase, st.round, st.locked, st.alive, st.players.length, me.score, me.done, me.got, me.bv, me.word, c.k, c.mask, (c.got || []).length, (st.feed || []).length, st.rounds, st.secs].join(':');
 }
 // Keep the drawing pad (and a guess being typed) on screen while polls come in.
 function holdRender(st){
@@ -1069,9 +1075,9 @@ function skCanvas(id, sk, anim){ SK[id] = sk || []; return '<canvas class="sk" d
 var pad = { t0: 0, strokes: [], col: COLORS[0], wid: WIDTHS[1], dirty: false, sentAt: 0, sending: false };
 function padInit(st){
   var cv = document.getElementById('pad'); if (!cv) return;
-  if (pad.t0 !== st.t0) { pad = { t0: st.t0, strokes: [], col: COLORS[0], wid: WIDTHS[1], dirty: false, sentAt: 0, sending: false, auto: false }; }
+  if (pad.t0 !== st.t0) { pad = { t0: st.t0, strokes: [], col: COLORS[0], wid: WIDTHS[1], dirty: false, sentAt: 0, sending: false, auto: false }; padBack(); }
   S.padT0 = st.t0;
-  var cur = null;
+  var cur = null, pid = null; // One finger draws; a second one or a resting palm is ignored.
   var at = function(e){ var r = cv.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(999, (e.clientX - r.left) / r.width * 1000))), Math.round(Math.max(0, Math.min(749, (e.clientY - r.top) / r.height * 750)))]; };
   var seg = function(s, k){
     var ctx = cv.getContext('2d'), sx = cv.width / 1000, sy = cv.height / 750, a = s.a;
@@ -1080,12 +1086,13 @@ function padInit(st){
     ctx.beginPath(); ctx.moveTo(a[k * 2 - 2] * sx, a[k * 2 - 1] * sy); ctx.lineTo(a[k * 2] * sx, a[k * 2 + 1] * sy); ctx.stroke();
   };
   cv.addEventListener('pointerdown', function(e){
-    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    e.preventDefault(); if (cur) return;
+    pid = e.pointerId; cv.setPointerCapture(pid);
     var p = at(e); cur = { c: pad.col, w: pad.wid, a: [p[0], p[1]] }; pad.strokes.push(cur); seg(cur, 0); pad.dirty = true;
   });
   cv.addEventListener('pointermove', function(e){
-    if (!cur) return;
-    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    if (!cur || e.pointerId !== pid) return;
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
     evs.forEach(function(ev){
       var p = at(ev), a = cur.a, lx = a[a.length - 2], ly = a[a.length - 1];
       if (Math.abs(p[0] - lx) + Math.abs(p[1] - ly) < 7) return;
@@ -1097,7 +1104,7 @@ function padInit(st){
   var stop = function(e){ if (e.cancelable) e.preventDefault(); };
   cv.addEventListener('touchstart', stop, { passive: false });
   cv.addEventListener('touchmove', stop, { passive: false });
-  var up = function(){ cur = null; };
+  var up = function(e){ if (e.pointerId !== pid) return; if (cur) padKeep(); cur = null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
   paint(cv, pad.strokes, 1); padTools();
 }
@@ -1122,6 +1129,15 @@ window.addEventListener('popstate', function(){
 function padTools(){
   document.querySelectorAll('[data-col]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-col') === pad.col); });
   document.querySelectorAll('[data-wid]').forEach(function(b){ b.classList.toggle('on', +b.getAttribute('data-wid') === pad.wid); });
+}
+// A refresh, or a browser that dropped the page, must not cost anyone their drawing: keep it in this tab.
+function padKeep(){ try { sessionStorage.setItem('gc_pad', JSON.stringify({ k: S.code + ':' + pad.t0, s: pad.strokes })); } catch (e) {} }
+function padBack(){
+  try {
+    var v = JSON.parse(sessionStorage.getItem('gc_pad') || 'null');
+    if (v && v.k === S.code + ':' + pad.t0 && Array.isArray(v.s)) { pad.strokes = v.s; pad.dirty = v.s.length > 0; }
+    else sessionStorage.removeItem('gc_pad');
+  } catch (e) {}
 }
 function padRepaint(){ var cv = document.getElementById('pad'); if (cv) paint(cv, pad.strokes, 1); }
 function padJson(){ return pad.strokes.map(function(s){ return { c: s.c, w: s.w, p: s.a.join(',') }; }); }
@@ -1196,8 +1212,8 @@ function sendGuess(text){
   S.guessNote = '';
   api('POST', '/rooms/' + S.code + '/action', { type: 'guess', round: st.round, k: st.cur.k, text: text }).then(function(){ poll(); })
     .catch(function(e){
-      if (e.code === 'close') { S.guessNote = '“' + text + '” is so close! Keep trying.'; if (inp) inp.value = text; }
-      else S.guessNote = e.message;
+      if (e.code === 'close') { S.guessNote = '“' + text + '” is so close! Keep trying.'; if (inp && !inp.value) inp.value = text; }
+      else { S.guessNote = e.message; if (e.code === 'offline' && inp && !inp.value) inp.value = text; }
       var n = document.getElementById('gnote'); if (n) n.textContent = S.guessNote;
       poll();
     });
@@ -1508,8 +1524,8 @@ function wire(){
       else if (a === 'hostscreen') { if (APP && APP.nativeHost) appPost({ type: 'hostscreen', code: S.code }); else enterRoom(S.code, true); }
       else if (a === 'tvsheet') tvSheet();
       else if (a === 'mirroroff') mirror(false);
-      else if (a === 'undo') { pad.strokes.pop(); pad.dirty = true; padRepaint(); }
-      else if (a === 'clear') { if (b.getAttribute('data-sure')) { pad.strokes = []; pad.dirty = true; padRepaint(); b.removeAttribute('data-sure'); b.textContent = 'Clear'; } else { b.setAttribute('data-sure', '1'); b.textContent = 'Tap to clear'; setTimeout(function(){ if (b.isConnected) { b.removeAttribute('data-sure'); b.textContent = 'Clear'; } }, 2500); } }
+      else if (a === 'undo') { pad.strokes.pop(); pad.dirty = true; padKeep(); padRepaint(); }
+      else if (a === 'clear') { if (b.getAttribute('data-sure')) { pad.strokes = []; pad.dirty = true; padKeep(); padRepaint(); b.removeAttribute('data-sure'); b.textContent = 'Clear'; } else { b.setAttribute('data-sure', '1'); b.textContent = 'Tap to clear'; setTimeout(function(){ if (b.isConnected) { b.removeAttribute('data-sure'); b.textContent = 'Clear'; } }, 2500); } }
       else if (a === 'drawdone') { if (!pad.strokes.length) { alertMsg('Draw something first!'); return; } b.disabled = true; sendSketch(true); }
       else if (a === 'redraw') { pad.done = false; S.sig = ''; render(true); }
       else if (a === 'playhere') {

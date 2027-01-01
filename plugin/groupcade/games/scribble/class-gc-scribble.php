@@ -507,6 +507,9 @@ class GC_Scribble extends GC_Game {
 				$wpdb->query( $wpdb->prepare( "UPDATE $p SET score = score - %d WHERE id = %d AND score >= %d", $s['lost'], (int) $q['id'], $s['lost'] ) ); // phpcs:ignore
 			}
 		}
+		if ( $s['got'] || (int) $s['t1'] - (int) $s['t0'] >= self::SHOW_MS / 2 ) { // Not when the host skipped it.
+			GC_Health::prompt( 'scribble', $q['w'], '', count( (array) $s['got'] ), count( $this->alive_rows( $room ) ) - 1 );
+		}
 		$s['shown'][] = array( 'r' => (int) $s['round'], 'id' => (int) $q['id'], 'n' => $q['n'], 'w' => $q['w'], 'g' => count( (array) $s['got'] ) );
 		$s['shown'] = array_slice( $s['shown'], -80 );
 		$s['phase'] = 'srev';
@@ -632,7 +635,11 @@ class GC_Scribble extends GC_Game {
 			if ( ! $sk ) {
 				return new WP_Error( 'empty', 'Draw something first!', array( 'status' => 400 ) );
 			}
-			set_transient( self::sketch_key( $room['id'], $s['round'], $id ), $sk, 3 * HOUR_IN_SECONDS );
+			$key = self::sketch_key( $room['id'], $s['round'], $id );
+			if ( ! set_transient( $key, $sk, 3 * HOUR_IN_SECONDS ) && get_transient( $key ) !== $sk && ! set_transient( $key, $sk, 3 * HOUR_IN_SECONDS ) ) {
+				// Never say "sent" for a drawing that wasn't kept: the phone still has it and tries again.
+				return new WP_Error( 'notsaved', 'Your drawing didn\'t send. Try again.', array( 'status' => 409 ) );
+			}
 			$d     = self::data( $me );
 			$first = (int) ( $d['dr'] ?? 0 ) !== (int) $s['round'];
 			$d['dr']   = (int) $s['round'];
@@ -736,10 +743,21 @@ class GC_Scribble extends GC_Game {
 		return true;
 	}
 
+	public function player_gone( $room ) {
+		$s = $room['s'];
+		if ( 'draw' === $s['phase'] ) {
+			$this->maybe_all_drawn( $room );
+		} elseif ( 'show' === $s['phase'] && $s['got'] ) {
+			$this->maybe_all_guessed( $room, (int) $s['round'], (int) $s['k'] );
+		} elseif ( 'best' === $s['phase'] ) {
+			$this->maybe_all_best( $room );
+		}
+	}
+
 	private function maybe_all_drawn( $room ) {
 		$r = (int) $room['s']['round'];
 		foreach ( $this->alive_rows( $room ) as $row ) {
-			if ( isset( $room['s']['asg'][ (int) $row['id'] ] ) && (int) ( self::data( $row )['dn'] ?? 0 ) !== $r ) {
+			if ( isset( $room['s']['asg'][ (int) $row['id'] ] ) && (int) ( self::data( $row )['dn'] ?? 0 ) !== $r && ! GC_Room::away( $row ) ) {
 				return;
 			}
 		}
@@ -756,7 +774,7 @@ class GC_Scribble extends GC_Game {
 		$got    = array_flip( array_map( 'intval', wp_list_pluck( (array) $s['got'], 'id' ) ) );
 		foreach ( $this->alive_rows( $fresh ) as $row ) {
 			$id = (int) $row['id'];
-			if ( $id !== $artist && ! isset( $got[ $id ] ) ) {
+			if ( $id !== $artist && ! isset( $got[ $id ] ) && ! GC_Room::away( $row ) ) {
 				return;
 			}
 		}
@@ -768,7 +786,7 @@ class GC_Scribble extends GC_Game {
 		$ids = array_flip( array_map( 'intval', wp_list_pluck( $gal, 'id' ) ) );
 		foreach ( $this->alive_rows( $room ) as $row ) {
 			// Someone whose only choice would be their own drawing can't vote, so don't wait for them.
-			if ( empty( self::data( $row )['bv'] ) && ! ( 1 === count( $gal ) && isset( $ids[ (int) $row['id'] ] ) ) ) {
+			if ( ! GC_Room::away( $row ) && empty( self::data( $row )['bv'] ) && ! ( 1 === count( $gal ) && isset( $ids[ (int) $row['id'] ] ) ) ) {
 				return;
 			}
 		}
