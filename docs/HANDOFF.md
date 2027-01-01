@@ -120,3 +120,4 @@
 - **Still open:** free or a one-time unlock; an Apple TV or AirPlay TV to test on; which Apple
   developer account.
 - **Wide room codes (2027-01-01, plugin 1.22.1):** letters differ a lot in width, so `fitCode()` in each game's `app.html` shrinks the lobby's big code when it would leave its card. Test: `plugin/tests/code-fit.mjs`.
+- **TV help page (plugin 1.23.0, 2027-01-01):** groupcade.com/tv-help/ has the steps and a video for 7 ways to get the game on a TV. It is a WordPress page like Support (built-in words in `assets/legal/tv-help.html`, edited under Pages once it exists); `[gc_tv_video setup="1"]` shows `assets/video/tv/setup-1.mp4`. Linked from the footer, Support and each game's Show on TV sheet (not inside the app). If a button or screen in the videos changes, remake the videos. Test: `plugin/tests/tv-help.mjs`.
