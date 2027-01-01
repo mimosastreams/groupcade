@@ -461,11 +461,17 @@ class GC_Trivia extends GC_Game {
 	}
 
 	/** Everyone still standing has locked in: stop the clock now instead of waiting it out. */
+	public function player_gone( $room ) {
+		if ( 'q' === $room['s']['phase'] ) {
+			$this->maybe_all_in( $room );
+		}
+	}
+
 	private function maybe_all_in( $room ) {
 		global $wpdb;
 		$p       = GC_DB::players();
 		$r       = (int) $room['s']['round'];
-		$waiting = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $p WHERE room_id = %d AND alive = 1 AND ans_round < %d", (int) $room['id'], $r ) ); // phpcs:ignore
+		$waiting = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $p WHERE room_id = %d AND alive = 1 AND ans_round < %d AND " . GC_Room::here_sql(), (int) $room['id'], $r ) ); // phpcs:ignore
 		if ( $waiting > 0 || ! GC_Room::lock( $room['id'] ) ) {
 			return;
 		}
@@ -628,6 +634,7 @@ class GC_Trivia extends GC_Game {
 		}
 		if ( ( 'rev' === $s['phase'] || 'end' === $s['phase'] ) && ! empty( $s['last'] ) ) {
 			$out['last'] = $s['last'];
+			$out['over'] = ! empty( $s['over'] ); // The winner comes after this reveal.
 		}
 		if ( 'end' === $s['phase'] ) {
 			$out['winners'] = isset( $s['winners'] ) ? $s['winners'] : array();

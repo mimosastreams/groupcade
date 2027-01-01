@@ -335,10 +335,20 @@ class GC_Charades extends GC_Game {
 		global $wpdb;
 		$s     = &$room['s'];
 		$names = array();
+		$away  = array();
 		foreach ( GC_Room::players( $room ) as $row ) {
 			if ( self::acts( $room, $row ) ) {
 				$names[ (int) $row['id'] ] = (string) $row['name'];
+				if ( GC_Room::away( $row ) ) {
+					$away[ (int) $row['id'] ] = true;
+				}
 			}
+		}
+		// Someone whose phone is asleep can't see their prompt: they go after everyone else this round.
+		if ( $away ) {
+			$rest = array_slice( $s['order'], (int) $s['k'] + 1 );
+			$late = array_filter( $rest, function ( $id ) use ( $away ) { return isset( $away[ (int) $id ] ); } );
+			array_splice( $s['order'], (int) $s['k'] + 1, count( $rest ), array_merge( array_diff( $rest, $late ), $late ) );
 		}
 		for ( $k = (int) $s['k'] + 1; $k < count( $s['order'] ); $k++ ) {
 			if ( isset( $names[ $s['order'][ $k ] ] ) ) {
@@ -438,6 +448,10 @@ class GC_Charades extends GC_Game {
 
 	private function to_srev( &$room ) {
 		$s          = &$room['s'];
+		if ( $s['got'] || GC_Room::now_ms() - (int) $s['t0'] >= (int) $s['secs'] * 500 ) { // Not when the host skipped it.
+			$cats = GC_Charades_Prompts::cats();
+			GC_Health::prompt( 'charades', $s['word'][1], $cats[ $s['word'][0] ] ?? $s['word'][0], count( (array) $s['got'] ), count( GC_Room::players( $room ) ) - 1 );
+		}
 		$s['phase'] = 'srev';
 		$s['t0']    = GC_Room::now_ms();
 		$s['t1']    = $s['t0'] + self::SREV_MS;
@@ -525,6 +539,40 @@ class GC_Charades extends GC_Game {
 	 * A guess. Right: points now, and the room sees "Ben got it!". Close: only the guesser hears "So close!".
 	 * Wrong: it goes in the feed on the TV. Runs under the room lock, since it changes the room's state.
 	 */
+	/** Has everyone who can still guess got it? Phones that went quiet don't count. */
+	private static function all_got( $room ) {
+		$done = array_merge( array( (int) $room['s']['actor']['id'] ), array_map( 'intval', wp_list_pluck( (array) $room['s']['got'], 'id' ) ) );
+		foreach ( GC_Room::players( $room ) as $row ) {
+			if ( ! in_array( (int) $row['id'], $done, true ) && ! GC_Room::away( $row ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** The actor left: on to the next turn, or to the answer if they were acting. Or the last one guessing left. */
+	public function player_gone( $room ) {
+		self::locked(
+			$room,
+			function ( &$fresh ) {
+				$s     = &$fresh['s'];
+				$actor = false;
+				if ( ! in_array( $s['phase'], array( 'ready', 'show' ), true ) ) {
+					return true;
+				}
+				foreach ( GC_Room::players( $fresh ) as $row ) {
+					$actor = $actor || (int) $row['id'] === (int) $s['actor']['id'];
+				}
+				if ( 'ready' === $s['phase'] && ! $actor ) {
+					$this->next_turn( $fresh );
+				} elseif ( 'show' === $s['phase'] && ( ! $actor || ( $s['got'] && self::all_got( $fresh ) ) ) ) {
+					$this->to_srev( $fresh );
+				}
+				return true;
+			}
+		);
+	}
+
 	private function guess( $room, $me, $turn, $raw ) {
 		$text = mb_substr( GC_Chat::clean( mb_substr( $raw, 0, 60 ) ), 0, 40 );
 		if ( '' === trim( $text ) ) {
@@ -563,8 +611,7 @@ class GC_Charades extends GC_Game {
 					$got[]       = $id;
 					$s['got'][]  = array( 'id' => $id, 'n' => (string) $me['name'], 'p' => $pts );
 					$s['feed'][] = array( 'n' => (string) $me['name'], 'ok' => 1 );
-					$waiting     = array_diff( array_map( 'intval', wp_list_pluck( GC_Room::players( $fresh ), 'id' ) ), $got, array( $actor ) );
-					if ( ! $waiting ) {
+					if ( self::all_got( $fresh ) ) {
 						$s['t1'] = $now; // Everyone has it.
 					}
 				} else {

@@ -456,6 +456,8 @@ class GC_Baloney extends GC_Game {
 				$fool = array( $o['by'], $fooled );
 			}
 		}
+		$truth = array_search( true, wp_list_pluck( $s['opts'], 'truth' ), true );
+		GC_Health::prompt( 'baloney', trim( $s['p']['title'] . ' ' . $s['p']['q'] ), $s['p']['catN'], count( $votes[ (int) $truth ] ?? array() ), array_sum( array_map( 'count', $votes ) ) );
 		usort(
 			$rev,
 			function ( $a, $b ) {
@@ -600,10 +602,18 @@ class GC_Baloney extends GC_Game {
 		return true;
 	}
 
+	public function player_gone( $room ) {
+		if ( 'write' === $room['s']['phase'] ) {
+			$this->maybe_all_written( $room );
+		} elseif ( 'vote' === $room['s']['phase'] ) {
+			$this->maybe_all_voted( $room );
+		}
+	}
+
 	private function maybe_all_written( $room ) {
 		$r = (int) $room['s']['round'];
 		foreach ( $this->alive_rows( $room ) as $row ) {
-			if ( (int) ( self::data( $row )['fr'] ?? 0 ) !== $r ) {
+			if ( (int) ( self::data( $row )['fr'] ?? 0 ) !== $r && ! GC_Room::away( $row ) ) {
 				return;
 			}
 		}
@@ -613,7 +623,7 @@ class GC_Baloney extends GC_Game {
 	private function maybe_all_voted( $room ) {
 		global $wpdb;
 		$p       = GC_DB::players();
-		$waiting = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $p WHERE room_id = %d AND alive = 1 AND ans_round < %d", (int) $room['id'], (int) $room['s']['round'] ) ); // phpcs:ignore
+		$waiting = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $p WHERE room_id = %d AND alive = 1 AND ans_round < %d AND " . GC_Room::here_sql(), (int) $room['id'], (int) $room['s']['round'] ) ); // phpcs:ignore
 		if ( 0 === $waiting ) {
 			$this->hurry( $room, 'vote' );
 		}

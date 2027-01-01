@@ -20,6 +20,9 @@ class GC_Room {
 	const CODE_LEN = 6;
 	const COUNT_MS = 10000; // The countdown before a game starts.
 
+	const SEEN_EVERY = 15; // Seconds between notes that a player's phone is still here.
+	const AWAY_AFTER = 40; // Seconds without a word before a phone counts as away.
+
 	/** Rooms made before 1.9.0 have 4-letter codes; they still load until they expire. */
 	const OLD_LEN = 4;
 
@@ -97,11 +100,28 @@ class GC_Room {
 		}
 	}
 
+	/** Locks this request holds: room id => how many times over. */
+	private static $held = array();
+
 	/**
-	 * Per-room mutex. MySQL GET_LOCK on the real site; an option row as a fallback for databases
+	 * Per-room mutex. Taking it again in the same request is fine; it's let go after as many unlocks.
+	 * MySQL GET_LOCK on the real site; an option row as a fallback for databases
 	 * without it (the SQLite driver used for local testing).
 	 */
 	public static function lock( $id ) {
+		$id = (int) $id;
+		if ( ! empty( self::$held[ $id ] ) ) {
+			self::$held[ $id ]++; // This request has it already, such as a host action that ends a phase.
+			return 1;
+		}
+		$got = self::take_lock( $id );
+		if ( $got ) {
+			self::$held[ $id ] = 1;
+		}
+		return $got;
+	}
+
+	private static function take_lock( $id ) {
 		global $wpdb;
 		$name = 'gc_room_' . (int) $id;
 		$wpdb->suppress_errors( true );
@@ -125,6 +145,10 @@ class GC_Room {
 
 	public static function unlock( $id ) {
 		global $wpdb;
+		$id = (int) $id;
+		if ( empty( self::$held[ $id ] ) || --self::$held[ $id ] > 0 ) {
+			return;
+		}
 		$name = 'gc_room_' . (int) $id;
 		$wpdb->suppress_errors( true );
 		$rel = $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) ); // phpcs:ignore
@@ -187,7 +211,7 @@ class GC_Room {
 			$wpdb->suppress_errors( false );
 			if ( $ok ) {
 				$rid = (int) $wpdb->insert_id;
-				$wpdb->insert( GC_DB::room_log(), array( 'game' => $game->slug(), 'room_code' => $code, 'ip_hash' => GC_Limits::ip_hash(), 'created' => time() ) ); // phpcs:ignore
+				$wpdb->insert( GC_DB::room_log(), array( 'game' => $game->slug(), 'room_code' => $code, 'ip_hash' => GC_Limits::ip_hash(), 'created' => time() ) + GC_Health::device() ); // phpcs:ignore
 				$lid = (int) $wpdb->insert_id;
 				if ( $lid ) {
 					$s['lid'] = $lid;
@@ -210,6 +234,26 @@ class GC_Room {
 		}
 		$p = GC_DB::players();
 		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $p WHERE room_id = %d AND tok_hash = %s", (int) $room['id'], self::hash( $token ) ), ARRAY_A ); // phpcs:ignore
+	}
+
+	// ------------------------------------------------------------------ whose phone is still here
+
+	/** Note that a player's phone checked in, without writing on every poll. */
+	public static function seen( $me ) {
+		global $wpdb;
+		if ( isset( $me['seen'] ) && time() - (int) $me['seen'] >= self::SEEN_EVERY ) {
+			$wpdb->update( GC_DB::players(), array( 'seen' => time() ), array( 'id' => (int) $me['id'] ) ); // phpcs:ignore
+		}
+	}
+
+	/** True when a player's phone went quiet (locked, closed or offline), so the room shouldn't wait for it. */
+	public static function away( $row ) {
+		return ! empty( $row['seen'] ) && (int) $row['seen'] < time() - self::AWAY_AFTER;
+	}
+
+	/** The same test for a WHERE clause: players the room should wait for. */
+	public static function here_sql() {
+		return '( seen = 0 OR seen >= ' . ( time() - self::AWAY_AFTER ) . ' )';
 	}
 
 	public static function is_host( $room, $host ) {
@@ -280,7 +324,10 @@ class GC_Room {
 		);
 		self::touch( $room );
 		if ( ! empty( $room['s']['lid'] ) ) {
-			$wpdb->query( $wpdb->prepare( 'UPDATE ' . GC_DB::room_log() . ' SET joins = joins + 1 WHERE id = %d', (int) $room['s']['lid'] ) ); // phpcs:ignore
+			$wpdb->query( $wpdb->prepare( 'UPDATE ' . GC_DB::room_log() . ' SET first_join = CASE WHEN joins = 0 THEN %d ELSE first_join END, joins = joins + 1 WHERE id = %d', max( 1, time() - (int) $room['created'] ), (int) $room['s']['lid'] ) ); // phpcs:ignore
+			if ( ! in_array( $room['s']['phase'], array( 'lobby', 'end' ), true ) ) {
+				GC_Health::match_count( $room, 'late' );
+			}
 		}
 		return array(
 			'token' => $token,
@@ -462,14 +509,29 @@ class GC_Room {
 
 	public static function kick( &$room, $player_id ) {
 		global $wpdb;
-		$wpdb->delete( GC_DB::players(), array( 'id' => (int) $player_id, 'room_id' => (int) $room['id'] ) ); // phpcs:ignore
-		self::save( $room );
+		if ( $wpdb->delete( GC_DB::players(), array( 'id' => (int) $player_id, 'room_id' => (int) $room['id'] ) ) ) { // phpcs:ignore
+			self::save( $room );
+			self::gone( $room );
+		}
 		return true;
 	}
 
 	public static function leave( $room, $me ) {
 		global $wpdb;
 		$wpdb->delete( GC_DB::players(), array( 'id' => (int) $me['id'] ) ); // phpcs:ignore
+		self::gone( $room );
+	}
+
+	/** Someone left mid-game: if the room was only waiting for them, move on. */
+	private static function gone( $room ) {
+		$fresh = self::load( $room['code'] );
+		if ( ! $fresh || in_array( $fresh['s']['phase'], array( 'lobby', 'end' ), true ) ) {
+			return;
+		}
+		GC_Health::match_count( $fresh, 'quits' );
+		if ( self::players( $fresh ) ) {
+			self::game( $fresh )->player_gone( $fresh );
+		}
 	}
 
 	/**
@@ -480,6 +542,7 @@ class GC_Room {
 	public static function close( $room ) {
 		global $wpdb;
 		if ( ! in_array( $room['s']['phase'], array( 'lobby', 'end' ), true ) ) {
+			$room['s']['endp'] = $room['s']['phase'];
 			self::game( $room )->host_action( $room, 'end', array() );
 		}
 		set_transient( 'gc_closed_' . $room['code'], 1, GC_DB::IDLE_SECONDS );
@@ -567,7 +630,16 @@ class GC_Room {
 	/** The JSON a phone, the host or the TV gets. */
 	public static function view( $room, $me = null, $host = false ) {
 		$game = self::game( $room );
-		$out  = $game->view( $room, self::players( $room ), $me, $host );
+		$rows = self::players( $room );
+		$out  = $game->view( $room, $rows, $me, $host );
+		if ( $host && ! empty( $out['players'] ) ) {
+			// The host sees whose phone went quiet.
+			foreach ( $rows as $i => $r ) {
+				if ( isset( $out['players'][ $i ] ) && $out['players'][ $i ]['name'] === $r['name'] && self::away( $r ) ) {
+					$out['players'][ $i ]['z'] = 1;
+				}
+			}
+		}
 		$go   = self::go_at( $room['s'] );
 		if ( $go ) {
 			$out['go'] = $go;

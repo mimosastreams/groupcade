@@ -255,6 +255,7 @@ class GC_Admin {
 			echo implode( ', ', $links ); // phpcs:ignore WordPress.Security.EscapeOutput
 			?>. TV view at <a href="<?php echo esc_url( home_url( '/tv/' ) ); ?>" target="_blank"><?php echo esc_html( home_url( '/tv/' ) ); ?></a>. Rooms active in the last 30 minutes: <strong><?php echo (int) $active; ?></strong>.</p>
 			<?php self::stats(); ?>
+			<?php GC_Health::report(); ?>
 		</div>
 		<?php
 	}

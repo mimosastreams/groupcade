@@ -113,6 +113,7 @@ class GC_DB {
 			data text NULL,
 			uid bigint(20) unsigned NOT NULL DEFAULT 0,
 			joined int(10) unsigned NOT NULL DEFAULT 0,
+			seen int(10) unsigned NOT NULL DEFAULT 0,
 			PRIMARY KEY  (id),
 			KEY room_id (room_id),
 			KEY tok_hash (tok_hash)
@@ -148,6 +149,9 @@ class GC_DB {
 			status tinyint(3) unsigned NOT NULL DEFAULT 0,
 			mode varchar(16) NOT NULL DEFAULT '',
 			standings text NULL,
+			late smallint(5) unsigned NOT NULL DEFAULT 0,
+			quits smallint(5) unsigned NOT NULL DEFAULT 0,
+			end_phase varchar(10) NOT NULL DEFAULT '',
 			PRIMARY KEY  (id),
 			KEY started (started),
 			KEY game (game),
@@ -163,6 +167,10 @@ class GC_DB {
 			created int(10) unsigned NOT NULL DEFAULT 0,
 			joins smallint(5) unsigned NOT NULL DEFAULT 0,
 			games smallint(5) unsigned NOT NULL DEFAULT 0,
+			src varchar(8) NOT NULL DEFAULT '',
+			device varchar(10) NOT NULL DEFAULT '',
+			first_join int(10) unsigned NOT NULL DEFAULT 0,
+			tv tinyint(1) NOT NULL DEFAULT 0,
 			PRIMARY KEY  (id),
 			KEY created (created)
 			) $c;"
@@ -172,6 +180,7 @@ class GC_DB {
 		GC_Packs::install( $c );
 		GC_Results::install( $c );
 		GC_Trivia_Ratings::install( $c );
+		GC_Health::install( $c );
 		update_option( 'gc_db_version', GC_DB_VERSION . ':' . implode( ',', array_keys( GC_Games::all() ) ), false );
 	}
 
@@ -182,6 +191,7 @@ class GC_DB {
 		$cut = time() - self::IDLE_SECONDS;
 		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM $r WHERE updated < %d LIMIT 500", $cut ) ); // phpcs:ignore
 		GC_Accounts::cleanup();
+		GC_Health::cleanup( $ids );
 		if ( ! $ids ) {
 			return 0;
 		}
@@ -260,6 +270,7 @@ class GC_DB {
 				'winners'       => count( $w ),
 				'winner_names'  => mb_substr( implode( ', ', $w ), 0, 120 ),
 				'status'        => (int) $status,
+				'end_phase'     => 2 === (int) $status ? substr( (string) ( $s['endp'] ?? '' ), 0, 10 ) : '',
 				'standings'     => $standings ? wp_json_encode( self::history_standings( $standings ) ) : null,
 			),
 			array( 'id' => (int) $s['gid'] )

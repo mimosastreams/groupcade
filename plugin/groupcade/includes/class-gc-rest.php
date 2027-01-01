@@ -15,6 +15,7 @@
  *                                   action=close: the host left. The room is gone, and everyone is sent to the code screen.
  * POST /rooms/CODE/chat             Body: msg.
  * POST /rooms/CODE/leave
+ * POST /note                        Anonymous notes for the Analytics page: a script error, or a TV showing a room (GC_Health).
  * GET  /app?code=&tv=1&cast=1&game= The game page, as a fallback when the pretty URLs are blocked.
  */
 
@@ -147,6 +148,9 @@ class GC_Rest {
 		if ( $host || $me ) {
 			GC_Room::touch( $room );
 		}
+		if ( $me ) {
+			GC_Room::seen( $me );
+		}
 		$view      = GC_Room::view( $room, $me, $host );
 		if ( $safe ) {
 			$view = GC_Filter::star_view( $view );
@@ -249,6 +253,7 @@ class GC_Rest {
 		if ( ! $me ) {
 			return new WP_Error( 'gone', 'You are not in this game.', array( 'status' => 403 ) );
 		}
+		GC_Room::seen( $me );
 		$res = GC_Room::game( $room )->player_action( $room, $me, sanitize_key( (string) $req->get_param( 'type' ) ), $req->get_params() );
 		if ( is_wp_error( $res ) ) {
 			return $res;
@@ -269,14 +274,38 @@ class GC_Rest {
 		if ( ! GC_Room::is_host( $room, (string) $req->get_header( 'x_party_host' ) ) ) {
 			return new WP_Error( 'nothost', 'Only the host can do that.', array( 'status' => 403 ) );
 		}
-		$room   = GC_Room::tick( $room );
+		$room = GC_Room::tick( $room );
+		// One at a time with guesses, phase changes and the host's other taps, on a fresh copy of the
+		// room. Otherwise whichever saves last wipes out the other's change.
+		if ( ! GC_Room::lock( $room['id'] ) ) {
+			return new WP_Error( 'busy', 'Try that again.', array( 'status' => 409 ) );
+		}
+		try {
+			$fresh = GC_Room::load( $req['code'] );
+			return $fresh ? self::host_do( $fresh, $req ) : self::room_or_error( $req );
+		} finally {
+			GC_Room::unlock( $room['id'] );
+		}
+	}
+
+	private static function host_do( $room, WP_REST_Request $req ) {
 		$action = sanitize_key( (string) $req->get_param( 'action' ) );
 		if ( 'close' === $action ) {
 			GC_Room::close( $room );
 			return self::reply( array( 'ok' => true, 'closed' => true ) );
 		}
+		// "Next" says which step it was tapped on (t0), so a double tap, or a tap just as the clock runs
+		// out, doesn't skip the step after it too. Older apps don't send it.
+		$t0 = $req->get_param( 't0' );
+		if ( 'next' === $action && null !== $t0 && (int) $t0 !== (int) $room['s']['t0'] ) {
+			return self::reply( GC_Room::view( $room, null, true ) );
+		}
+		if ( 'end' === $action ) {
+			$room['s']['endp'] = $room['s']['phase']; // For the stats: where the host gave up.
+		}
 		if ( 'kick' === $action ) {
-			$res = GC_Room::kick( $room, (int) $req->get_param( 'player' ) );
+			$res  = GC_Room::kick( $room, (int) $req->get_param( 'player' ) );
+			$room = GC_Room::tick( GC_Room::load( $room['code'] ) ?: $room );
 		} elseif ( 'rename' === $action ) {
 			$res = GC_Room::rename( $room, (int) $req->get_param( 'player' ), $req->get_param( 'name' ) );
 		} elseif ( 'start' === $action ) {

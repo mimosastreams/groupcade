@@ -23,6 +23,8 @@ html.dark body:not(.tv) .bd{filter:drop-shadow(0 0 .6px #C9CFF0) drop-shadow(0 0
 body.tv #gcdk{display:none}
 /* The host's phone has the sound button up there too: drop the word "Code" so it all fits. */
 @media (max-width:480px){body.gcfx-host .top .pill{font-size:0;gap:0}#gcdk,body.gcfx-host #gcfx-btn{width:40px;height:40px}}
+/* Small phones: the same for players. */
+@media (max-width:359px){.top .pill:not(.warn){font-size:0;gap:0}}
 @media (max-width:385px){body.gcfx-host .top .logo{display:none}}
 @media (max-width:335px){body.gcfx-host .brand b{font-size:16px}body.gcfx-host .brand span{font-size:9px}}
 </style>

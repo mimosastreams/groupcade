@@ -152,6 +152,12 @@ abstract class GC_Game {
 		GC_Results::record( $room, $st, (int) ( $s['round'] ?? 0 ) );
 	}
 
+	/**
+	 * A player left, or was removed, in the middle of a game. End the phase if the room was only waiting
+	 * for them. Same checks as after a player's action.
+	 */
+	public function player_gone( $room ) {}
+
 	/** Short label for the stats table, e.g. a mode name. */
 	public function stats_mode( $s ) {
 		return '';

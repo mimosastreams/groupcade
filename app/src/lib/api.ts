@@ -39,8 +39,8 @@ export const setSession = (s: string | null) => {
 /** The signed-in session, for the web pages the app shows (players join as their account). */
 export const getSession = () => session;
 
-/** A player's name with a check mark when they joined signed in. */
-export const shownName = (x: { name: string; a?: 1 }) => (x.a ? `${x.name} \u2713` : x.name);
+/** A player's name, with a check mark when they joined signed in and a sleepy face when their phone went quiet. */
+export const shownName = (x: { name: string; a?: 1; z?: 1 }) => `${x.name}${x.a ? ' \u2713' : ''}${x.z ? ' 💤' : ''}`;
 
 async function call<T>(method: 'GET' | 'POST', path: string, body?: object, headers: Headers = {}): Promise<T> {
   const h: Headers = { 'X-Groupcade': '1', Accept: 'application/json', ...headers };
@@ -84,6 +84,8 @@ export type Player = {
   name: string;
   /** 1 = joined signed in (their games are saved); shown with a check mark. Plugin 1.15.0. */
   a?: 1;
+  /** 1 = their phone is locked, closed or offline, and the game won't wait for it. Hosts only. Plugin 1.22.0. */
+  z?: 1;
   alive: boolean;
   ko: number;
   best: number;
