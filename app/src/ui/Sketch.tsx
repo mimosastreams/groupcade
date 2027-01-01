@@ -31,7 +31,7 @@ export function Sketch({ strokes, label, live }: { strokes: AnyStroke[]; label?:
     <View
       accessible
       accessibilityLabel={label || 'A sketch'}
-      style={{ width: '100%', aspectRatio: GRID_W / GRID_H, backgroundColor: C.white, borderWidth: 3, borderColor: C.ink, borderRadius: 18, overflow: 'hidden' }}
+      style={{ width: '100%', aspectRatio: GRID_W / GRID_H, backgroundColor: C.white, borderWidth: 3, borderColor: C.ol, borderRadius: 18, overflow: 'hidden' }}
       pointerEvents={live ? 'none' : 'auto'}
     >
       <Svg width="100%" height="100%" viewBox={`0 0 ${GRID_W} ${GRID_H}`}>
@@ -125,7 +125,7 @@ export function DrawPad({ colors, widths, maxPoints, strokes, onChange, disabled
             accessibilityLabel={c === '#FFFFFF' ? 'Eraser' : `Color ${c}`}
             accessibilityState={{ selected: c === color }}
             onPress={() => pick(() => setColor(c))}
-            style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c, borderWidth: c === color ? 4 : 2, borderColor: c === color ? C.accent : C.ink, alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c, borderWidth: c === color ? 4 : 2, borderColor: c === color ? C.accent : C.ol, alignItems: 'center', justifyContent: 'center' }}
           >
             {c === '#FFFFFF' ? <Text style={{ fontSize: 14 }}>⌫</Text> : null}
           </Pressable>
@@ -139,9 +139,9 @@ export function DrawPad({ colors, widths, maxPoints, strokes, onChange, disabled
             accessibilityLabel={`Pen size ${w}`}
             accessibilityState={{ selected: w === width }}
             onPress={() => pick(() => setWidth(w))}
-            style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: w === width ? C.accent : C.ink, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: w === width ? C.accent : C.ol, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' }}
           >
-            <View style={{ width: Math.max(4, w / 2), height: Math.max(4, w / 2), borderRadius: 20, backgroundColor: color === '#FFFFFF' ? C.ink : color }} />
+            <View style={{ width: Math.max(4, w / 2), height: Math.max(4, w / 2), borderRadius: 20, backgroundColor: color === '#FFFFFF' ? C.on : color }} />
           </Pressable>
         ))}
         <View style={{ flex: 1 }} />

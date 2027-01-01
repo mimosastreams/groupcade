@@ -7,7 +7,7 @@ import { C, buddyFor } from './kit';
 export const Buddy = memo(function Buddy({ index = 0, size = 48, cheer }: { index?: number; size?: number; cheer?: boolean }) {
   const b = buddyFor(index);
   const cheek = b.body === C.gold ? C.coral : C.gold;
-  const ink = C.ink;
+  const ink = C.on;
   // Arms up when cheering, out to the side otherwise.
   const armL = cheer ? 'M-18 -2L-31 -22' : 'M-19 4L-32 14';
   const armR = cheer ? 'M18 -2L31 -22' : 'M19 4L32 14';

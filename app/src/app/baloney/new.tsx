@@ -2,8 +2,10 @@
 import { BaloneySettingsForm, BALONEY_DEFAULTS, type BaloneySettings } from '../../games/baloney/Settings';
 import { NewRoomScreen } from '../../games/shared/NewRoom';
 import type { BaloneyConfig } from '../../lib/api';
+import { useTheme } from '../../ui/theme';
 
 export default function NewBaloney() {
+  useTheme();
   return (
     <NewRoomScreen<BaloneySettings, BaloneyConfig>
       slug="baloney"

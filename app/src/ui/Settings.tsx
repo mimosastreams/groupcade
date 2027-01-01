@@ -49,7 +49,7 @@ export function Stepper({
   };
   return (
     <View
-      style={{ flex: 1, backgroundColor: C.goldTint, borderWidth: 3, borderColor: C.ink, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 10 }}
+      style={{ flex: 1, backgroundColor: C.goldTint, borderWidth: 3, borderColor: C.ol, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 10 }}
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={label}
@@ -74,7 +74,7 @@ function StepButton({ sign, disabled, onPress }: { sign: string; disabled: boole
       disabled={disabled}
       importantForAccessibility="no"
       accessibilityElementsHidden
-      style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: C.ink, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.35 : pressed ? 0.7 : 1 })}
+      style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: C.ol, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.35 : pressed ? 0.7 : 1 })}
     >
       <Text style={{ fontFamily: F.heavy, fontSize: 22, lineHeight: 24, color: C.ink }}>{sign}</Text>
     </Pressable>

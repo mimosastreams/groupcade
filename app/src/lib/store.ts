@@ -46,6 +46,9 @@ export const store = {
   name: () => getJson<string>('gc:name'),
   saveName: (n: string) => setJson('gc:name', n),
 
+  theme: () => getJson<'light' | 'dark'>('gc:theme'),
+  saveTheme: (t: 'light' | 'dark') => setJson('gc:theme', t),
+
   settings: <T>(game: string) => getJson<T>(`gc:settings:${game}`),
   saveSettings: (game: string, s: unknown) => setJson(`gc:settings:${game}`, s),
 };

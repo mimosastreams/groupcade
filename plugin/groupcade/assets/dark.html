@@ -1,0 +1,64 @@
+<!-- Groupcade dark mode for players' phones and the host's screen. Added to every game page's <head> by
+     GC_Page::html(), except TV, Chromecast and OBS pages, which are navy already.
+     Follows the device's setting until someone taps the moon/sun button; then their pick is remembered (gc_theme). -->
+<style>
+html.dark{color-scheme:dark;background:#14172C}
+html.dark body:not(.tv){
+  --paper:#14172C;--card:#232848;--surf:#232848;--text:#F2F4FF;--ink:#F2F4FF;--mist:#B9C1E2;--sub:#B9C1E2;--faint:#8A93AE;--soft:#454D7A;
+  --line:#6E78AE;--ol:#6E78AE;--sh:#080A18;--hs:#080A18;--strip:#2C3260;
+  --accent:#B3A9FF;--fill:#5B4CFF;--lav:#2B2A5C;--sky:#1D2A4D;
+  --coral-t:#5A2B2C;--gold-t:#4A3E1E;--mint-t:#1C4A3C;--pink-t:#55294A;
+  --right:#5FE3A5;--gain:#5FE3A5;--out:#FF9C86;--slate-3:var(--card);
+}
+html.dark body:not(.tv) .top{background:#1B1F3B}
+html.dark body:not(.tv) ::placeholder{color:#8F98C0;opacity:1}
+/* Stickers alternate light tints; on dark they stay bright, with navy text. */
+html.dark body:not(.tv) .sticker:nth-child(3n+2){background:#FF9C86}
+html.dark body:not(.tv) .sticker:nth-child(3n){background:#7FE5B4}
+html.dark body:not(.tv) button.gitem.on span:not(.L){color:#1B1F3B}
+/* Phone buddies have navy outlines: a soft light edge keeps their arms and legs visible. */
+html.dark body:not(.tv) .bd{filter:drop-shadow(0 0 .6px #C9CFF0) drop-shadow(0 0 .6px #C9CFF0)}
+#gcdk{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid var(--ol);background:var(--surf);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
+#gcdk svg{width:22px;height:22px;display:block}
+body.tv #gcdk{display:none}
+/* The host's phone has the sound button up there too: drop the word "Code" so it all fits. */
+@media (max-width:480px){body.gcfx-host .top .pill{font-size:0;gap:0}#gcdk,body.gcfx-host #gcfx-btn{width:40px;height:40px}}
+@media (max-width:385px){body.gcfx-host .top .logo{display:none}}
+@media (max-width:335px){body.gcfx-host .brand b{font-size:16px}body.gcfx-host .brand span{font-size:9px}}
+</style>
+<script>
+(function(){
+"use strict";
+var root = document.documentElement, app = window.GROUPCADE_APP, pick = null;
+var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null, btn = null;
+try { pick = localStorage.getItem('gc_theme'); } catch (e) {}
+if (app && app.theme) pick = app.theme; // The app's own switch wins inside the app.
+var MOON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a.6.6 0 0 0-.8-.7 9.6 9.6 0 1 0 12.2 12.2.6.6 0 0 0-.7-.8z"/></svg>';
+var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></svg>';
+function isDark(){ return pick === 'dark' || (pick !== 'light' && !!(mq && mq.matches)); }
+function draw(){
+  var d = isDark(), m = document.querySelector('meta[name="theme-color"]');
+  root.classList.toggle('dark', d);
+  if (m) m.setAttribute('content', d ? '#1B1F3B' : '#FFFDF7');
+  if (!btn) return;
+  btn.innerHTML = d ? SUN : MOON;
+  btn.title = d ? 'Light mode' : 'Dark mode';
+  btn.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode');
+}
+function set(t){ pick = t; try { localStorage.setItem('gc_theme', t); } catch (e) {} draw(); }
+window.groupcadeTheme = set; // The app calls this when its own switch changes.
+draw();
+if (mq) { if (mq.addEventListener) mq.addEventListener('change', draw); else if (mq.addListener) mq.addListener(draw); }
+document.addEventListener('DOMContentLoaded', function(){
+  var top = document.querySelector('.top');
+  if (!top) return;
+  btn = document.createElement('button'); btn.type = 'button'; btn.id = 'gcdk';
+  btn.addEventListener('click', function(){
+    set(isDark() ? 'light' : 'dark');
+    if (app && window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ groupcade: 1, type: 'theme', theme: pick }));
+  });
+  top.insertBefore(btn, document.getElementById('toppill'));
+  draw();
+});
+})();
+</script>

@@ -11,8 +11,9 @@ import { router } from 'expo-router';
 import { links, shownName } from '../../lib/api';
 import { Buddy } from '../../ui/Buddy';
 import { dialog } from '../../ui/Dialog';
-import { Banner, Button, C, Card, F, H2, P, Screen, Tag, TopBar, buddyFor, shadow } from '../../ui/kit';
+import { Banner, Button, C, Card, F, H2, P, Row, Screen, Tag, TopBar, buddyFor, shadow } from '../../ui/kit';
 import { Logo } from '../../ui/Logo';
+import { ThemeButton } from '../../ui/ThemeButton';
 
 export const MAX_PLAYERS = 50;
 
@@ -26,7 +27,7 @@ export function kick(pl: { id?: number; name: string }, run: (a: string, x?: obj
 export function HostControls({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ backgroundColor: C.ink, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 14, paddingBottom: insets.bottom + 14, gap: 10 }}>{children}</View>
+    <View style={{ backgroundColor: C.strip, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 14, paddingBottom: insets.bottom + 14, gap: 10 }}>{children}</View>
   );
 }
 
@@ -48,7 +49,7 @@ export function DarkButton({ title, onPress, kind, busy, disabled }: { title: st
         borderRadius: 999,
         borderWidth: 3,
         borderColor: go ? C.white : '#FFB3A3',
-        backgroundColor: go ? C.accent : 'transparent',
+        backgroundColor: go ? C.fill : 'transparent',
         alignItems: 'center',
         justifyContent: 'center',
         opacity: disabled ? 0.4 : pressed ? 0.75 : 1,
@@ -70,7 +71,7 @@ export function JoinCard({ code, path }: { code: string; path: string }) {
     setTimeout(() => setCopied(false), 2000);
   };
   return (
-    <View style={[{ backgroundColor: C.accent, borderWidth: 3, borderColor: C.ink, borderRadius: 26, padding: 16, paddingHorizontal: 18, gap: 12 }, shadow(5)]}>
+    <View style={[{ backgroundColor: C.fill, borderWidth: 3, borderColor: C.ol, borderRadius: 26, padding: 16, paddingHorizontal: 18, gap: 12 }, shadow(5)]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <View style={{ flexShrink: 1 }}>
           <Text style={{ fontFamily: F.bold, fontSize: 14, color: '#DCD8FF' }}>Join on your phone at</Text>
@@ -85,8 +86,8 @@ export function JoinCard({ code, path }: { code: string; path: string }) {
         </View>
       </View>
       {qr ? (
-        <View style={{ alignSelf: 'center', backgroundColor: C.white, padding: 12, borderRadius: 18, borderWidth: 3, borderColor: C.ink }}>
-          <QRCode value={url} size={180} backgroundColor="#ffffff" color={C.ink} />
+        <View style={{ alignSelf: 'center', backgroundColor: C.white, padding: 12, borderRadius: 18, borderWidth: 3, borderColor: C.ol }}>
+          <QRCode value={url} size={180} backgroundColor="#ffffff" color={C.on} />
         </View>
       ) : null}
     </View>
@@ -112,7 +113,7 @@ export function PlayersGrid({ st, myName, onKick }: { st: { players: { id?: numb
               width: '31%',
               backgroundColor: buddyFor(i).card,
               borderWidth: 3,
-              borderColor: C.ink,
+              borderColor: C.ol,
               borderRadius: 18,
               paddingVertical: 8,
               paddingHorizontal: 4,
@@ -146,9 +147,9 @@ export function PlayToo({ on, name, onPress }: { on: boolean; name: string | nul
       accessibilityState={{ checked: on, disabled: on }}
       disabled={on}
       onPress={onPress}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.goldTint, borderWidth: 3, borderColor: C.ink, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.goldTint, borderWidth: 3, borderColor: C.ol, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 }}
     >
-      <View style={{ width: 26, height: 26, borderRadius: 7, borderWidth: 3, borderColor: on ? C.accent : C.ink, backgroundColor: on ? C.accent : C.white, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 26, height: 26, borderRadius: 7, borderWidth: 3, borderColor: on ? C.accent : C.ol, backgroundColor: on ? C.fill : C.card, alignItems: 'center', justifyContent: 'center' }}>
         {on ? (
           <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={C.white} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round">
             <Path d="M4 12l5 5L20 6" />
@@ -163,7 +164,7 @@ export function PlayToo({ on, name, onPress }: { on: boolean; name: string | nul
 export function NameTag({ name, index, locked, me }: { name: string; index: number; locked?: boolean; me?: boolean }) {
   return (
     <View
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: locked ? C.mintTint : me ? C.goldTint : C.white, borderWidth: 3, borderColor: C.ink, borderRadius: 999, paddingLeft: 4, paddingRight: 12, paddingVertical: 2 }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: locked ? C.mintTint : me ? C.goldTint : C.card, borderWidth: 3, borderColor: C.ol, borderRadius: 999, paddingLeft: 4, paddingRight: 12, paddingVertical: 2 }}
       accessibilityLabel={`${name}${locked ? ', locked in' : ''}`}
     >
       <Buddy index={index} size={30} />
@@ -186,9 +187,9 @@ export function Clock({ st, now }: { st: { t0: number; t1: number }; now: () => 
   return (
     <View
       accessibilityLabel={`${secs} seconds left`}
-      style={{ width: 58, height: 58, borderRadius: 29, borderWidth: 3, borderColor: C.ink, backgroundColor: !waiting && left < 5000 ? C.coral : C.gold, alignItems: 'center', justifyContent: 'center' }}
+      style={{ width: 58, height: 58, borderRadius: 29, borderWidth: 3, borderColor: C.ol, backgroundColor: !waiting && left < 5000 ? C.coral : C.gold, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Text style={{ fontFamily: F.display, fontSize: 26, lineHeight: 32, color: C.ink }}>{secs}</Text>
+      <Text style={{ fontFamily: F.display, fontSize: 26, lineHeight: 32, color: C.on }}>{secs}</Text>
     </View>
   );
 }
@@ -217,9 +218,9 @@ export function ResultsHeader({ winners, buddyOf, sub, stopped }: { winners: str
   const w = winners;
   const headline = w.length > 1 ? `${w.length} winners!` : w.length ? `${w[0]} wins!` : stopped ? 'Game over' : 'No winner';
   return (
-    <View style={{ backgroundColor: C.gold, borderBottomWidth: 3, borderBottomColor: C.ink, paddingTop: insets.top + 12, paddingBottom: 20, paddingHorizontal: 20, alignItems: 'center', gap: 6 }}>
+    <View style={{ backgroundColor: C.hero, borderBottomWidth: 3, borderBottomColor: C.ol, paddingTop: insets.top + 12, paddingBottom: 20, paddingHorizontal: 20, alignItems: 'center', gap: 6 }}>
       <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.ink }}>{w.length > 1 ? 'Winners' : w.length ? 'Winner' : 'Results'}</Text>
-      <View style={[{ width: 120, height: 120, borderRadius: 60, backgroundColor: C.white, borderWidth: 3, borderColor: C.ink, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }, shadow(5)]}>
+      <View style={[{ width: 120, height: 120, borderRadius: 60, backgroundColor: C.card, borderWidth: 3, borderColor: C.ol, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }, shadow(5)]}>
         {w.length ? <Buddy index={buddyOf(w[0])} size={88} cheer /> : <Logo size={80} />}
       </View>
       <Text style={{ fontFamily: F.display, fontSize: 42, lineHeight: 48, color: C.ink, textAlign: 'center', marginTop: 6 }} numberOfLines={2} adjustsFontSizeToFit>
@@ -246,7 +247,7 @@ export function PointsStandings({ players, winners = [], myName, buddyOf, showGa
         return (
           <View
             key={x.name}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: won ? C.mintTint : x.name === myName ? C.goldTint : C.white, borderWidth: 3, borderColor: C.ink, borderRadius: 18, paddingVertical: 4, paddingLeft: 8, paddingRight: 14 }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: won ? C.mintTint : x.name === myName ? C.goldTint : C.card, borderWidth: 3, borderColor: C.ol, borderRadius: 18, paddingVertical: 4, paddingLeft: 8, paddingRight: 14 }}
           >
             <Text style={{ width: 28, textAlign: 'center', fontFamily: F.display, fontSize: 22, color: C.ink }}>{rank}</Text>
             <Buddy index={buddyOf(x.name)} size={38} cheer={won} />
@@ -320,7 +321,10 @@ export function GameFrame(p: {
         bg={C.sky}
         top={
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 10, minHeight: 64 }}>
-            <Tag text={`Round ${p.round}${p.rounds ? ` of ${p.rounds}` : ''}`} style={{ alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 6 }} />
+            <Row>
+              <ThemeButton />
+              <Tag text={`Round ${p.round}${p.rounds ? ` of ${p.rounds}` : ''}`} style={{ alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 6 }} />
+            </Row>
             {p.clock ? <Clock st={p.clock} now={p.now} /> : p.right || null}
           </View>
         }
@@ -366,7 +370,7 @@ export function LobbyFrame(p: {
   const n = p.players.length;
   return (
     <Screen
-      top={<TopBar onBack={p.onLeave} backLabel="Back to home" title={p.title} right={<Logo size={44} />} />}
+      top={<TopBar onBack={p.onLeave} backLabel="Back to home" title={p.title} right={<ThemeButton />} />}
       footer={
         <>
           <Button kind="hot" big title={n ? 'Start the game' : 'Waiting for players'} disabled={!n} busy={p.starting} onPress={p.onStart} />
@@ -382,7 +386,7 @@ export function LobbyFrame(p: {
       {p.tv}
       <PlayersGrid st={{ players: p.players }} myName={p.myName} onKick={p.onKick} />
       <PlayToo on={!!p.myName} name={p.myName} onPress={p.onPlayToo} />
-      <Card tint={C.white} style={{ gap: 14 }}>
+      <Card tint={C.card} style={{ gap: 14 }}>
         <H2 style={{ fontSize: 22 }}>Game settings</H2>
         {p.settings}
       </Card>

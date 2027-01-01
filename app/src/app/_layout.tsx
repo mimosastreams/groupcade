@@ -4,16 +4,20 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { initAccount } from '../lib/account';
 import { DialogHost } from '../ui/Dialog';
 import { C } from '../ui/kit';
+import { useTheme, useThemeBoot } from '../ui/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({ Baloo2_800ExtraBold, Nunito_500Medium, Nunito_700Bold, Nunito_800ExtraBold });
-  const ready = loaded || !!error; // A font that fails to load falls back to the system font.
+  const [themed, setThemed] = useState(false);
+  useThemeBoot(() => setThemed(true));
+  const dark = useTheme() === 'dark';
+  const ready = (loaded || !!error) && themed; // A font that fails to load falls back to the system font.
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
@@ -24,7 +28,7 @@ export default function RootLayout() {
 
   return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style={dark ? 'light' : 'dark'} />
       {/* Every screen draws its own top bar in the Sticker Book look. */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="index" />

@@ -4,8 +4,10 @@ import { useState } from 'react';
 import { emailStart, emailVerify } from '../../lib/account';
 import { Field } from '../../ui/Field';
 import { Banner, Button, Card, H2, P, Screen, TopBar } from '../../ui/kit';
+import { useTheme } from '../../ui/theme';
 
 export default function EmailSignIn() {
+  useTheme();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);

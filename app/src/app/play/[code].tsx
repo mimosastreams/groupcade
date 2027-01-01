@@ -13,6 +13,7 @@ import { useTv } from '../../lib/useTv';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, TopBar } from '../../ui/kit';
 import { dialog } from '../../ui/Dialog';
+import { setTheme, useTheme, type Theme } from '../../ui/theme';
 
 type Boot = { uri: string; inject: string } | null;
 
@@ -24,6 +25,7 @@ const Web = WebView<{}>;
 type Web = WebView<{}>;
 
 export default function Play() {
+  const theme = useTheme();
   const { code, path } = useLocalSearchParams<{ code: string; path?: string }>();
   const [boot, setBoot] = useState<Boot>(null);
   const [hosting, setHosting] = useState(false);
@@ -37,7 +39,7 @@ export default function Play() {
     (async () => {
       if (code === 'new') {
         // A game the app has no native screens for yet: its web host screen.
-        setBoot({ uri: `${API_BASE}/${path || 'trivia'}/`, inject: appFlag(false, false) });
+        setBoot({ uri: `${API_BASE}/${path || 'trivia'}/`, inject: appFlag(false, false, theme) });
         return;
       }
       const room = await store.room();
@@ -56,7 +58,7 @@ export default function Play() {
       // Signed in on the app: the page lets them join as their account (plugin 1.15.0).
       const sess = getSession();
       const who = sess ? `window.GROUPCADE_SESSION=${JSON.stringify(sess)};` : '';
-      setBoot({ uri, inject: `try{${seed}}catch(e){}` + who + appFlag(!!mine, tv.connected) });
+      setBoot({ uri, inject: `try{${seed}}catch(e){}` + who + appFlag(!!mine, tv.connected, theme) });
     })();
     // Boot once; TV changes are pushed in below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -65,6 +67,11 @@ export default function Play() {
   useEffect(() => {
     if (hosting) web.current?.injectJavaScript(`window.groupcadeTv && window.groupcadeTv(${tv.connected}); true;`);
   }, [tv.connected, hosting]);
+
+  // The theme can change under an open game (the phone switching at sunset): tell the page.
+  useEffect(() => {
+    web.current?.injectJavaScript(`window.groupcadeTheme && window.groupcadeTheme('${theme}'); true;`);
+  }, [theme]);
 
   // Leaving a game you joined asks first, so a stray tap or Android back swipe mid-drawing doesn't
   // throw you out. The host just goes back to their host screen.
@@ -86,19 +93,20 @@ export default function Play() {
   );
 
   const onMessage = (e: WebViewMessageEvent) => {
-    let m: { groupcade?: number; type?: string; code?: string };
+    let m: { groupcade?: number; type?: string; code?: string; theme?: string };
     try {
       m = JSON.parse(e.nativeEvent.data);
     } catch {
       return;
     }
     if (!m.groupcade) return;
+    if (m.type === 'theme') setTheme(m.theme === 'dark' ? 'dark' : 'light'); // Their moon/sun button.
     if (m.type === 'hostscreen' && hosting) router.back();
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <View style={{ paddingTop: insets.top, backgroundColor: C.bg, borderBottomWidth: 3, borderBottomColor: C.ink }}>
+      <View style={{ paddingTop: insets.top, backgroundColor: C.bg, borderBottomWidth: 3, borderBottomColor: C.ol }}>
         <TopBar onBack={leave} backLabel={hosting ? 'Back to host screen' : 'Back'} title={hosting ? 'Playing' : code === 'new' ? 'Groupcade' : `Room ${code}`} />
       </View>
       {boot ? (
@@ -126,6 +134,6 @@ export default function Play() {
 }
 
 /** window.GROUPCADE_APP tells the page it is inside the app. */
-function appFlag(hosting: boolean, tvOn: boolean) {
-  return `window.GROUPCADE_APP=${JSON.stringify({ tv: hosting, tvOn, nativeHost: hosting, os: Platform.OS })};true;`;
+function appFlag(hosting: boolean, tvOn: boolean, theme: Theme) {
+  return `window.GROUPCADE_APP=${JSON.stringify({ tv: hosting, tvOn, nativeHost: hosting, os: Platform.OS, theme })};true;`;
 }

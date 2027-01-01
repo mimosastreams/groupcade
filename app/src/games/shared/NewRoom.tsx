@@ -76,7 +76,7 @@ export function NewRoomScreen<S extends object, Cfg>(p: {
           </Pressable>
         ) : null}
       </Screen>
-      <View style={{ borderTopWidth: 3, borderTopColor: C.ink, backgroundColor: C.sky, paddingHorizontal: 20, paddingTop: 16, paddingBottom: insets.bottom + 16 }}>
+      <View style={{ borderTopWidth: 3, borderTopColor: C.ol, backgroundColor: C.sky, paddingHorizontal: 20, paddingTop: 16, paddingBottom: insets.bottom + 16 }}>
         <Button kind="go" big title="Make a room" onPress={make} busy={busy} disabled={!cfg} />
       </View>
     </View>

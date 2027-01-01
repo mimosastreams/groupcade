@@ -11,8 +11,10 @@ import { PrivacyLink } from '../../ui/PrivacyLink';
 import { dialog } from '../../ui/Dialog';
 import { Field } from '../../ui/Field';
 import { Banner, Button, C, Card, F, H1, H2, P, Row, Screen, Tag, TopBar } from '../../ui/kit';
+import { useTheme } from '../../ui/theme';
 
 export default function Account() {
+  useTheme();
   const { ready, user } = useAccount();
   const { claim } = useLocalSearchParams<{ claim?: string }>();
   return (
@@ -87,7 +89,7 @@ function ProviderButton({ title, icon, onPress, busy }: { title: string; icon: '
       onPress={onPress}
       disabled={busy}
       style={({ pressed }) => [
-        { height: 54, borderRadius: 27, borderWidth: 3, borderColor: C.ink, backgroundColor: C.white, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: pressed ? 0.7 : 1 },
+        { height: 54, borderRadius: 27, borderWidth: 3, borderColor: C.ol, backgroundColor: C.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: pressed ? 0.7 : 1 },
       ]}
     >
       {busy ? (
@@ -284,7 +286,7 @@ function SignedIn({ claim }: { claim?: string }) {
               accessibilityRole="button"
               accessibilityLabel={`Edit ${k.name}, ${k.count} questions`}
               onPress={() => router.push({ pathname: '/account/pack/[id]', params: { id: String(k.id) } })}
-              style={({ pressed }) => [{ borderWidth: 2, borderColor: C.ink, borderRadius: 14, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.white, opacity: pressed ? 0.7 : 1 }]}
+              style={({ pressed }) => [{ borderWidth: 2, borderColor: C.ol, borderRadius: 14, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.card, opacity: pressed ? 0.7 : 1 }]}
             >
               <Text style={{ flex: 1, fontFamily: F.heavy, fontSize: 16, color: C.ink }}>{k.name}</Text>
               <Text style={{ fontFamily: F.bold, fontSize: 14, color: C.mist }}>
@@ -345,7 +347,7 @@ function Games({ history }: { history: History | null }) {
       ) : null}
       <Text style={{ fontFamily: F.display, fontSize: 19, color: C.ink }}>Recent</Text>
       {history.games.slice(0, 10).map((g) => (
-        <View key={g.id} style={{ borderWidth: 2, borderColor: C.ink, borderRadius: 14, padding: 10, gap: 2, backgroundColor: C.white }}>
+        <View key={g.id} style={{ borderWidth: 2, borderColor: C.ol, borderRadius: 14, padding: 10, gap: 2, backgroundColor: C.card }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.ink }}>
               {g.name}

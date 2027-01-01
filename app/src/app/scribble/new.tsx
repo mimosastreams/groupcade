@@ -2,8 +2,10 @@
 import { ScribbleSettingsForm, SCRIBBLE_DEFAULTS, type ScribbleSettings } from '../../games/scribble/Settings';
 import { NewRoomScreen } from '../../games/shared/NewRoom';
 import type { ScribbleConfig } from '../../lib/api';
+import { useTheme } from '../../ui/theme';
 
 export default function NewScribble() {
+  useTheme();
   return (
     <NewRoomScreen<ScribbleSettings, ScribbleConfig>
       slug="scribble"

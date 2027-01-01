@@ -79,7 +79,7 @@ export function SwipeAnswer({
           accessibilityHint={enabled ? 'Slide right to lock in this answer' : undefined}
           accessibilityActions={enabled ? [{ name: 'activate', label: 'Lock in' }] : undefined}
           onAccessibilityAction={() => enabled && onLock()}
-          style={[style, { flexDirection: 'row', alignItems: 'center' }, ready && [{ backgroundColor: C.gold }, shadow(3)]]}
+          style={[style, { flexDirection: 'row', alignItems: 'center' }, ready && [{ backgroundColor: C.press }, shadow(3)]]}
         >
           {children}
           {enabled ? (

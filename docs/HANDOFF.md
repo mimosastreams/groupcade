@@ -97,5 +97,6 @@
   Typing is case-insensitive. Server routes and links also accept the old 4-letter codes so rooms
   open at deploy time keep working until they expire; new rooms are always 6. The app's join box
   changed too, so it needs a new EAS build.
+- **Dark mode (plugin 1.20.0, Dylan 2027-01-01):** game pages and the app, see `docs/DARK-MODE.md`.
 - **Still open:** free or a one-time unlock; an Apple TV or AirPlay TV to test on; which Apple
   developer account.

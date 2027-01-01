@@ -7,10 +7,12 @@ import { accountApi, type Pack, type PackQuestion } from '../../../lib/api';
 import { dialog } from '../../../ui/Dialog';
 import { Field } from '../../../ui/Field';
 import { Banner, Button, C, Card, F, H2, P, Row, Screen, Seg, TopBar } from '../../../ui/kit';
+import { useTheme } from '../../../ui/theme';
 
 const EMPTY = { q: '', right: '', w1: '', w2: '', w3: '', cat: '', level: 'medium' as PackQuestion['level'] };
 
 export default function PackEditor() {
+  useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [pack, setPack] = useState<Pack | null>(null);
   const [name, setName] = useState('');
@@ -149,7 +151,7 @@ export default function PackEditor() {
               onPress={() => edit(i)}
               accessibilityRole="button"
               accessibilityLabel={`Edit: ${q.q}`}
-              style={({ pressed }) => [{ borderWidth: 2, borderColor: C.ink, borderRadius: 14, padding: 12, backgroundColor: editing === i ? C.goldTint : C.white, gap: 2, opacity: pressed ? 0.7 : 1 }]}
+              style={({ pressed }) => [{ borderWidth: 2, borderColor: C.ol, borderRadius: 14, padding: 12, backgroundColor: editing === i ? C.goldTint : C.card, gap: 2, opacity: pressed ? 0.7 : 1 }]}
             >
               <Row style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
                 <View style={{ flex: 1, gap: 2 }}>

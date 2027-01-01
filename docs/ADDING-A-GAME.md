@@ -63,3 +63,5 @@ store build.
 
 `node plugin/tests/api-smoke.mjs http://your-local-site` plays two short Trivia games through the API.
 Add the same kind of script for a new game.
+
+Dark mode: use the color names in `docs/DARK-MODE.md` instead of fixed colors, so the new game works in both.

@@ -27,7 +27,7 @@ export function TvCard({ code, compact }: { code: string; compact?: boolean }) {
 
   if ((screen.supported && screen.connected) || castOn) {
     return (
-      <View style={{ backgroundColor: C.ink, borderWidth: 3, borderColor: C.ink, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12, transform: [{ rotate: '-1deg' }] }}>
+      <View style={{ backgroundColor: C.strip, borderWidth: 3, borderColor: C.ol, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12, transform: [{ rotate: '-1deg' }] }}>
         <Logo size={compact ? 40 : 58} />
         <View style={{ flex: 1, gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
