@@ -120,12 +120,12 @@ function ModeCard({ title, line, on, onPress }: { title: string; line: string; o
         onPress();
       }}
       style={[
-        { flex: 1, backgroundColor: on ? C.coral : C.white, borderWidth: 3, borderColor: C.ink, borderRadius: 20, padding: 12 },
+        { flex: 1, backgroundColor: on ? C.coral : C.card, borderWidth: 3, borderColor: C.ol, borderRadius: 20, padding: 12 },
         on ? [shadow(4), { transform: [{ rotate: '-1.5deg' }] }] : null,
       ]}
     >
-      <Text style={{ fontFamily: F.display, fontSize: 22, lineHeight: 26, color: C.ink }}>{title}</Text>
-      <Text style={{ fontFamily: F.heavy, fontSize: 13, color: on ? C.ink : C.mist, marginTop: 2 }}>{line}</Text>
+      <Text style={{ fontFamily: F.display, fontSize: 22, lineHeight: 26, color: on ? C.on : C.ink }}>{title}</Text>
+      <Text style={{ fontFamily: F.heavy, fontSize: 13, color: on ? C.on : C.mist, marginTop: 2 }}>{line}</Text>
     </Pressable>
   );
 }

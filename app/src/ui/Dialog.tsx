@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Modal, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, C, Card, F, H2, P, shadow } from './kit';
+import { useTheme } from './theme';
 
 type DialogButton = { text: string; style?: 'cancel' | 'destructive' | 'default'; onPress?: () => void };
 type Req =
@@ -46,6 +47,7 @@ export function Popup({ open, typing, onCancel, children }: { open: boolean; typ
 
 /** Mount once, at the app's root. */
 export function DialogHost() {
+  useTheme();
   const [req, setReq] = useState<Req | null>(null);
   const [text, setText] = useState('');
   useEffect(() => {
@@ -83,11 +85,12 @@ export function DialogHost() {
               onChangeText={(t) => setText(t.slice(0, 16))}
               placeholder="Your name"
               placeholderTextColor={C.faint}
+              keyboardAppearance={C.dark ? 'dark' : 'light'}
               autoFocus
               maxLength={16}
               returnKeyType="go"
               onSubmitEditing={submit}
-              style={{ height: 54, borderRadius: 16, borderWidth: 3, borderColor: C.ink, backgroundColor: C.white, color: C.ink, fontSize: 20, fontFamily: F.heavy, paddingHorizontal: 14 }}
+              style={{ height: 54, borderRadius: 16, borderWidth: 3, borderColor: C.ol, backgroundColor: C.card, color: C.ink, fontSize: 20, fontFamily: F.heavy, paddingHorizontal: 14 }}
             />
           ) : null}
           {req.kind === 'prompt' ? (

@@ -279,11 +279,11 @@ function ShowStep({ st, me, send }: { st: ScribbleState; me: ScribbleState['me']
   return (
     <View style={{ gap: 10 }}>
       <Row style={{ gap: 8 }}>
-        <Tag text={`Sketch ${cur.k + 1} of ${cur.n}`} bg={C.white} />
+        <Tag text={`Sketch ${cur.k + 1} of ${cur.n}`} bg={C.card} />
         <Tag text={`By ${cur.artist}`} bg={C.goldTint} />
       </Row>
       <Sketch strokes={st.go ? [] : cur.sketch} label={`${cur.artist}'s sketch`} />
-      <Card tint={reveal ? C.mintTint : C.white} style={{ alignItems: 'center', gap: 2, paddingVertical: 10 }}>
+      <Card tint={reveal ? C.mintTint : C.card} style={{ alignItems: 'center', gap: 2, paddingVertical: 10 }}>
         {reveal || cur.word ? (
           <>
             <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.right }}>{reveal ? 'It was' : 'The answer'}</Text>

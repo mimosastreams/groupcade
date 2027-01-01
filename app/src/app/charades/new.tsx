@@ -2,8 +2,10 @@
 import { CharadesSettingsForm, CHARADES_DEFAULTS, type CharadesSettings } from '../../games/charades/Settings';
 import { NewRoomScreen } from '../../games/shared/NewRoom';
 import type { CharadesConfig } from '../../lib/api';
+import { useTheme } from '../../ui/theme';
 
 export default function NewCharades() {
+  useTheme();
   return (
     <NewRoomScreen<CharadesSettings, CharadesConfig>
       slug="charades"

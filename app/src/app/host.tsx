@@ -9,10 +9,10 @@ import { api } from '../lib/api';
 import { Buddy } from '../ui/Buddy';
 import { C, F, P, Screen, shadow, TopBar } from '../ui/kit';
 import { Logo } from '../ui/Logo';
-
-const TINTS = [C.coralTint, C.goldTint, C.mintTint];
+import { useTheme } from '../ui/theme';
 
 export default function PickGame() {
+  useTheme();
   const [games, setGames] = useState<AppGame[]>(Object.values(NATIVE_GAMES));
 
   useEffect(() => {
@@ -48,18 +48,18 @@ export default function PickGame() {
             accessibilityLabel={`Host ${g.name}`}
             accessibilityHint={g.tagline}
             style={({ pressed }) => [
-              { backgroundColor: TINTS[i % TINTS.length] || C.coralTint, borderWidth: 3, borderColor: C.ink, borderRadius: 22, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 },
+              { backgroundColor: [C.coralTint, C.goldTint, C.mintTint][i % 3], borderWidth: 3, borderColor: C.ol, borderRadius: 22, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 },
               pressed ? { transform: [{ translateX: 2 }, { translateY: 2 }] } : shadow(4),
             ]}
           >
-            <View style={{ width: 84, height: 84, borderRadius: 18, borderWidth: 3, borderColor: C.ink, backgroundColor: C.sky, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 84, height: 84, borderRadius: 18, borderWidth: 3, borderColor: C.ol, backgroundColor: C.sky, alignItems: 'center', justifyContent: 'center' }}>
               {g.slug === 'trivia' ? <Logo size={60} /> : <Buddy index={i} size={60} />}
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontFamily: F.display, fontSize: 26, lineHeight: 30, color: C.ink }}>{g.name}</Text>
               <Text style={{ fontFamily: F.body, fontSize: 14, lineHeight: 19, color: C.mist }}>{g.tagline || 'Starts a new room.'}</Text>
             </View>
-            <View style={{ width: 48, height: 48, borderRadius: 24, borderWidth: 3, borderColor: C.ink, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 48, height: 48, borderRadius: 24, borderWidth: 3, borderColor: C.ol, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center' }}>
               <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={C.white} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
                 <Path d="M5 12h14M13 6l6 6-6 6" />
               </Svg>

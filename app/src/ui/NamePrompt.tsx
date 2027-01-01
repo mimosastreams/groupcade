@@ -37,11 +37,12 @@ export function NamePrompt({
           onChangeText={(t) => setName(t.slice(0, 16))}
           placeholder="Your name"
           placeholderTextColor={C.faint}
+          keyboardAppearance={C.dark ? 'dark' : 'light'}
           autoFocus
           maxLength={16}
           returnKeyType="go"
           onSubmitEditing={go}
-          style={{ height: 54, borderRadius: 16, borderWidth: 3, borderColor: C.ink, backgroundColor: C.white, color: C.ink, fontSize: 20, fontFamily: F.heavy, paddingHorizontal: 14 }}
+          style={{ height: 54, borderRadius: 16, borderWidth: 3, borderColor: C.ol, backgroundColor: C.card, color: C.ink, fontSize: 20, fontFamily: F.heavy, paddingHorizontal: 14 }}
         />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}>

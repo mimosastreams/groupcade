@@ -8,8 +8,10 @@ import { useAccount } from '../../lib/account';
 import { accountApi, api, type PackSummary, type TriviaConfig } from '../../lib/api';
 import { store } from '../../lib/store';
 import { Banner, Button, C, Card, Chip, F, P, Screen, TopBar } from '../../ui/kit';
+import { useTheme } from '../../ui/theme';
 
 export default function NewTrivia() {
+  useTheme();
   const insets = useSafeAreaInsets();
   const [cfg, setCfg] = useState<TriviaConfig | null>(null);
   const [settings, setSettings] = useState<TriviaSettings>(DEFAULT_SETTINGS);
@@ -87,7 +89,7 @@ export default function NewTrivia() {
           <ActivityIndicator color={C.accent} style={{ marginTop: 40 }} />
         ) : null}
       </Screen>
-      <View style={{ borderTopWidth: 3, borderTopColor: C.ink, backgroundColor: C.sky, paddingHorizontal: 20, paddingTop: 16, paddingBottom: insets.bottom + 16 }}>
+      <View style={{ borderTopWidth: 3, borderTopColor: C.ol, backgroundColor: C.sky, paddingHorizontal: 20, paddingTop: 16, paddingBottom: insets.bottom + 16 }}>
         <Button kind="go" big title="Make a room" onPress={make} busy={busy} disabled={!cfg || noCats(settings)} />
       </View>
     </View>

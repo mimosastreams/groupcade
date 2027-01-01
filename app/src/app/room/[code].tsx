@@ -19,8 +19,10 @@ import { closeRoom } from '../../lib/closeRoom';
 import { Button, C, Card, H2, P, Screen, TopBar } from '../../ui/kit';
 import { NamePrompt } from '../../ui/NamePrompt';
 import { Countdown } from '../../ui/Countdown';
+import { useTheme } from '../../ui/theme';
 
 export default function Room() {
+  useTheme();
   const { code } = useLocalSearchParams<{ code: string }>();
   const [saved, setSaved] = useState<SavedRoom | null | undefined>(undefined);
   const [myName, setMyName] = useState<string | null>(null);

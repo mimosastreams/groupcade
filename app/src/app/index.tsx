@@ -11,13 +11,16 @@ import { useAccount } from '../lib/account';
 import { closeRoom } from '../lib/closeRoom';
 import { store, type SavedRoom } from '../lib/store';
 import { dialog } from '../ui/Dialog';
-import { Button, C, Card, F, H1, H2, P, Screen, shadow } from '../ui/kit';
+import { Button, C, Card, F, H1, H2, P, Row, Screen, shadow } from '../ui/kit';
 import { Logo, LogoWide } from '../ui/Logo';
+import { ThemeButton } from '../ui/ThemeButton';
 import { PrivacyLink } from '../ui/PrivacyLink';
+import { useTheme } from '../ui/theme';
 
 type Open = SavedRoom & { players: number; name: string };
 
 export default function Home() {
+  useTheme();
   const [open, setOpen] = useState<Open | null>(null);
   const [code, setCode] = useState('');
   const [closing, setClosing] = useState(false);
@@ -87,7 +90,10 @@ export default function Home() {
       top={
         <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <LogoWide height={40} />
-          <AccountButton signedIn={!!user} />
+          <Row style={{ flexWrap: 'nowrap', gap: 8 }}>
+            <ThemeButton />
+            <AccountButton signedIn={!!user} />
+          </Row>
         </View>
       }
     >
@@ -103,6 +109,7 @@ export default function Home() {
           onChangeText={(t) => setCode(t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
           placeholder="K7M4QX"
           placeholderTextColor={C.faint}
+          keyboardAppearance={C.dark ? 'dark' : 'light'}
           autoCapitalize="characters"
           autoCorrect={false}
           maxLength={6}
@@ -110,7 +117,7 @@ export default function Home() {
           onSubmitEditing={join}
           accessibilityLabelledBy="codeLabel"
           accessibilityLabel="Room code"
-          style={{ height: 64, borderRadius: 18, borderWidth: 3, borderColor: C.ink, backgroundColor: C.white, color: C.ink, fontSize: 32, fontFamily: F.display, letterSpacing: 6, textAlign: 'center', paddingTop: 6 }}
+          style={{ height: 64, borderRadius: 18, borderWidth: 3, borderColor: C.ol, backgroundColor: C.card, color: C.ink, fontSize: 32, fontFamily: F.display, letterSpacing: 6, textAlign: 'center', paddingTop: 6 }}
         />
         <Button kind="hot" title="Join" onPress={join} disabled={code.length !== 6} />
       </Card>
@@ -121,8 +128,8 @@ export default function Home() {
         {open ? (
           <Card tint={C.gold} style={{ gap: 12, padding: 14 }}>
             <View>
-              <Text style={{ fontFamily: F.display, fontSize: 20, lineHeight: 24, color: C.ink }}>Your room is still open</Text>
-              <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.ink }}>
+              <Text style={{ fontFamily: F.display, fontSize: 20, lineHeight: 24, color: C.on }}>Your room is still open</Text>
+              <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.on }}>
                 {open.name} · Room {open.code} · {open.players} player{open.players === 1 ? '' : 's'}
               </Text>
             </View>
@@ -141,11 +148,11 @@ export default function Home() {
           accessibilityLabel="Host a game"
           accessibilityHint={open ? 'Closes your open room first' : 'Pick which game to play next'}
           style={({ pressed }) => [
-            { backgroundColor: C.coralTint, borderWidth: 3, borderColor: C.ink, borderRadius: 22, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 },
+            { backgroundColor: C.coralTint, borderWidth: 3, borderColor: C.ol, borderRadius: 22, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 },
             pressed ? { transform: [{ translateX: 2 }, { translateY: 2 }] } : shadow(4),
           ]}
         >
-          <View style={{ width: 84, height: 84, borderRadius: 18, borderWidth: 3, borderColor: C.ink, backgroundColor: C.sky, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 84, height: 84, borderRadius: 18, borderWidth: 3, borderColor: C.ol, backgroundColor: C.sky, alignItems: 'center', justifyContent: 'center' }}>
             <Logo size={60} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
@@ -154,7 +161,7 @@ export default function Home() {
               {open ? 'Starts a new room. Your open room closes first.' : `Pick from ${gameCount} games next.`}
             </Text>
           </View>
-          <View style={{ width: 48, height: 48, borderRadius: 24, borderWidth: 3, borderColor: C.ink, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 48, height: 48, borderRadius: 24, borderWidth: 3, borderColor: C.ol, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center' }}>
             <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={C.white} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
               <Path d="M5 12h14M13 6l6 6-6 6" />
             </Svg>
@@ -183,10 +190,10 @@ function AccountButton({ signedIn }: { signedIn: boolean }) {
       accessibilityLabel={signedIn ? 'Your account' : 'Sign in to save your games'}
       hitSlop={8}
       style={({ pressed }) => [
-        { height: 44, borderRadius: 22, borderWidth: 3, borderColor: C.ink, backgroundColor: signedIn ? C.gold : C.white, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: signedIn ? 10 : 14, opacity: pressed ? 0.7 : 1 },
+        { height: 44, borderRadius: 22, borderWidth: 3, borderColor: C.ol, backgroundColor: signedIn ? C.gold : C.card, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: signedIn ? 10 : 14, opacity: pressed ? 0.7 : 1 },
       ]}
     >
-      <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+      <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={signedIn ? C.on : C.ink} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
         <Path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6" />
       </Svg>
       {signedIn ? null : <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.ink }}>Sign in</Text>}

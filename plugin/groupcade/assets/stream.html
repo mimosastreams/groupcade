@@ -40,29 +40,29 @@ body.stream.idle main{visibility:hidden}
 #gcs-panel.open{display:flex}
 #gcs-panel .sheet>*{align-self:stretch;text-align:left;margin:0}
 #gcs-panel .ppl,#gcs-panel .pr{width:100%;box-sizing:border-box}
-#gcs-panel .sheet{width:100%;max-width:460px;background:#FFFDF7;color:#1B1F3B;border:3px solid #1B1F3B;border-radius:22px;box-shadow:6px 7px 0 #1B1F3B;padding:18px;box-sizing:border-box;font:500 15px/1.4 "Nunito",system-ui,sans-serif;display:flex;flex-direction:column;gap:12px}
+#gcs-panel .sheet{width:100%;max-width:460px;background:var(--paper);color:var(--ink);border:3px solid var(--ol);border-radius:22px;box-shadow:6px 7px 0 var(--hs);padding:18px;box-sizing:border-box;font:500 15px/1.4 "Nunito",system-ui,sans-serif;display:flex;flex-direction:column;gap:12px}
 #gcs-panel h2{margin:0;font:800 28px/1 "Baloo 2","Nunito",sans-serif;flex:1}
 #gcs-panel .hd{display:flex;align-items:center;gap:8px}
-#gcs-panel .x{width:44px;height:44px;border-radius:50%;border:2px solid #1B1F3B;background:#fff;font:800 22px/1 sans-serif;cursor:pointer;color:#1B1F3B}
-#gcs-panel .box{background:#CFEBFF;border:3px solid #1B1F3B;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
-#gcs-panel .link{background:#fff;border-radius:10px;padding:10px;font-weight:700;font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
-#gcs-panel .b{min-height:44px;border-radius:12px;border:2px solid #1B1F3B;background:#fff;color:#1B1F3B;font:800 15px "Nunito",system-ui,sans-serif;cursor:pointer;padding:0 12px}
-#gcs-panel .b.main{background:#4A3AFF;border-color:#4A3AFF;color:#fff}
-#gcs-panel .b.sel{background:#1B1F3B;color:#fff}
+#gcs-panel .x{width:44px;height:44px;border-radius:50%;border:2px solid var(--ol);background:var(--surf);font:800 22px/1 sans-serif;cursor:pointer;color:var(--ink)}
+#gcs-panel .box{background:var(--sky);border:3px solid var(--ol);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+#gcs-panel .link{background:var(--surf);border-radius:10px;padding:10px;font-weight:700;font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+#gcs-panel .b{min-height:44px;border-radius:12px;border:2px solid var(--ol);background:var(--surf);color:var(--ink);font:800 15px "Nunito",system-ui,sans-serif;cursor:pointer;padding:0 12px}
+#gcs-panel .b.main{background:var(--fill);border-color:var(--fill);color:#fff}
+#gcs-panel .b.sel{background:var(--ink);color:var(--surf)}
 #gcs-panel .b.red{background:#B83A1E;border-color:#B83A1E;color:#fff}
 #gcs-panel .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#gcs-panel .tg{display:flex;align-items:center;gap:12px;background:#FFF4CF;border-radius:14px;padding:10px 12px;cursor:pointer}
+#gcs-panel .tg{display:flex;align-items:center;gap:12px;background:var(--gold-t);border-radius:14px;padding:10px 12px;cursor:pointer}
 #gcs-panel .tg span{flex:1}
 #gcs-panel .tg input{width:24px;height:24px;flex:none;accent-color:#3DD68C}
-#gcs-panel .sm{font-size:13px;color:#3A4366}
+#gcs-panel .sm{font-size:13px;color:var(--sub)}
 #gcs-panel .lab{font-weight:800}
 #gcs-panel .ppl{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto}
-#gcs-panel .pr{display:flex;align-items:center;gap:6px;border:2px solid #C4C9DA;border-radius:12px;padding:4px 4px 4px 10px}
+#gcs-panel .pr{display:flex;align-items:center;gap:6px;border:2px solid var(--soft);border-radius:12px;padding:4px 4px 4px 10px}
 #gcs-panel .pr b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#gcs-panel .pr input{flex:1;min-width:0;font:700 16px "Nunito",sans-serif;border:2px solid #1B1F3B;border-radius:10px;padding:6px 8px}
-#gcs-panel a{color:#4A3AFF;font-weight:800}
-#gcs-panel .lk{all:unset;cursor:pointer;color:#4A3AFF;font-weight:800;text-decoration:underline}
-#gcs-panel .lk:focus-visible{outline:3px solid #4A3AFF;outline-offset:2px;border-radius:4px}
+#gcs-panel .pr input{flex:1;min-width:0;font:700 16px "Nunito",sans-serif;border:2px solid var(--ol);border-radius:10px;padding:6px 8px}
+#gcs-panel a{color:var(--accent);font-weight:800}
+#gcs-panel .lk{all:unset;cursor:pointer;color:var(--accent);font-weight:800;text-decoration:underline}
+#gcs-panel .lk:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
 </style>
 <div id="gcs-lb" aria-hidden="true"></div>
 <div id="gcs-idle"><div class="box"><h1>Games starting soon</h1><p id="gcs-idle-msg">Get your phone ready. The code shows up here.</p><p style="margin-top:2.4vh"><span class="dot"></span><span class="dot"></span><span class="dot"></span></p></div></div>
@@ -199,7 +199,7 @@ function draw(){
     '<div class="lab">Players ' + ps.length + ' of ' + (st.max || 50) + '</div>' +
     '<div class="ppl">' + (ps.length ? ps.map(function(x){
       if (editing === x.id) return '<div class="pr"><input id="gcs-ren" maxlength="16" value="' + esc(x.name) + '" aria-label="New name"><button class="b" type="button" data-g="save" data-id="' + x.id + '">Save</button></div>';
-      return '<div class="pr"><b>' + esc(x.name) + (x.a ? ' <span title="Signed in" style="color:#4A3AFF">\u2713</span>' : '') + '</b><button class="b" type="button" data-g="ren" data-id="' + x.id + '">Rename</button><button class="b red" type="button" data-g="kick" data-id="' + x.id + '">Kick</button></div>';
+      return '<div class="pr"><b>' + esc(x.name) + (x.a ? ' <span title="Signed in" style="color:var(--accent)">\u2713</span>' : '') + '</b><button class="b" type="button" data-g="ren" data-id="' + x.id + '">Rename</button><button class="b red" type="button" data-g="kick" data-id="' + x.id + '">Kick</button></div>';
     }).join('') : '<div class="sm">Nobody has joined yet.</div>') + '</div>' +
     (isStreamer ? '<button class="b" type="button" data-g="reset">Make a new OBS link</button><div class="sm">Only if your link got out. The old one stops working.</div>' : '');
   var sheet = document.getElementById('gcs-sheet');

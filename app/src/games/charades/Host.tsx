@@ -199,7 +199,7 @@ function Turn({ st, cur, me, send }: { st: CharadesState; cur: Cur; me: Me | nul
   return (
     <View style={{ gap: 10 }}>
       <Row style={{ gap: 8 }}>
-        <Tag text={`Turn ${cur.k + 1} of ${cur.n}`} bg={C.white} />
+        <Tag text={`Turn ${cur.k + 1} of ${cur.n}`} bg={C.card} />
         {cur.cat ? <Tag text={cur.cat} bg={C.mintTint} /> : null}
       </Row>
       {acting && !reveal ? (
@@ -211,7 +211,7 @@ function Turn({ st, cur, me, send }: { st: CharadesState; cur: Cur; me: Me | nul
           <P small muted>{me ? 'Get ready to type your guesses.' : 'Their secret prompt is on their phone.'}</P>
         </Card>
       ) : (
-        <Card tint={reveal ? C.mintTint : C.white} style={{ alignItems: 'center', gap: 2, paddingVertical: 10 }}>
+        <Card tint={reveal ? C.mintTint : C.card} style={{ alignItems: 'center', gap: 2, paddingVertical: 10 }}>
           <Text style={{ fontFamily: F.heavy, fontSize: 14, color: reveal ? C.right : C.mist }}>{reveal ? 'It was' : `Watch ${cur.actor}`}</Text>
           {cur.word ? (
             <Text style={{ fontFamily: F.display, fontSize: 28, lineHeight: 34, color: C.ink, textAlign: 'center' }}>{cur.word}</Text>

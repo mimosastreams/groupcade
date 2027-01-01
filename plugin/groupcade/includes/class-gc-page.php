@@ -147,6 +147,12 @@ class GC_Page {
 			$game->client_config()
 		);
 		if ( ! $tv && ! $cast ) {
+			// Dark mode, for phones and the host's screen only: TV, Chromecast and OBS pages are navy already.
+			// Right after the page's own <style>, so a dark page never flashes cream first.
+			$at = stripos( $tpl, '</head>' );
+			if ( false !== $at ) {
+				$tpl = substr_replace( $tpl, file_get_contents( GC_DIR . 'assets/dark.html' ), $at, 0 ); // phpcs:ignore
+			}
 			$extra = self::share_tags( $game, $code ) . GC_Analytics::snippet( $game->slug() );
 			if ( '' !== $extra ) {
 				$at = stripos( $tpl, '</head>' );

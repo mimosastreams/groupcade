@@ -10,6 +10,7 @@ import { Buddy } from '../../ui/Buddy';
 import { dialog } from '../../ui/Dialog';
 import { Banner, Button, C, Card, F, H2, P, Row, Screen, TopBar, Tag, shadow } from '../../ui/kit';
 import { Logo } from '../../ui/Logo';
+import { ThemeButton } from '../../ui/ThemeButton';
 import { SwipeAnswer } from '../../ui/SwipeAnswer';
 import { TvCard } from '../../ui/TvCard';
 import { NO_CATS, noCats, TriviaSettingsForm, type TriviaSettings } from './Settings';
@@ -95,7 +96,7 @@ export function TriviaHost(p: Props) {
     const n = st.players.length;
     return (
       <Screen
-        top={<TopBar onBack={p.onLeave} backLabel="Back to home" title={`Trivia · ${modeName(st.mode)}`} right={<Logo size={44} />} />}
+        top={<TopBar onBack={p.onLeave} backLabel="Back to home" title={`Trivia · ${modeName(st.mode)}`} right={<ThemeButton />} />}
         footer={
           <>
             <Button kind="hot" big title={n ? 'Start the game' : 'Waiting for players'} disabled={!n} busy={busy === 'start'} onPress={() => run('start')} />
@@ -110,7 +111,7 @@ export function TriviaHost(p: Props) {
         <TvCard code={st.code} />
         <PlayersGrid st={st} myName={p.myName} onKick={(pl) => kick(pl, run)} />
         <PlayToo on={!!p.myName} name={p.myName} onPress={p.onPlayToo} />
-        <Card tint={C.white} style={{ gap: 14 }}>
+        <Card tint={C.card} style={{ gap: 14 }}>
           <H2 style={{ fontSize: 22 }}>Game settings</H2>
           <LobbySettings st={st} onChange={(x) => run('settings', x)} />
           {n === 1 && st.mode === 'survive' ? <P muted small>With one player it's practice: one miss ends it.</P> : null}
@@ -135,9 +136,9 @@ export function TriviaHost(p: Props) {
               : '';
     return (
       <View style={{ flex: 1, backgroundColor: C.bg }}>
-        <View style={{ backgroundColor: C.gold, borderBottomWidth: 3, borderBottomColor: C.ink, paddingTop: insets.top + 12, paddingBottom: 20, paddingHorizontal: 20, alignItems: 'center', gap: 6 }}>
+        <View style={{ backgroundColor: C.hero, borderBottomWidth: 3, borderBottomColor: C.ol, paddingTop: insets.top + 12, paddingBottom: 20, paddingHorizontal: 20, alignItems: 'center', gap: 6 }}>
           <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.ink }}>{w.length > 1 ? 'Winners' : w.length ? 'Winner' : 'Results'}</Text>
-          <View style={[{ width: 120, height: 120, borderRadius: 60, backgroundColor: C.white, borderWidth: 3, borderColor: C.ink, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }, shadow(5)]}>
+          <View style={[{ width: 120, height: 120, borderRadius: 60, backgroundColor: C.card, borderWidth: 3, borderColor: C.ol, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }, shadow(5)]}>
             {w.length ? <Buddy index={buddyOf(w[0])} size={88} cheer /> : <Logo size={80} />}
           </View>
           <Text style={{ fontFamily: F.display, fontSize: 42, lineHeight: 48, color: C.ink, textAlign: 'center', marginTop: 6 }} numberOfLines={2} adjustsFontSizeToFit>
@@ -176,7 +177,10 @@ export function TriviaHost(p: Props) {
         bg={C.sky}
         top={
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 10, minHeight: 64 }}>
-            <Tag text={`Round ${st.round}${st.rounds ? ` of ${st.rounds}` : ''}`} style={{ alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 6 }} />
+            <Row>
+              <ThemeButton />
+              <Tag text={`Round ${st.round}${st.rounds ? ` of ${st.rounds}` : ''}`} style={{ alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 6 }} />
+            </Row>
             {st.phase === 'q' ? <Clock st={st} now={p.now} /> : <Tag text={`${st.alive} ${st.mode === 'points' ? 'playing' : 'still in'}`} style={{ alignSelf: 'center' }} />}
           </View>
         }
@@ -184,7 +188,7 @@ export function TriviaHost(p: Props) {
         {banners}
         <Row style={{ gap: 8 }}>
           {st.cat ? <Tag text={st.cat} bg={C.mint} /> : null}
-          {st.level ? <Tag text={st.level[0].toUpperCase() + st.level.slice(1)} bg={st.level === 'hard' ? C.coralTint : st.level === 'medium' ? C.goldTint : C.white} /> : null}
+          {st.level ? <Tag text={st.level[0].toUpperCase() + st.level.slice(1)} bg={st.level === 'hard' ? C.coralTint : st.level === 'medium' ? C.goldTint : C.card} /> : null}
         </Row>
         <Card lifted tilt={-0.8} style={{ borderRadius: 26, padding: 18 }}>
           {st.phase === 'cat' ? (
@@ -214,7 +218,7 @@ export function TriviaHost(p: Props) {
                   onLock={() => answer(i + 1)}
                   onTap={() => setHint(true)}
                   style={[
-                    { minHeight: 64, backgroundColor: C.white, borderWidth: 3, borderColor: C.ink, borderRadius: 20, paddingVertical: 8, paddingLeft: 8, paddingRight: 12, gap: 12 },
+                    { minHeight: 64, backgroundColor: C.card, borderWidth: 3, borderColor: C.ol, borderRadius: 20, paddingVertical: 8, paddingLeft: 8, paddingRight: 12, gap: 12 },
                     mine && !last && { backgroundColor: C.goldTint },
                     right && { backgroundColor: C.mintTint },
                     last && mine && !right && { backgroundColor: C.coralTint },
@@ -222,8 +226,8 @@ export function TriviaHost(p: Props) {
                     !!myAns && !mine && !last && { opacity: 0.55 },
                   ]}
                 >
-                  <View style={{ width: 42, height: 42, borderRadius: 14, borderWidth: 3, borderColor: C.ink, backgroundColor: C.answers[i], alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ fontFamily: F.display, fontSize: 20, lineHeight: 26, color: C.ink }}>{L[i]}</Text>
+                  <View style={{ width: 42, height: 42, borderRadius: 14, borderWidth: 3, borderColor: C.ol, backgroundColor: C.answers[i], alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontFamily: F.display, fontSize: 20, lineHeight: 26, color: C.on }}>{L[i]}</Text>
                   </View>
                   <Text style={{ fontFamily: F.heavy, fontSize: 18, color: C.ink, flex: 1 }}>{c}</Text>
                   {right ? <Check /> : null}
@@ -340,9 +344,9 @@ function MyStatus({ st, me, myAns }: { st: RoomState; me: NonNullable<RoomState[
   } else {
     line = pts ? 'Get ready…' : "You're in. Get ready…";
   }
-  const bg = tone === 'good' ? C.mintTint : tone === 'bad' ? C.coralTint : C.white;
+  const bg = tone === 'good' ? C.mintTint : tone === 'bad' ? C.coralTint : C.card;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: bg, borderWidth: 3, borderColor: C.ink, borderRadius: 18, paddingVertical: 8, paddingHorizontal: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: bg, borderWidth: 3, borderColor: C.ol, borderRadius: 18, paddingVertical: 8, paddingHorizontal: 12 }}>
       <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.ink, flex: 1 }}>
         {me.name}: {line}
       </Text>
@@ -405,7 +409,7 @@ function Standings({ st, myName, buddyOf, max = MAX_PLAYERS }: { st: RoomState; 
         return (
           <View
             key={x.name}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: won ? C.mintTint : x.name === myName ? C.goldTint : C.white, borderWidth: 3, borderColor: C.ink, borderRadius: 18, paddingVertical: 4, paddingLeft: 8, paddingRight: 14 }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: won ? C.mintTint : x.name === myName ? C.goldTint : C.card, borderWidth: 3, borderColor: C.ol, borderRadius: 18, paddingVertical: 4, paddingLeft: 8, paddingRight: 14 }}
           >
             <Text style={{ width: 28, textAlign: 'center', fontFamily: F.display, fontSize: 22, color: C.ink }}>{rank}</Text>
             <Buddy index={buddyOf(x.name)} size={38} cheer={won} />

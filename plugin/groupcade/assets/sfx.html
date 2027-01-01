@@ -3,7 +3,8 @@
 #gcfx-btn{position:fixed;z-index:90;width:44px;height:44px;border-radius:50%;border:2px solid #1B1F3B;background:#fff;color:#1B1F3B;display:none;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:2px 3px 0 #1B1F3B}
 #gcfx-btn svg{width:22px;height:22px;display:block}
 #gcfx-btn.off{background:#FFE3DA}
-body.gcfx-host #gcfx-btn{display:flex;position:static;flex:none;box-shadow:none}
+body.gcfx-host #gcfx-btn{display:flex;position:static;flex:none;box-shadow:none;border-color:var(--ol);background:var(--surf);color:var(--ink)}
+body.gcfx-host #gcfx-btn.off{background:var(--coral-t)}
 body.gcfx-tv #gcfx-btn{display:flex;left:2.4vw;bottom:2.4vh;width:6vh;height:6vh;opacity:.0;transition:opacity .3s;border-width:.3vh;box-shadow:.4vh .5vh 0 #4A3AFF}
 body.gcfx-tv #gcfx-btn svg{width:3vh;height:3vh}
 body.gcfx-tv.gcfx-show #gcfx-btn,body.gcfx-tv #gcfx-btn:focus,body.gcfx-tv #gcfx-btn.locked{opacity:1}
