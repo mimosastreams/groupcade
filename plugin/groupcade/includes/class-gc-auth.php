@@ -177,7 +177,7 @@ class GC_Auth {
 		return '' !== $r && 6 === strlen( GC_Accounts::opt( 'review_code' ) ) && hash_equals( $r, strtolower( (string) $email ) );
 	}
 
-	private static function from_address() {
+	public static function from_address() {
 		$host = wp_parse_url( home_url(), PHP_URL_HOST );
 		$host = preg_replace( '/^www\./', '', (string) $host );
 		return 'hello@' . ( $host ? $host : 'groupcade.com' );

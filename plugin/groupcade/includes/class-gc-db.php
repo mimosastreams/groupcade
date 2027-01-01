@@ -48,6 +48,7 @@ class GC_DB {
 
 	public static function deactivate() {
 		wp_clear_scheduled_hook( 'gc_cleanup' );
+		wp_clear_scheduled_hook( GC_Trivia_Ratings::CRON );
 		flush_rewrite_rules();
 	}
 
@@ -170,6 +171,7 @@ class GC_DB {
 		GC_Accounts::install( $c );
 		GC_Packs::install( $c );
 		GC_Results::install( $c );
+		GC_Trivia_Ratings::install( $c );
 		update_option( 'gc_db_version', GC_DB_VERSION . ':' . implode( ',', array_keys( GC_Games::all() ) ), false );
 	}
 
