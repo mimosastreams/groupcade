@@ -1295,6 +1295,7 @@ function tvSheet(){
   else if (APP && APP.tv) h += '<div class="opt"><b>AirPlay from the Groupcade app' + (APP.tvOn ? ' · TV connected' : '') + '</b><p>Open Control Center, tap Screen Mirroring and pick your Apple TV or AirPlay TV. The TV gets the big game screen and this phone stays your controller, so you can play too.</p></div>';
   else h += '<div class="opt"><b>' + (isApple ? 'AirPlay (Apple TV or AirPlay TV)' : 'Mirror your screen') + '</b><p>' + (isApple ? 'Open Control Center and tap Screen Mirroring.' : 'Use Cast screen or Smart View from your quick settings.') + ' Everyone sees your whole screen, so it works best if you are only hosting, not playing.' + (isApple ? ' To play too, host in the ' + appLink() + ': the TV only gets the game.' : '') + '</p></div>';
   if (!Cast.ready && CFG.castApp && !isApple) h += '<p class="muted small" style="margin:0">No Cast button? Casting needs Chrome on Android or a computer, on the same Wi-Fi as the Chromecast.</p>';
+  if (CFG.tvHelp && !APP) h += '<p class="center" style="margin:0;font-weight:700"><a href="' + esc(CFG.tvHelp) + '" target="_blank" rel="noopener" style="color:var(--text)">Step-by-step help, with videos</a></p>';
   h += '<button class="btn wide" data-sheet="copytv">Copy TV link</button></div>';
   var d = document.createElement('div'); d.className = 'sheet'; d.id = 'sheet'; d.innerHTML = h;
   d.addEventListener('click', function(e){

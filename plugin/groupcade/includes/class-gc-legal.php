@@ -1,13 +1,14 @@
 <?php
 /**
- * The Privacy, Terms and Support pages: groupcade.com/privacy/, /terms/ and /support/.
+ * The Privacy, Terms, Support and TV help pages: groupcade.com/privacy/, /terms/, /support/ and /tv-help/.
  *
- * Their words are ordinary WordPress pages (Pages > Privacy Policy, Terms of Service, Support), so
+ * Their words are ordinary WordPress pages (Pages > Privacy Policy, Terms of Service, Support, Put Groupcade on your TV), so
  * they're edited in the block editor; the plugin shows them in the home page's look. The first run
  * fills them from assets/legal/*.html (the Privacy page only while it still holds WordPress's
  * sample text). Two settings in Groupcade > Settings fill the shortcodes in them:
  *   [gc_contact_email]  the contact email, as a mailto link (default hello@<site domain>)
  *   [gc_legal_name]     who runs Groupcade (default "Mimosa Streams LLC")
+ *   [gc_tv_video setup="1"]  the TV help video for that setup, from assets/video/tv/
  *   [gc_if_analytics]…[/gc_if_analytics]  shown only while a Google Analytics ID is saved.
  */
 
@@ -18,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class GC_Legal {
 
 	/** Bump to run install() again (it never overwrites a page someone has edited). */
-	const VERSION = '2';
+	const VERSION = '3';
 
 	/**
 	 * The built-in Privacy text before 1.15.0 (player sign-in), as plain words. A live Privacy page
@@ -26,12 +27,16 @@ class GC_Legal {
 	 */
 	const PRIVACY_V1 = 'a0a451901148d8be38ef8603576c3566';
 
+	/** The built-in Support text before 1.23.0 (the TV help link), the same way. */
+	const SUPPORT_V1 = 'ee71daee9f26574b4a3d8b873fbbf34b';
+
 	/** slug => array( title, option holding the page ID ). */
 	public static function pages() {
 		return array(
 			'privacy' => array( 'Privacy Policy', 'wp_page_for_privacy_policy' ),
 			'terms'   => array( 'Terms of Service', 'gc_page_terms' ),
 			'support' => array( 'Support', 'gc_page_support' ),
+			'tv-help' => array( 'Put Groupcade on your TV', 'gc_page_tv_help' ),
 		);
 	}
 
@@ -43,6 +48,7 @@ class GC_Legal {
 		add_filter( 'privacy_policy_url', array( __CLASS__, 'privacy_url' ) );
 		add_shortcode( 'gc_contact_email', array( __CLASS__, 'email_link' ) );
 		add_shortcode( 'gc_legal_name', array( __CLASS__, 'legal_name' ) );
+		add_shortcode( 'gc_tv_video', array( __CLASS__, 'tv_video' ) );
 		add_shortcode( 'gc_if_analytics', array( __CLASS__, 'if_analytics' ) );
 	}
 
@@ -89,6 +95,18 @@ class GC_Legal {
 		return '' !== GC_Analytics::id() ? do_shortcode( (string) $content ) : '';
 	}
 
+	/** [gc_tv_video setup="1"]: that setup's video. Nothing loads but its cover picture until someone plays it. */
+	public static function tv_video( $atts ) {
+		$n = (int) ( is_array( $atts ) && isset( $atts['setup'] ) ? $atts['setup'] : 0 );
+		$f = 'assets/video/tv/setup-' . $n;
+		if ( $n < 1 || ! file_exists( GC_DIR . $f . '.mp4' ) ) {
+			return '';
+		}
+		$v = '?v=' . GC_VERSION;
+		return '<div class="tvvid"><video src="' . esc_url( plugins_url( $f . '.mp4', GC_FILE ) . $v ) . '" poster="' . esc_url( plugins_url( $f . '.jpg', GC_FILE ) . $v )
+			. '" width="720" height="1280" controls playsinline preload="none" aria-label="' . esc_attr( 'Video for Setup ' . $n . '. The steps are written out next to it.' ) . '"></video></div>';
+	}
+
 	/** The published page's ID, or 0. */
 	public static function page_id( $slug ) {
 		$pages = self::pages();
@@ -111,12 +129,13 @@ class GC_Legal {
 		}
 		self::install();
 		self::trash_samples();
-		self::update_privacy();
+		self::update_text( 'privacy', self::PRIVACY_V1 );
+		self::update_text( 'support', self::SUPPORT_V1 );
 		update_option( 'gc_legal_version', self::VERSION, false );
 	}
 
 	/**
-	 * Make sure the three pages exist and are published. A missing page is made from the built-in
+	 * Make sure the pages exist and are published. A missing page is made from the built-in
 	 * text; the Privacy page also gets it while it's empty or still WordPress's sample policy.
 	 */
 	public static function install() {
@@ -182,15 +201,15 @@ class GC_Legal {
 		return md5( trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( (string) $html ), ENT_QUOTES, 'UTF-8' ) ) ) );
 	}
 
-	/** Bring an unedited Privacy page up to the current built-in text. */
-	public static function update_privacy() {
-		$id = self::page_id( 'privacy' );
+	/** Bring a page up to the current built-in text, if it still says exactly the old one ($old, from words()). */
+	public static function update_text( $slug, $old ) {
+		$id = self::page_id( $slug );
 		if ( ! $id ) {
 			return;
 		}
 		$post = get_post( $id );
-		if ( $post && self::PRIVACY_V1 === self::words( $post->post_content ) ) {
-			wp_update_post( array( 'ID' => $id, 'post_content' => self::default_text( 'privacy' ) ) );
+		if ( $post && $old === self::words( $post->post_content ) ) {
+			wp_update_post( array( 'ID' => $id, 'post_content' => self::default_text( $slug ) ) );
 		}
 	}
 
@@ -214,9 +233,9 @@ class GC_Legal {
 		$body = apply_filters( 'the_content', $post->post_content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
 		wp_reset_postdata();
 		$title = get_the_title( $post );
-		$main  = '<main><section class="legal"><div class="wrap">'
+		$main  = '<main><section class="legal' . ( 'tv-help' === $slug ? ' tvhelp' : '' ) . '"><div class="wrap">'
 			. '<h1>' . esc_html( $title ) . '</h1>'
-			. ( 'support' === $slug ? '' : '<p class="updated">Last updated ' . esc_html( get_the_modified_date( 'F j, Y', $post ) ) . '</p>' )
+			. ( in_array( $slug, array( 'support', 'tv-help' ), true ) ? '' : '<p class="updated">Last updated ' . esc_html( get_the_modified_date( 'F j, Y', $post ) ) . '</p>' )
 			. '<div class="prose">' . $body . '</div>'
 			. '</div></section>';
 		status_header( 200 );
@@ -242,7 +261,7 @@ class GC_Legal {
 	/** Footer links for the home, Pick a game and legal pages. */
 	public static function footer_links() {
 		$h = '';
-		foreach ( array( 'privacy' => 'Privacy', 'terms' => 'Terms', 'support' => 'Support' ) as $slug => $label ) {
+		foreach ( array( 'tv-help' => 'TV help', 'privacy' => 'Privacy', 'terms' => 'Terms', 'support' => 'Support' ) as $slug => $label ) {
 			if ( self::page_id( $slug ) ) {
 				$h .= '<a href="' . esc_url( self::url( $slug ) ) . '">' . esc_html( $label ) . '</a>';
 			}

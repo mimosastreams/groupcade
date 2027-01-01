@@ -134,6 +134,7 @@ class GC_Page {
 				'party'    => esc_url_raw( home_url( '/' . $game->path() . '/' ) ),
 				'site'     => esc_url_raw( home_url( '/' ) ),
 				'tvLink'   => esc_url_raw( home_url( '/tv/' ) ),
+				'tvHelp'   => GC_Legal::page_id( 'tv-help' ) ? esc_url_raw( GC_Legal::url( 'tv-help' ) ) : '',
 				'code'     => GC_Room::norm_code( $code ),
 				'ver'      => GC_VERSION,
 				'tv'       => (bool) $tv,
