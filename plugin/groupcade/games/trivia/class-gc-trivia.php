@@ -321,6 +321,7 @@ class GC_Trivia extends GC_Game {
 			}
 		}
 		$standing = count( $rows );
+		GC_Trivia_Ratings::record( $s, $counts, $standing );
 		$revived  = false;
 		if ( ! $good && $standing >= 2 ) {
 			$revived = true; // Everyone missed: nobody is out.
@@ -392,6 +393,7 @@ class GC_Trivia extends GC_Game {
 				$fast = $row;
 			}
 		}
+		GC_Trivia_Ratings::record( $s, $counts, count( $rows ) );
 		$over      = $r >= max( 1, (int) $s['rounds'] );
 		$s['last'] = array(
 			'round'   => $r,

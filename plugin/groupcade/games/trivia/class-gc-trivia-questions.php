@@ -190,6 +190,7 @@ class GC_Trivia_Questions {
 			if ( 'title' === $k ) {
 				$out['gc_right'] = 'Right answer';
 				$out['gc_level'] = 'Level';
+				$out['gc_stats'] = 'Got it right';
 			}
 		}
 		return $out;
@@ -201,6 +202,8 @@ class GC_Trivia_Questions {
 		} elseif ( 'gc_level' === $col ) {
 			$l = (string) get_post_meta( $id, 'gc_level', true );
 			echo esc_html( isset( self::LEVELS[ $l ] ) ? self::LEVELS[ $l ] : '–' );
+		} elseif ( 'gc_stats' === $col ) {
+			echo esc_html( GC_Trivia_Ratings::short( $id ) );
 		}
 	}
 
