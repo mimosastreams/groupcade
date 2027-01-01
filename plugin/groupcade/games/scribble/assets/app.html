@@ -1126,14 +1126,24 @@ function padTools(){
 function padRepaint(){ var cv = document.getElementById('pad'); if (cv) paint(cv, pad.strokes, 1); }
 function padJson(){ return pad.strokes.map(function(s){ return { c: s.c, w: s.w, p: s.a.join(',') }; }); }
 function sendSketch(done){
-  var st = S.st; if (!st || st.phase !== 'draw' || !pad.strokes.length || pad.sending) return;
+  var st = S.st; if (!st || st.phase !== 'draw' || !pad.strokes.length) return;
+  if (pad.sending) { pad.next = done ? 'done' : pad.next || 'save'; return; } // One at a time: this goes right after, or "I'm done" would be lost.
   var mine = pad, round = st.round; // A late reply mustn't mark a newer pad as sent.
   mine.sending = true; mine.dirty = false;
   api('POST', '/rooms/' + S.code + '/action', { type: 'draw', round: round, strokes: padJson(), done: !!done }).then(function(){
     mine.sending = false; mine.sentAt = nowS();
     if (done && mine === pad && S.st && S.st.t0 === mine.t0) { mine.done = true; if (S.st.me) S.st.me.done = true; S.padT0 = 0; render(true); }
     poll();
-  }).catch(function(e){ mine.sending = false; mine.dirty = true; if (done) alertMsg(e.message); });
+    sendNext(mine);
+  }).catch(function(e){ mine.sending = false; mine.dirty = true; if (!sendNext(mine) && done) { doneBtn(); alertMsg(e.message); } });
+}
+function doneBtn(){ var b = document.querySelector('[data-act=drawdone]'); if (b) b.disabled = false; }
+function sendNext(mine){
+  var next = mine.next; mine.next = '';
+  if (!next || mine !== pad || mine.done) return false;
+  sendSketch(next === 'done');
+  if (!mine.sending) doneBtn(); // Nothing went out, such as after Clear.
+  return mine.sending;
 }
 // Save the sketch now and then, and send it as the clock runs out, so nothing drawn is lost.
 setInterval(function(){

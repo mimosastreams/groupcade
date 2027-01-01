@@ -35,5 +35,15 @@ ok((await inked()) === 0, 'game 3: the pad starts empty after a sent drawing');
 // The phone saves the sketch by itself every few seconds; that must still run after a sent one.
 const saved = p.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/action'), { timeout: 12000 }).catch(() => null);
 await draw(); ok(!!(await saved), 'game 3: the drawing is saved without tapping "I\'m done"');
+
+// Tapping "I'm done" while a save is on its way: it goes right after, also when that save fails.
+for (const fails of [false, true]) {
+  await host('end'); await p.waitForSelector('#pad', { state: 'detached' }); await host('start'); await p.waitForSelector('#pad');
+  let n = 0; const slow = async (r) => { if (n++) return r.continue(); await new Promise((f) => setTimeout(f, 1500)); return fails ? r.abort() : r.continue(); };
+  await p.route(/\/action/, slow); const saving = p.waitForRequest(/\/action/);
+  await draw(); await saving; await p.click('[data-act=drawdone]');
+  ok(await p.waitForSelector('text=Sent! Nice work', { timeout: 8000 }).then(() => true, () => false), `"I'm done" works during a ${fails ? 'failing' : 'slow'} save`);
+  await p.unroute(/\/action/, slow);
+}
 ok(!errs.length, 'no page errors ' + errs.join('; '));
 await browser.close(); console.log(bad ? `${bad} problems` : '\nall ok'); process.exit(bad ? 1 : 0);
