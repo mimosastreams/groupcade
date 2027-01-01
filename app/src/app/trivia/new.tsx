@@ -3,16 +3,29 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DEFAULT_SETTINGS, noCats, TriviaSettingsForm, type TriviaSettings } from '../../games/trivia/Settings';
+import { DEFAULT_SETTINGS, NO_CATS, noCats, TriviaSettingsForm, type TriviaSettings } from '../../games/trivia/Settings';
 import { useAccount } from '../../lib/account';
 import { accountApi, api, type PackSummary, type TriviaConfig } from '../../lib/api';
 import { store } from '../../lib/store';
 import { Banner, Button, C, Card, Chip, F, P, Screen, TopBar } from '../../ui/kit';
 
+/** The remembered settings plus this room's specialty picks. Specialty names in older saved settings are dropped. */
+function withSpec(saved: TriviaSettings, spec: string[], cfg: TriviaConfig | null): TriviaSettings {
+  if (!cfg) return saved;
+  const reg = saved.cats.filter((c) => cfg.cats.includes(c));
+  if (!spec.length) return noCats(saved) ? saved : { ...saved, cats: reg };
+  const base = noCats(saved) ? [] : reg.length ? reg : cfg.cats;
+  return { ...saved, cats: [...base, ...spec] };
+}
+
 export default function NewTrivia() {
   const insets = useSafeAreaInsets();
   const [cfg, setCfg] = useState<TriviaConfig | null>(null);
-  const [settings, setSettings] = useState<TriviaSettings>(DEFAULT_SETTINGS);
+  // `saved` is remembered between rooms. Specialty picks are not: every new room starts with them off.
+  const [saved, setSaved] = useState<TriviaSettings>(DEFAULT_SETTINGS);
+  const [spec, setSpec] = useState<string[]>([]);
+  const specCats = cfg?.specCats || [];
+  const settings = withSpec(saved, spec, cfg);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const { user } = useAccount();
@@ -27,7 +40,7 @@ export default function NewTrivia() {
       .then((r) => {
         if (!r.settings) return;
         const { pack: p, ...rest } = r.settings;
-        setSettings((s) => ({ ...s, ...rest }));
+        setSaved((s) => ({ ...s, ...rest }));
         setPack(p || 0);
       })
       .catch(() => {});
@@ -39,7 +52,7 @@ export default function NewTrivia() {
 
   useEffect(() => {
     // v2: new defaults (Survival until one is left, 30 seconds), so older saved picks start fresh once.
-    store.settings<TriviaSettings>('trivia-v2').then((s) => s && setSettings({ ...DEFAULT_SETTINGS, ...s }));
+    store.settings<TriviaSettings>('trivia-v2').then((s) => s && setSaved({ ...DEFAULT_SETTINGS, ...s }));
     api
       .games()
       .then((r) => {
@@ -51,8 +64,17 @@ export default function NewTrivia() {
 
   const change = (p: Partial<TriviaSettings>) => {
     const next = { ...settings, ...p };
-    setSettings(next);
-    store.saveSettings('trivia-v2', next);
+    if (p.cats) {
+      setSpec(p.cats.filter((c) => specCats.includes(c)));
+      const reg = p.cats.filter((c) => !specCats.includes(c));
+      next.cats = p.cats.length && !reg.length ? [NO_CATS] : reg;
+    } else {
+      next.cats = saved.cats;
+    }
+    setSaved(next);
+    // Specialty only: next time starts with every regular category on, not with nothing picked.
+    const specOnly = !!p.cats?.length && p.cats.every((c) => specCats.includes(c));
+    store.saveSettings('trivia-v2', specOnly ? { ...next, cats: [] } : next);
   };
 
   const make = async () => {
@@ -65,7 +87,9 @@ export default function NewTrivia() {
       const cats = settings.cats.filter((c) => known.includes(c));
       const usePack = packs.some((k) => k.id === pack) ? pack : 0;
       const r = await api.createRoom('trivia', { mode: settings.mode, rounds: settings.rounds, secs: settings.secs, cats: cats.length ? cats : undefined, pack: usePack || undefined });
-      if (user) accountApi.savePrefs('trivia', { mode: settings.mode, rounds: settings.rounds, secs: settings.secs, cats, pack: usePack }).catch(() => {});
+      const regular = cats.filter((c) => !specCats.includes(c));
+      const savedCats = cfg && regular.length === cfg.cats.length ? [] : regular;
+      if (user) accountApi.savePrefs('trivia', { mode: settings.mode, rounds: settings.rounds, secs: settings.secs, cats: savedCats, pack: usePack }).catch(() => {});
       await store.saveRoom({ code: r.code, host: r.host, game: 'trivia', path: 'trivia', made: Date.now() });
       router.replace({ pathname: '/room/[code]', params: { code: r.code } });
     } catch (e) {
