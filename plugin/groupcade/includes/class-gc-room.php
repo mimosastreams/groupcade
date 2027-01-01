@@ -472,6 +472,28 @@ class GC_Room {
 		$wpdb->delete( GC_DB::players(), array( 'id' => (int) $me['id'] ) ); // phpcs:ignore
 	}
 
+	/**
+	 * The host left: the room is gone for everyone (Dylan, 2027-01-01). Screens still asking for it get
+	 * the 'closed' error, which sends players to the code screen. A game in progress is ended first, so
+	 * its result is saved like any game the host stops.
+	 */
+	public static function close( $room ) {
+		global $wpdb;
+		if ( ! in_array( $room['s']['phase'], array( 'lobby', 'end' ), true ) ) {
+			self::game( $room )->host_action( $room, 'end', array() );
+		}
+		set_transient( 'gc_closed_' . $room['code'], 1, GC_DB::IDLE_SECONDS );
+		foreach ( array( GC_DB::rooms() => 'id', GC_DB::players() => 'room_id', GC_DB::chat() => 'room_id' ) as $table => $col ) {
+			$wpdb->delete( $table, array( $col => (int) $room['id'] ) ); // phpcs:ignore
+		}
+	}
+
+	/** Did this room's host leave? Only asked when there is no room with that code. */
+	public static function was_closed( $code ) {
+		$code = self::norm_code( $code );
+		return self::valid_code( $code ) && (bool) get_transient( 'gc_closed_' . $code );
+	}
+
 	// ------------------------------------------------------------------ game flow
 
 	/**

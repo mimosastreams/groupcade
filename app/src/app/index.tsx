@@ -62,14 +62,15 @@ export default function Home() {
   const close = async (then?: () => void) => {
     if (!open) return then?.();
     setClosing(true);
-    await closeRoom(open);
-    setOpen(null);
+    const closed = await closeRoom(open);
     setClosing(false);
+    if (!closed) return dialog.alert('Could not close the room', 'Check your connection and try again.');
+    setOpen(null);
     then?.();
   };
 
   const confirmClose = () =>
-    dialog.alert(`Close room ${open?.code}?`, 'Anyone still in it will need a new code to play again.', [
+    dialog.alert(`Close room ${open?.code}?`, 'This sends everyone in it back to the code screen.', [
       { text: 'Keep it', style: 'cancel' },
       { text: 'Close room', style: 'destructive', onPress: () => close() },
     ]);

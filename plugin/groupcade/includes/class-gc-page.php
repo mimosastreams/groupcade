@@ -166,6 +166,12 @@ class GC_Page {
 		if ( false !== $at ) {
 			$tpl = substr_replace( $tpl, self::sfx() . "\n" . file_get_contents( GC_DIR . 'assets/countdown.html' ) . "\n", $at, 0 ); // phpcs:ignore
 		}
+		if ( ! $tv && ! $cast ) {
+			$at = strripos( $tpl, '</body>' );
+			if ( false !== $at ) {
+				$tpl = substr_replace( $tpl, file_get_contents( GC_DIR . 'assets/leave.html' ) . "\n", $at, 0 ); // phpcs:ignore
+			}
+		}
 		if ( ! $cast ) {
 			// Streamer overlay bits on the overlay, and the Stream panel on the host's screen.
 			$at = strripos( $tpl, '</body>' );

@@ -12,6 +12,7 @@
  * POST /rooms/CODE/me/account       A guest player signed in: play on as the account (end screen).
  * POST /rooms/CODE/action           Player action. Body: type plus the game's params (Trivia: answer, round, choice).
  * POST /rooms/CODE/host             Host action. Body: action plus params. action=stream: on, look, safe.
+ *                                   action=close: the host left. The room is gone, and everyone is sent to the code screen.
  * POST /rooms/CODE/chat             Body: msg.
  * POST /rooms/CODE/leave
  * GET  /app?code=&tv=1&cast=1&game= The game page, as a fallback when the pretty URLs are blocked.
@@ -66,6 +67,9 @@ class GC_Rest {
 		$room = GC_Room::load( $req['code'] );
 		if ( ! $room && '' !== GC_Room::moved_to( $req['code'] ) ) {
 			return new WP_Error( 'moved', 'That game is over and the streamer started a new room. Get the new code from the stream.', array( 'status' => 404 ) );
+		}
+		if ( ! $room && GC_Room::was_closed( $req['code'] ) ) {
+			return new WP_Error( 'closed', 'The host left, so that room is closed. Got a new code? Type it in to keep playing.', array( 'status' => 404 ) );
 		}
 		if ( ! $room ) {
 			return new WP_Error( 'noroom', 'No game with that code. Check the code, or the game may have ended.', array( 'status' => 404 ) );
@@ -267,6 +271,10 @@ class GC_Rest {
 		}
 		$room   = GC_Room::tick( $room );
 		$action = sanitize_key( (string) $req->get_param( 'action' ) );
+		if ( 'close' === $action ) {
+			GC_Room::close( $room );
+			return self::reply( array( 'ok' => true, 'closed' => true ) );
+		}
 		if ( 'kick' === $action ) {
 			$res = GC_Room::kick( $room, (int) $req->get_param( 'player' ) );
 		} elseif ( 'rename' === $action ) {

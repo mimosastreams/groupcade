@@ -504,15 +504,22 @@ function setUrl(code){
 }
 
 function goHome(){
-  stopPoll(); S.mode = 'home'; S.code = ''; S.st = null; S.token = null; S.host = null; S.err = '';
+  stopPoll(); S.mode = 'home'; S.code = ''; S.st = null; S.token = null; S.host = null; S.err = ''; S.ask = false;
   if (CFG.tv || CFG.cast) { S.mode = 'tv'; if (onPath(CFG.tvLink)) { try { history.replaceState(null, '', pathOf(CFG.tvLink)); } catch(e){} } render(true); return; }
   document.body.classList.remove('hostview'); setUrl(''); render(true);
+}
+// The room this player was in is gone (the host left, or it ran out): back to typing a code.
+function askCode(msg){
+  sset('gc_tok_' + S.code, null); sset('gc_host_' + S.code, null);
+  closeSheet(); openTalk(false); goHome();
+  S.mode = 'join'; S.ask = true; S.err = msg; render(true); scrollTo(0, 0);
+  appPost({ type: 'closed', msg: msg });
 }
 document.getElementById('site-link').href = CFG.site;
 document.getElementById('home-link').addEventListener('click', function(e){ e.preventDefault(); goHome(); });
 
 function enterRoom(code, asHost){
-  S.code = code;
+  S.code = code; S.ask = false;
   S.host = sget('gc_host_' + code);
   S.token = sget('gc_tok_' + code);
   S.mode = (asHost && S.host) ? 'host' : (S.token ? 'play' : 'join');
@@ -579,6 +586,7 @@ function poll(){
     if (my === pollSeq) S.timer = setTimeout(poll, delay());
   }).catch(function(e){
     if (my < pollApplied) return;
+    if (e.status === 404 && S.mode === 'play') { askCode(e.message); return; }
     if (e.status === 404) { S.err = e.message; S.st = null; stopPoll(); if (S.mode === 'tv') { S.code = ''; } render(true); return; }
     S.net = false; render(false);
     if (my === pollSeq) S.timer = setTimeout(poll, 3000);
@@ -605,7 +613,7 @@ function joinRoom(code, name){
   api('POST', '/rooms/' + code + '/join', { name: name, account: acct ? 1 : 0 }).then(function(r){
     sset('gc_tok_' + code, r.token); S.token = r.token; S.busy = false;
     S.host = sget('gc_host_' + code);
-    S.mode = 'play'; document.body.classList.remove('hostview'); setUrl(code); S.sig=''; poll();
+    S.mode = 'play'; S.ask = false; document.body.classList.remove('hostview'); setUrl(code); S.sig=''; poll();
   }).catch(function(e){ S.busy = false; S.err = e.message; render(true); });
 }
 function hostDo(action, extra){
@@ -761,6 +769,9 @@ function vJoin(){
   var st = S.st, who = '';
   if (st && st.players && st.players.length) who = '<p class="muted small" style="margin:10px 0 0">' + st.players.length + ' in: ' + st.players.slice(0, 12).map(function(p){ return pn(p); }).join(', ') + (st.players.length > 12 ? '…' : '') + '</p>';
   var playing = st && st.phase !== 'lobby' && st.phase !== 'end' ? '<div class="banner info">' + JOINMID + '</div>' : '';
+  if (S.ask) return (S.err ? '<div class="banner info" role="alert">' + esc(S.err) + '</div>' : '') + '<div class="card"><h1>Join a game</h1><div style="height:12px"></div>' +
+    '<form id="joinf"><label for="jc">Room code</label><input id="jc" class="field code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M4QX" value="' + esc(S.code) + '">' +
+    '<div style="height:12px"></div>' + joinNameHtml(false) + '<div style="height:12px"></div><button class="btn go wide"' + (S.busy ? ' disabled' : '') + '>Join</button></form></div>' + joinSaveHtml('');
   return mirrorNote() + '<div class="card"><h1>Join game</h1><p class="muted" style="margin:6px 0 14px">Room <b class="stat" style="color:var(--text);letter-spacing:.12em">' + esc(S.code) + '</b></p>' +
     '<form id="joinf"><input type="hidden" id="jc" value="' + esc(S.code) + '">' + joinNameHtml(true) +
     '<div style="height:12px"></div><button class="btn go wide" ' + (S.busy || (S.err && !st) ? 'disabled' : '') + '>Join</button></form>' + who + '</div>' + (S.host ? '<button class="btn wide" data-act="hostscreen">Back to the host screen</button>' : '') + joinSaveHtml(S.code) + playing +
@@ -1138,7 +1149,7 @@ function playLabel(){ return inGame() ? 'Back to playing' : 'I want to play too'
 function playNow(st){ return st.phase === 'end' ? '' : '<button class="btn purple wide playnow" data-act="playhere">' + playLabel() + '</button>'; }
 // On a phone, Show on TV, OBS and End game sit in one row under the game, not squeezed in beside the round.
 function hostTools(st){
-  if (st.phase === 'lobby' || st.phase === 'end') return '';
+  if (st.phase === 'lobby' || st.phase === 'end') return '<button class="btn ghost wide sm" data-act="leave">Leave and close room</button>';
   return '<div class="hosttools"><button class="btn sm ghost" data-act="tvsheet" aria-label="Show on TV">' + castIcon() + 'TV</button><button class="btn sm ghost" data-act="end">End game</button></div>';
 }
 function vHost(st, tv){
@@ -1369,7 +1380,7 @@ else if (startCode.length === 6 || startCode.length === 4) {
   enterRoom(startCode, !!sget('gc_host_' + startCode) && !sget('gc_tok_' + startCode) && qs.get('play') !== '1');
 } else { render(true); }
 if (!APP) loadAccount(); else if (SESSION) loadMe();
-window.GCHooks = { S: S, hostDo: hostDo, enterTv: enterTv, cfg: CFG, cast: Cast, now: nowS }; // For the streamer-mode and sound snippets (assets/stream.html, assets/sfx.html).
+window.GCHooks = { S: S, home: goHome, hostDo: hostDo, enterTv: enterTv, cfg: CFG, cast: Cast, now: nowS }; // For the streamer-mode and sound snippets (assets/stream.html, assets/sfx.html).
 })();
 </script>
 </body>

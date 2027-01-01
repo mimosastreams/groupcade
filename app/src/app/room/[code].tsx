@@ -61,11 +61,28 @@ export default function Room() {
 
   const { st, error, offline, act, now, refresh } = useRoom<BaseState & { me?: unknown }>(code, saved ? saved.host : null, myTok);
 
-  const leave = () =>
-    dialog.alert('Leave this room?', 'The room stays open for 2 hours, and you can come back to it from the home screen.', [
-      { text: 'Stay', style: 'cancel' },
-      { text: 'Leave', onPress: () => router.replace('/') },
+  // The host leaving closes the room and sends everyone back to the code screen (Dylan, 2027-01-01).
+  // Closing the app or losing the connection doesn't: the home screen offers the way back in.
+  const close = (then: () => void, title: string, ok: string, stay = 'Keep it') =>
+    dialog.alert(title, 'You’re the host, so this closes the room and sends everyone back to the code screen.', [
+      { text: stay, style: 'cancel' },
+      {
+        text: ok,
+        style: 'destructive',
+        onPress: async () => {
+          if (saved && !(await closeRoom(saved))) {
+            dialog.alert('Could not close the room', 'Check your connection and try again. If you go home now, the room stays open and you can close it from there.', [
+              { text: 'Stay', style: 'cancel' },
+              { text: 'Go home', onPress: () => router.replace('/') },
+            ]);
+            return;
+          }
+          then();
+        },
+      },
     ]);
+  const ended = saved === null || error?.status === 404;
+  const leave = () => (ended || !saved ? router.replace('/') : close(() => router.replace('/'), 'Leave this room?', 'Leave', 'Stay'));
 
   // Android's back gesture or button asks first too, instead of dropping the host on the home screen.
   useFocusEffect(
@@ -75,21 +92,10 @@ export default function Room() {
         return true;
       });
       return () => sub.remove();
-    }, [])
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [saved, ended])
   );
 
-  const close = (then: () => void, title: string, ok: string) =>
-    dialog.alert(title, 'Anyone still in it will need a new code to play again.', [
-      { text: 'Keep it', style: 'cancel' },
-      {
-        text: ok,
-        style: 'destructive',
-        onPress: async () => {
-          if (saved) await closeRoom(saved);
-          then();
-        },
-      },
-    ]);
   const closeAndHome = () => close(() => router.replace('/'), `Close room ${code}?`, 'Close room');
   // A new room for the same game, set up natively when the app knows the game.
   const newRoute = NATIVE_GAMES[saved?.game || 'trivia']?.newRoute || '/';

@@ -93,7 +93,7 @@ export default function Play() {
   );
 
   const onMessage = (e: WebViewMessageEvent) => {
-    let m: { groupcade?: number; type?: string; code?: string; theme?: string };
+    let m: { groupcade?: number; type?: string; code?: string; theme?: string; msg?: string };
     try {
       m = JSON.parse(e.nativeEvent.data);
     } catch {
@@ -102,6 +102,12 @@ export default function Play() {
     if (!m.groupcade) return;
     if (m.type === 'theme') setTheme(m.theme === 'dark' ? 'dark' : 'light'); // Their moon/sun button.
     if (m.type === 'hostscreen' && hosting) router.back();
+    // The host left: back to the home screen, where you type a code.
+    if (m.type === 'closed') {
+      store.savePlayerToken(code, null);
+      router.replace('/');
+      dialog.alert('That room is closed', m.msg);
+    }
   };
 
   return (
