@@ -20,11 +20,13 @@ body.gcgo-host #gcgo .b{display:flex}
 "use strict";
 var H = window.GCHooks || {}, S = H.S, box = document.getElementById('gcgo');
 if (!S || !box) return;
-var num = box.querySelector('.n'), title = box.querySelector('.t'), last = null;
+var num = box.querySelector('.n'), title = box.querySelector('.t'), last = null, GO_MS = 4000;
 function draw(){
   var st = S.st, left = st && st.go ? st.go - (H.now ? H.now() : Date.now()) : 0, lobby = !!st && st.phase === 'lobby';
-  // From the lobby it stays up ("Go!") until the game is on; mid-game it lifts right at 0.
-  var on = !!(st && S.code && st.go && (lobby || left > 0));
+  // From the lobby it stays up ("Go!") until the game is on, but never longer than GO_MS: a phone that lost touch
+  // with the room must not be stuck behind it. Mid-game it lifts right at 0. Never over the join form, which
+  // doesn't follow the room, so it would never lift there.
+  var on = !!(st && S.code && S.mode !== 'join' && st.go && left > (lobby ? -GO_MS : 0));
   document.body.classList.toggle('gcgo', on);
   document.body.classList.toggle('gcgo-host', on && S.mode === 'host');
   if (!on) { last = null; return; }

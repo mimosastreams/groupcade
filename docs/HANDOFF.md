@@ -103,5 +103,8 @@
   every player lands on a code screen. A game in progress is ended first, so its result is saved. A locked phone, a
   refresh, a closed tab or a lost connection never closes the room, because the site can't tell those from a host who is
   coming right back. Page part: `assets/leave.html` and `askCode()` in each game. Test: `plugin/tests/host-leaves.mjs`.
+- **"Go!" never traps anyone (plugin 1.21.1, 2027-01-01):** the countdown doesn't cover the join form (that page reads
+  the room once and doesn't follow it, so "Go!" never lifted there), "Go!" lifts after 4 seconds at most, and a room check
+  with no answer is asked again after 8 seconds. Test: `plugin/tests/stuck-go.mjs`.
 - **Still open:** free or a one-time unlock; an Apple TV or AirPlay TV to test on; which Apple
   developer account.

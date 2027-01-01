@@ -561,8 +561,10 @@ var pollSeq = 0, pollApplied = 0;
 function poll(){
   stopPoll();
   var my = ++pollSeq;
+  S.timer = setTimeout(poll, 8000); // No answer at all (a phone that switched networks, say): ask again, or the screen freezes for good.
   var known = (S.st && S.st.h && S.st.code === S.code && !S.st.gone) ? S.st.h : '';
   api('GET', '/rooms/' + S.code + '?chat=' + talkSince() + (known ? '&h=' + known : '') + (CFG.stream ? '&ov=1' : '')).then(function(st){
+    if (my === pollSeq) stopPoll();
     if (my < pollApplied) return;
     // Nothing changed since our last copy: the server sends only the clock and new chat.
     if (st.same) {
@@ -585,6 +587,7 @@ function poll(){
     if (window.GCStream) GCStream.state(st);
     if (my === pollSeq) S.timer = setTimeout(poll, delay());
   }).catch(function(e){
+    if (my === pollSeq) stopPoll();
     if (my < pollApplied) return;
     if (e.status === 404 && S.mode === 'play') { askCode(e.message); return; }
     if (e.status === 404) { S.err = e.message; S.st = null; stopPoll(); if (S.mode === 'tv') { S.code = ''; } render(true); return; }
