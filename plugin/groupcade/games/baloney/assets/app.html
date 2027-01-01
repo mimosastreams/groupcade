@@ -770,7 +770,7 @@ function render(force){
   wire();
   appTell();
   tickTimer();
-  if ((S.mode === 'host' || S.mode === 'tv') && st && st.phase === 'lobby') drawQr();
+  if ((S.mode === 'host' || S.mode === 'tv') && st && st.phase === 'lobby') { drawQr(); fitCode(); }
   afterRender(st);
 }
 
@@ -973,6 +973,17 @@ function startReceiver(){
 
 // ---------------------------------------------------------------- QR
 var qrFor = '';
+// Letters differ a lot in width (W is twice a J), so a wide room code is made smaller to stay inside its card.
+function fitCode(){
+  var el = document.querySelector('.big-code'); if (!el) return;
+  el.style.fontSize = '';
+  var box = getComputedStyle(el.parentElement), room = el.parentElement.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+  var size = parseFloat(getComputedStyle(el).fontSize), r = document.createRange(); r.selectNodeContents(el);
+  var need = r.getBoundingClientRect().width - size * .12; // Less the space after the last letter.
+  if (room > 0 && need > room) el.style.fontSize = Math.floor(size * room / need * 10) / 10 + 'px';
+}
+addEventListener('resize', fitCode);
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitCode);
 function drawQr(){
   var el = document.getElementById('qr'); if (!el || typeof qrcode !== 'function') return;
   var url = link(S.code);

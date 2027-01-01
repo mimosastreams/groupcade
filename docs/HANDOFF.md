@@ -119,3 +119,4 @@
     MariaDB; on SQLite, writes at the same moment can fail with "database is locked", which the live site never has.
 - **Still open:** free or a one-time unlock; an Apple TV or AirPlay TV to test on; which Apple
   developer account.
+- **Wide room codes (2027-01-01, plugin 1.22.1):** letters differ a lot in width, so `fitCode()` in each game's `app.html` shrinks the lobby's big code when it would leave its card. Test: `plugin/tests/code-fit.mjs`.
